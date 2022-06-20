@@ -1,0 +1,99 @@
+packages:
+  collection:
+    dependency: direct main
+    description:
+      name: collection
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.16.0
+    sha256: 0nx7mbxwxw5z4mdjr9z8hg6g8kgy3cv5pv5ax0j1i9kl36brk5rg
+  ffi:
+    dependency: transitive
+    description:
+      name: ffi
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.1.2
+    sha256: 0w0yd43y1fsfzihd4j6diymg90bgvyi2zqyb3vf0k6g8hk8x1yr6
+  js:
+    dependency: transitive
+    description:
+      name: js
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 0.6.4
+    sha256: 01knzh9890ygxpy59rsh77h2ilh69wyl83idvrcvwzk8fknjldkb
+  lints:
+    dependency: direct dev
+    description:
+      name: lints
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.0.1
+    sha256: 1xyn9xpzwfw1f0mp03pyvspcphkinhzawkgp5lwmi7p15mv1vgz2
+  meta:
+    dependency: transitive
+    description:
+      name: meta
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.7.0
+    sha256: 1z8sx23l9jn2ickq3z63pqpb6k9y6gbnnvj9200c6v7m3cvd7jbv
+  path:
+    dependency: transitive
+    description:
+      name: path
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.8.1
+    sha256: 0wg5da3zykfbala8mvcl7r7blgi5qjb838qhw30brgj3ani2hdph
+  petitparser:
+    dependency: transitive
+    description:
+      name: petitparser
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 5.0.0
+    sha256: 01rcmvk1znjykph6znkd3skvfn61lj54km4xw6vwa5iwwg84p5ph
+  sqflite_common:
+    dependency: transitive
+    description:
+      name: sqflite_common
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 2.2.1+1
+    sha256: 1i3fmvgj0f1ynf03rd1x9r0bmxly333jyi392ghh1ahm0lnj1kzq
+  sqflite_common_ffi:
+    dependency: direct main
+    description:
+      name: sqflite_common_ffi
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 2.1.1
+    sha256: 0v5xq9xpg63zidf8as17zh0pbhfzf9k00a2wn183jz9i5rmh6207
+  sqlite3:
+    dependency: transitive
+    description:
+      name: sqlite3
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 1.7.0
+    sha256: 1x56g99nw3jqvx1ysggpmmvb9gap63wdxk0pjawzv47xxm058rhm
+  synchronized:
+    dependency: transitive
+    description:
+      name: synchronized
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 3.0.0+2
+    sha256: 1j6108cq1hbcqpwhk9sah8q3gcidd7222bzhha2nk9syxhzqy82i
+  xml:
+    dependency: direct main
+    description:
+      name: xml
+      url: https://pub.dartlang.org
+    source: hosted
+    version: 6.0.1
+    sha256: 158srisyld2zwhchcz264rf8qnby54xan4db14hf7lda7bx8ikbh
+sdks:
+  dart: '>=2.16.1 <3.0.0'
