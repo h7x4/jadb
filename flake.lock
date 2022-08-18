@@ -24,6 +24,18 @@
         "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz"
       }
     },
+    "KANJIDIC2Src": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-BaVQaAEisPC60ohz8Gyr5r0Fe4Qrjupj6VKQqMvq9Eo=",
+        "type": "file",
+        "url": "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz"
+      },
+      "original": {
+        "type": "file",
+        "url": "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz"
+      }
+    },
     "RADKFILESrc": {
       "flake": false,
       "locked": {
@@ -110,6 +122,7 @@
       "inputs": {
         "JMdictSrc": "JMdictSrc",
         "JMdictWithExamplesSrc": "JMdictWithExamplesSrc",
+        "KANJIDIC2Src": "KANJIDIC2Src",
         "RADKFILESrc": "RADKFILESrc",
         "flake-utils": "flake-utils",
         "nix-dart": "nix-dart",

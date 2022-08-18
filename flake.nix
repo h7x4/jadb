@@ -32,6 +32,11 @@
       flake = false;
     };
 
+    KANJIDIC2Src = {
+      url = "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz";
+      flake = false;
+    };
+
   };
 
   outputs = {
@@ -41,7 +46,8 @@
     nix-dart,
     JMdictSrc,
     JMdictWithExamplesSrc,
-    RADKFILESrc
+    RADKFILESrc,
+    KANJIDIC2Src
   }: let
     system = "x86_64-linux";
     pkgs = import nixpkgs {
@@ -95,9 +101,9 @@
         buildPhase = ''
           gzip -dkc ${JMdictSrc} > JMdict.xml
           gzip -dkc ${JMdictWithExamplesSrc} > JMdict_with_examples.xml
-          xmlformat -i JMdict.xml
-          xmlformat -i JMdict_with_examples.xml
         '';
+          # xmlformat -i JMdict.xml
+          # xmlformat -i JMdict_with_examples.xml
 
         installPhase = ''
           mkdir $out
@@ -133,11 +139,34 @@
         };
       };
 
+      KANJIDIC2 = mkDerivation {
+        name = "KANJIDIC2";
+
+        src = KANJIDIC2Src;
+        dontUnpack = true;
+
+        nativeBuildInputs = with pkgs; [ xmlformat ];
+        buildPhase = ''
+          gzip -dkc ${KANJIDIC2Src} > kanjidic2.xml
+        '';
+          # xmlformat -i kanjidic2.xml
+
+        installPhase = ''
+          mkdir $out
+          cp kanjidic2.xml $out
+        '';
+
+        meta = edrdgMetadata // {
+          # description = "A Japanese-Multilingual Dictionary providing lexical data for japanese words";
+          # homepage = "https://www.edrdg.org/jmdict/j_jmdict.html";
+        };
+      };
+
       database_generator = let
         buildDartPackage = nix-dart.builders.${system}.buildDartPackage.override {
           dart = nix-dart.packages.${system}.dart-dev;
         };
-      in buildDartPackage {
+      in (buildDartPackage {
         pname = "database_generator";
         version = "1.0";
 
@@ -166,6 +195,7 @@
           mkdir -p data
           ln -s ${self.packages.${system}.JMdict}/* data
           ln -s ${self.packages.${system}.RADKFILE}/* data
+          ln -s ${self.packages.${system}.KANJIDIC2}/* data
 
           sqlite3 ${dbName} < migrations/0001_initial.sql
           sqlite3 ${dbName} < migrations/0002_insert_info_values.sql

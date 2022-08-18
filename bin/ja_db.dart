@@ -15,6 +15,6 @@ Future<void> main(List<String> arguments) async {
     .openDatabase(Directory.current.uri.resolve('main.db').path);
   await addDataFromJMdict(db);
   await addDataFromRADKFILE(db);
-  // await addDataFromKANJIDIC(db);
+  await addDataFromKANJIDIC(db);
 }
 
