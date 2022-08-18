@@ -197,15 +197,15 @@
           ln -s ${self.packages.${system}.RADKFILE}/* data
           ln -s ${self.packages.${system}.KANJIDIC2}/* data
 
-          sqlite3 ${dbName} < migrations/0001_initial.sql
-          sqlite3 ${dbName} < migrations/0002_insert_info_values.sql
+          for migration in migrations/*.sql; do
+            sqlite3 ${dbName} < $migration
+          done
 
           ja_db ${pkgs.sqlite.out}/lib/libsqlite3.so
         '';
 
         installPhase = ''
           mkdir -p $out
-          cp migrations/0001_initial.sql $out/schema.sql
           cp ${dbName} $out/${dbName}
         '';
       };
