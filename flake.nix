@@ -93,16 +93,16 @@
 
         nativeBuildInputs = with pkgs; [ xmlformat ];
         buildPhase = ''
-          gzip -dkc ${JMdictSrc} > jmdict.xml
-          gzip -dkc ${JMdictWithExamplesSrc} > jmdict_with_examples.xml
-          xmlformat -i jmdict.xml
-          xmlformat -i jmdict_with_examples.xml
+          gzip -dkc ${JMdictSrc} > JMdict.xml
+          gzip -dkc ${JMdictWithExamplesSrc} > JMdict_with_examples.xml
+          xmlformat -i JMdict.xml
+          xmlformat -i JMdict_with_examples.xml
         '';
 
         installPhase = ''
           mkdir $out
-          cp jmdict.xml $out
-          cp jmdict_with_examples.xml $out
+          cp JMdict.xml $out
+          cp JMdict_with_examples.xml $out
         '';
 
         meta = edrdgMetadata // {
@@ -119,10 +119,12 @@
 
         buildPhase = ''
           gzip -dkc $src > radkfile
+          iconv -f EUC-JP -t UTF-8 -o radkfile_utf8 radkfile
         '';
 
         installPhase = ''
-          iconv -f EUC-JP -t UTF-8 -o $out radkfile
+          mkdir $out
+          cp radkfile_utf8 $out
         '';
 
         meta = edrdgMetadata // {
@@ -131,13 +133,20 @@
         };
       };
 
-      database_generator = (nix-dart.builders.${system}.buildDartPackage {
+      database_generator = let
+        buildDartPackage = nix-dart.builders.${system}.buildDartPackage.override {
+          dart = nix-dart.packages.${system}.dart-dev;
+        };
+      in buildDartPackage {
         pname = "database_generator";
         version = "1.0";
 
-        buildInputs = [ nix-dart.packages.${system}.dart-dev ];
-
         src = builtins.filterSource (path: type: baseNameOf path != ".dart_tool") ./.;
+
+        preBuild = ''
+          dart --version
+        '';
+
         specFile = ./pubspec.yaml;
         lockFile = ./pub2nix.lock;
       }).overrideAttrs(old: {
@@ -148,16 +157,20 @@
       database = mkDerivation {
         name = "database";
         src = builtins.filterSource (path: type: baseNameOf path != dbName) ./.;
+
         nativeBuildInputs = with pkgs; [
           sqlite
+          self.packages.${system}.database_generator
         ];
-
         buildPhase = ''
           mkdir -p data
           ln -s ${self.packages.${system}.JMdict}/* data
-          ln -s ${self.packages.${system}.RADKFILE} data
+          ln -s ${self.packages.${system}.RADKFILE}/* data
+
           sqlite3 ${dbName} < migrations/0001_initial.sql
           sqlite3 ${dbName} < migrations/0002_insert_info_values.sql
+
+          ja_db ${pkgs.sqlite.out}/lib/libsqlite3.so
         '';
 
         installPhase = ''
