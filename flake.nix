@@ -2,37 +2,29 @@
   description = "A SQLite database containing open source japanese language translation data";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-22.05";
-
-    flake-utils = {
-      url = "github:numtide/flake-utils";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixpkgs.url = "nixpkgs/nixos-24.05";
 
     nix-dart = {
       url = "github:tadfisher/nix-dart";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    JMdictSrc = {
+    jmdict-src = {
       url = "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz";
       flake = false;
     };
 
-    JMdictWithExamplesSrc = {
+    jmdict-with-examples-src = {
       url = "http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz";
       flake = false;
     };
 
-    RADKFILESrc = {
+    radkfile-src = {
       url = "http://ftp.usf.edu/pub/ftp.monash.edu.au/pub/nihongo/radkfile.gz";
       flake = false;
     };
 
-    KANJIDIC2Src = {
+    kanjidic2-src = {
       url = "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz";
       flake = false;
     };
@@ -42,216 +34,96 @@
   outputs = {
     self,
     nixpkgs,
-    flake-utils,
     nix-dart,
-    JMdictSrc,
-    JMdictWithExamplesSrc,
-    RADKFILESrc,
-    KANJIDIC2Src
+    jmdict-src,
+    jmdict-with-examples-src,
+    radkfile-src,
+    kanjidic2-src
   }: let
-    system = "x86_64-linux";
-    pkgs = import nixpkgs {
-      inherit system;
-      overlays = [
-        # (final: prev: { dart = nix-dart.packages.${system}.dart; })
-        nix-dart.overlay
-      ];
-    };
-    inherit (pkgs) lib;
+    inherit (nixpkgs) lib;
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "x86_64-darwin"
+      "aarch64-darwin"
+      "armv7l-linux"
+    ];
 
+    forAllSystems = f: lib.genAttrs systems (system: let
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [
+          nix-dart.overlay
+        ];
+      };
+    in f system pkgs);
   in {
-    devShell.${system} = pkgs.mkShell {
-      buildInputs = with pkgs; [
-        nix-dart.packages.${system}.pub2nix-lock
-        dart
-        gnumake
-        sqlite
-        sqlite-web
-        sqlint
-        sqlfluff
-      ];
-    };
+    apps = forAllSystems (system: pkgs: {
+      default = let
+        inherit (self.packages.${system}) docs;
+      in {
+        type = "app";
+        program = "${pkgs.writeShellScript "host-docs" ''
+          ${pkgs.python3} -m http.server -d ${docs}
+        ''}";
+      };
+    });
 
-    defaultPackage.${system} = self.packages.${system}.database;
+    devShells = forAllSystems (system: pkgs: {
+      default = pkgs.mkShell {
+        buildInputs = with pkgs; [
+          nix-dart.packages.${system}.pub2nix-lock
+          dart
+          gnumake
+          sqlite-interactive
+          sqlite-web
+          sqlint
+          sqlfluff
+        ];
+      };
+    });
 
-    packages.${system} = let
-      inherit (pkgs.stdenv) mkDerivation;
-      dbName = "main.db";
+    # defaultPackage.${system} = self.packages.${system}.database;
 
+    packages = let
       edrdgMetadata = {
-        license = {
+        license = [{
           shortName = "EDRDG";
           fullName = "Electronic Dictionary Research and Development Group General Dictionary Licence";
           url = "http://www.csse.monash.edu.au/~jwb/edrdg/licence.html";
-        };
-        maintainers = [ "h7x4 <h7x4@nani.wtf>" ];
+        }];
+        maintainers = [ lib.maintainers.h7x4 ];
         platforms = lib.platforms.all;
       };
-    in {
-      JMdict = mkDerivation {
-        name = "JMdict";
 
-        srcs = [
-          JMdictSrc
-          JMdictWithExamplesSrc
-        ];
-        dontUnpack = true;
+      src = lib.cleanSource ./.;
+    in forAllSystems (system: pkgs: {
+      default = self.packages.${system}.database;
 
-        nativeBuildInputs = with pkgs; [ xmlformat ];
-        buildPhase = ''
-          gzip -dkc ${JMdictSrc} > JMdict.xml
-          gzip -dkc ${JMdictWithExamplesSrc} > JMdict_with_examples.xml
-          xmlformat -i JMdict.xml
-          xmlformat -i JMdict_with_examples.xml
-        '';
-
-        installPhase = ''
-          mkdir $out
-          cp JMdict.xml $out
-          cp JMdict_with_examples.xml $out
-        '';
-
-        meta = edrdgMetadata // {
-          description = "A Japanese-Multilingual Dictionary providing lexical data for japanese words";
-          homepage = "https://www.edrdg.org/jmdict/j_jmdict.html";
-        };
+      jmdict = pkgs.callPackage ./nix/jmdict.nix {
+          inherit jmdict-src jmdict-with-examples-src edrdgMetadata;
       };
 
-      RADKFILE = mkDerivation {
-        name = "RADKFILE";
-
-        src = RADKFILESrc;
-        dontUnpack = true;
-
-        buildPhase = ''
-          gzip -dkc $src > radkfile
-          iconv -f EUC-JP -t UTF-8 -o radkfile_utf8 radkfile
-        '';
-
-        installPhase = ''
-          mkdir $out
-          cp radkfile_utf8 $out
-        '';
-
-        meta = edrdgMetadata // {
-          description = "A file providing searchable decompositions of kanji characters";
-          homepage = "https://www.edrdg.org/krad/kradinf.html";
-        };
+      radkfile =  pkgs.callPackage ./nix/radkfile.nix {
+        inherit radkfile-src edrdgMetadata;
       };
 
-      KANJIDIC2 = mkDerivation {
-        name = "KANJIDIC2";
-
-        src = KANJIDIC2Src;
-        dontUnpack = true;
-
-        nativeBuildInputs = with pkgs; [ xmlformat ];
-        buildPhase = ''
-          gzip -dkc ${KANJIDIC2Src} > kanjidic2.xml
-        '';
-          # xmlformat -i kanjidic2.xml
-
-        installPhase = ''
-          mkdir $out
-          cp kanjidic2.xml $out
-        '';
-
-        meta = edrdgMetadata // {
-          # description = "A Japanese-Multilingual Dictionary providing lexical data for japanese words";
-          # homepage = "https://www.edrdg.org/jmdict/j_jmdict.html";
-        };
+      kanjidic2 = pkgs.callPackage ./nix/kanjidic2.nix {
+        inherit kanjidic2-src edrdgMetadata;
       };
 
-      database_generator = let
-        buildDartPackage = nix-dart.builders.${system}.buildDartPackage.override {
-          dart = nix-dart.packages.${system}.dart-dev;
-        };
-      in (buildDartPackage {
-        pname = "database_generator";
-        version = "1.0";
-
-        src = builtins.filterSource (path: type: baseNameOf path != ".dart_tool") ./.;
-
-        preBuild = ''
-          dart --version
-        '';
-
-        specFile = ./pubspec.yaml;
-        lockFile = ./pub2nix.lock;
-      }).overrideAttrs(old: {
-        buildInputs = [nix-dart.packages.${system}.dart-dev];
-        buildPhase = builtins.replaceStrings ["pub"] ["dart pub"] old.buildPhase;
-      });
-
-      database = mkDerivation {
-        name = "database";
-        src = builtins.filterSource (path: type: baseNameOf path != dbName) ./.;
-
-        nativeBuildInputs = with pkgs; [
-          sqlite
-          self.packages.${system}.database_generator
-        ];
-        buildPhase = ''
-          mkdir -p data
-          ln -s ${self.packages.${system}.JMdict}/* data
-          ln -s ${self.packages.${system}.RADKFILE}/* data
-          ln -s ${self.packages.${system}.KANJIDIC2}/* data
-
-          for migration in migrations/*.sql; do
-            sqlite3 ${dbName} < $migration
-          done
-
-          ja_db ${pkgs.sqlite.out}/lib/libsqlite3.so
-        '';
-
-        installPhase = ''
-          mkdir -p $out
-          cp ${dbName} $out/${dbName}
-        '';
+      database-tool = pkgs.callPackage ./nix/database_tool.nix {
+        inherit nix-dart src;
       };
 
-      docs = mkDerivation {
-        name = "docs";
-        src = self.packages.${system}.database;
-        nativeBuildInputs = with pkgs; [
-          sqlite
-          schemaspy
-          sqlite-jdbc
-        ];
-
-        buildPhase = let
-          properties = pkgs.writeText "sqlite.properties" ''
-            description=SQLite
-            driver=org.sqlite.JDBC
-            driverPath=${pkgs.sqlite-jdbc}/share/java/sqlite-jdbc-3.25.2.jar
-            connectionSpec=jdbc:sqlite:<db>
-          '';
-
-          args = pkgs.writeText "schemaspy.properties" ''
-            schemaspy.cat="%"
-            schemaspy.t=sqlite
-            schemaspy.sso=true
-            schemaspy.db=${dbName}
-            schemaspy.o=docs
-            schemaspy.s=schema.sql
-          '';
-
-        in ''
-          sqlite3 main.db ".schema" > schema.sql
-          cp ${args} ./schemaspy.properties
-          ls
-          schemaspy -t ${properties}
-        '';
-
-        installPhase = ''
-          cp -r docs $out
-        '';
+      database = pkgs.callPackage ./nix/database.nix {
+        inherit (self.packages.${system}) database-tool jmdict radkfile kanjidic2;
+        inherit src;
       };
-    };
 
-    hydraJobs = {
-      inherit (self.packages.${system}) database docs;
-    };
+      docs = pkgs.callPackage ./nix/docs.nix {
+        inherit (self.packages.${system}) database;
+      };
+    });
   };
-
 }
