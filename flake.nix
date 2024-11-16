@@ -2,12 +2,7 @@
   description = "A SQLite database containing open source japanese language translation data";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-24.05";
-
-    nix-dart = {
-      url = "github:tadfisher/nix-dart";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixpkgs.url = "nixpkgs/nixos-unstable";
 
     jmdict-src = {
       url = "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz";
@@ -34,7 +29,6 @@
   outputs = {
     self,
     nixpkgs,
-    nix-dart,
     jmdict-src,
     jmdict-with-examples-src,
     radkfile-src,
@@ -49,14 +43,7 @@
       "armv7l-linux"
     ];
 
-    forAllSystems = f: lib.genAttrs systems (system: let
-      pkgs = import nixpkgs {
-        inherit system;
-        overlays = [
-          nix-dart.overlay
-        ];
-      };
-    in f system pkgs);
+    forAllSystems = f: lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
   in {
     apps = forAllSystems (system: pkgs: {
       default = let
@@ -72,7 +59,6 @@
     devShells = forAllSystems (system: pkgs: {
       default = pkgs.mkShell {
         buildInputs = with pkgs; [
-          nix-dart.packages.${system}.pub2nix-lock
           dart
           gnumake
           sqlite-interactive
@@ -113,7 +99,7 @@
       };
 
       database-tool = pkgs.callPackage ./nix/database_tool.nix {
-        inherit nix-dart src;
+        inherit src;
       };
 
       database = pkgs.callPackage ./nix/database.nix {
