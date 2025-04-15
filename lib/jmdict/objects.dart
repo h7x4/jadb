@@ -1,7 +1,7 @@
 import 'package:jadb/objects.dart';
 
 
-class TableNames {
+abstract class TableNames {
   static const String entry = 'JMdict_Entry';
   static const String entryByKana = 'JMdict_EntryByKana';
   static const String entryByEnglish = 'JMdict_EntryByEnglish';

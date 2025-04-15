@@ -1,6 +1,6 @@
 import 'package:jadb/objects.dart';
 
-class TableNames {
+abstract class TableNames {
   static const String character = 'KANJIDIC_Character';
   static const String radicalName = 'KANJIDIC_RadicalName';
   static const String codepoint = 'KANJIDIC_Codepoint';
