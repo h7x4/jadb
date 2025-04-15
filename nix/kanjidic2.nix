@@ -18,8 +18,8 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    gzip -dkc ${kanjidic2-src} > kanjidic2.xml
-    # xmlformat -i kanjidic2.xml
+    gzip -dkc "${kanjidic2-src}" > kanjidic2.xml
+    xmlformat -i kanjidic2.xml
 
     runHook postBuild
   '';
@@ -27,13 +27,13 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    install -Dt $out kanjidic2.xml
+    install -Dt "$out" kanjidic2.xml
 
     runHook postInstall
   '';
 
   meta = edrdgMetadata // {
-    # description = "A Japanese-Multilingual Dictionary providing lexical data for japanese words";
-    # homepage = "https://www.edrdg.org/jmdict/j_jmdict.html";
+    description = "A consolidated XML-format kanji database";
+    homepage = "https://www.edrdg.org/kanjidic/kanjd2index_legacy.html";
   };
 }

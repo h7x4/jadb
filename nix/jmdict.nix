@@ -22,8 +22,8 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    gzip -dkc ${jmdict-src} > JMdict.xml
-    gzip -dkc ${jmdict-with-examples-src} > JMdict_with_examples.xml
+    gzip -dkc "${jmdict-src}" > JMdict.xml
+    gzip -dkc "${jmdict-with-examples-src}" > JMdict_with_examples.xml
     xmlformat -i JMdict.xml
     xmlformat -i JMdict_with_examples.xml
 
@@ -33,7 +33,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    install -Dt $out JMdict.xml JMdict_with_examples.xml
+    install -Dt "$out" JMdict.xml JMdict_with_examples.xml
 
     runHook postInstall
   '';

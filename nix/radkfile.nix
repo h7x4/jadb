@@ -18,7 +18,7 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    gzip -dkc $src > radkfile
+    gzip -dkc "$src" > radkfile
     iconv -f EUC-JP -t UTF-8 -o radkfile_utf8 radkfile
 
     runHook postBuild
@@ -27,7 +27,7 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    install -Dt $out radkfile_utf8
+    install -Dt "$out" radkfile_utf8
 
     runHook postInstall
   '';
