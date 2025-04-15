@@ -18,5 +18,14 @@ dev_dependencies:
 executables:
   jadb: jadb
 
+topics:
+  - database
+  - dictionary
+  - languages
+
 platforms:
+  android:
+  ios:
   linux:
+  macos:
+  windows:
