@@ -1,5 +1,5 @@
-import '../common.dart';
-import '../objects.dart';
+import 'package:jadb/objects.dart';
+
 
 class TableNames {
   static const String entry = 'JMdict_Entry';

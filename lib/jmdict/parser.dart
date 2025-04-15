@@ -1,10 +1,10 @@
 import 'dart:collection';
 import 'dart:io';
 
+import 'package:jadb/romaji_transliteration.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:xml/xml.dart';
 
-import '../romaji_transliteration.dart';
 import 'objects.dart';
 
 List<int?> getPriNums(XmlElement e, String prefix) {

@@ -2,12 +2,11 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:jadb/jmdict/parser.dart';
+import 'package:jadb/kanjidic/parser.dart';
+import 'package:jadb/radkfile/parser.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqlite3/open.dart';
-
-import 'jmdict/parser.dart';
-import 'kanjidic/parser.dart';
-import 'radkfile/parser.dart';
 
 ArgParser argParser() {
   final parser = ArgParser();
