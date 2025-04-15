@@ -1,14 +1,15 @@
 name: jadb
 description: A SQLite database containing open source japanese language translation data
 version: 1.0.0
-homepage: https://git.nani.wtf/h7x4/jadb
+homepage: https://git.pvv.ntnu.no/oysteikt/jadb
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
+  args: ^2.7.0
   collection: ^1.19.1
-  sqflite_common_ffi: ^2.3.4
+  sqflite_common_ffi: ^2.3.5
   xml: ^6.5.0
 
 dev_dependencies:

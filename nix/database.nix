@@ -20,15 +20,15 @@ stdenvNoCC.mkDerivation {
     runHook preBuild
 
     mkdir -p data
-    ln -s ${jmdict}/* data
-    ln -s ${radkfile}/* data
-    ln -s ${kanjidic2}/* data
+    ln -s "${jmdict}"/* data
+    ln -s "${radkfile}"/* data
+    ln -s "${kanjidic2}"/* data
 
     for migration in migrations/*.sql; do
-      sqlite3 jadb.sqlite < $migration
+      sqlite3 jadb.sqlite < "$migration"
     done
 
-    ${lib.getExe database-tool} ${sqlite.out}/lib/libsqlite3.so
+    "${lib.getExe database-tool}" --libsqlite "${sqlite.out}/lib/libsqlite3.so"
 
     runHook postBuild
   '';
@@ -36,7 +36,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    install -Dm644 -t $out jadb.sqlite
+    install -Dm644 -t "$out" jadb.sqlite
 
     runHook postInstall
   '';
