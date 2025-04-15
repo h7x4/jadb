@@ -20,7 +20,8 @@ class TableNames {
   static const String senseMisc = 'JMdict_SenseMisc';
   static const String sensePOS = 'JMdict_SensePOS';
   static const String senseRestrictedToKanji = 'JMdict_SenseRestrictedToKanji';
-  static const String senseRestrictedToReading = 'JMdict_SenseRestrictedToReading';
+  static const String senseRestrictedToReading =
+      'JMdict_SenseRestrictedToReading';
   static const String senseSeeAlso = 'JMdict_SenseSeeAlso';
 }
 

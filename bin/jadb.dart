@@ -24,7 +24,7 @@ ArgParser argParser() {
 Future<void> main(List<String> arguments) async {
   final parser = argParser();
   final ArgResults args = parser.parse(arguments);
-  
+
   if (!args.wasParsed('libsqlite')) {
     print(parser.usage);
     exit(64);
