@@ -20,10 +20,9 @@
     };
 
     kanjidic2-src = {
-      url = "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz";
+      url = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz";
       flake = false;
     };
-
   };
 
   outputs = {
@@ -68,8 +67,6 @@
         ];
       };
     });
-
-    # defaultPackage.${system} = self.packages.${system}.database;
 
     packages = let
       edrdgMetadata = {

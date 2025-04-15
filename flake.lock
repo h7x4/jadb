@@ -3,7 +3,7 @@
     "jmdict-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-iZ+KjmPiYTOrQGOgjeyhCLipZHkDL71f5QjUYKEQuD0=",
+        "narHash": "sha256-BYxjZTD0wtJ3SaoltUvokODYFfg3CSNh63aNcJg5rI8=",
         "type": "file",
         "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz"
       },
@@ -15,7 +15,7 @@
     "jmdict-with-examples-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-ETm4X6FExaqQF0pJLnkODS9oHS1QAT+QpMFryJjZ5x8=",
+        "narHash": "sha256-nno7o8SDzVssIc3eJERn0FGWFh0wn+jJd83kRyQZDAA=",
         "type": "file",
         "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz"
       },
@@ -27,22 +27,22 @@
     "kanjidic2-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-BaVQaAEisPC60ohz8Gyr5r0Fe4Qrjupj6VKQqMvq9Eo=",
+        "narHash": "sha256-6Yh703zz85/Dxj/IdgE8npcDnNW821AY0h6OmhePCzM=",
         "type": "file",
-        "url": "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz"
+        "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
       },
       "original": {
         "type": "file",
-        "url": "http://nihongo.monash.edu/kanjidic2/kanjidic2.xml.gz"
+        "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1731676054,
-        "narHash": "sha256-OZiZ3m8SCMfh3B6bfGC/Bm4x3qc1m2SVEAlkV6iY7Yg=",
+        "lastModified": 1744463964,
+        "narHash": "sha256-LWqduOgLHCFxiTNYi3Uj5Lgz0SR+Xhw3kr/3Xd0GPTM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5e4fbfb6b3de1aa2872b76d49fafc942626e2add",
+        "rev": "2631b0b7abcea6e640ce31cd78ea58910d31e650",
         "type": "github"
       },
       "original": {
