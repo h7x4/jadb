@@ -1,0 +1,158 @@
+import 'package:jadb/models/kanjidic/kanji_search_result.dart';
+import 'package:sqflite_common/sqflite.dart';
+
+Future<KanjiSearchResult?> searchKanjiWithDbConnection(
+  DatabaseExecutor connection,
+  String kanji,
+) async {
+  late final List<Map<String, Object?>> characters;
+  final characters_query = connection.query(
+    "KANJIDIC_Character",
+    where: "KANJIDIC_Character.literal = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> codepoints;
+  final codepoints_query = connection.query(
+    "KANJIDIC_Codepoint",
+    where: "KANJIDIC_Codepoint.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> kunyomis;
+  final kunyomis_query = connection.query(
+    "KANJIDIC_Kunyomi",
+    where: "KANJIDIC_Kunyomi.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> onyomis;
+  final onyomis_query = connection.query(
+    "KANJIDIC_Onyomi",
+    where: "KANJIDIC_Onyomi.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> meanings;
+  final meanings_query = connection.query(
+    "KANJIDIC_Meaning",
+    where: "KANJIDIC_Meaning.kanji = ? AND KANJIDIC_Meaning.language = ?",
+    whereArgs: [kanji, 'eng'],
+  );
+
+  late final List<Map<String, Object?>> nanoris;
+  final nanoris_query = connection.query(
+    "KANJIDIC_Nanori",
+    where: "KANJIDIC_Nanori.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> dictionary_references;
+  final dictionary_references_query = connection.query(
+    "KANJIDIC_DictionaryReference",
+    where: "KANJIDIC_DictionaryReference.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> query_codes;
+  final query_codes_query = connection.query(
+    "KANJIDIC_QueryCode",
+    where: "KANJIDIC_QueryCode.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> radicals;
+  final radicals_query = connection.query(
+    "KANJIDIC_Radical",
+    where: "KANJIDIC_Radical.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> radical_names;
+  final radical_names_query = connection.query(
+    "KANJIDIC_RadicalName",
+    where: "KANJIDIC_RadicalName.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> readings;
+  final readings_query = connection.query(
+    "KANJIDIC_Reading",
+    where: "KANJIDIC_Reading.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> stroke_miscounts;
+  final stroke_miscounts_query = connection.query(
+    "KANJIDIC_StrokeMiscount",
+    where: "KANJIDIC_StrokeMiscount.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+  late final List<Map<String, Object?>> variants;
+  final variants_query = connection.query(
+    "KANJIDIC_Variant",
+    where: "KANJIDIC_Variant.kanji = ?",
+    whereArgs: [kanji],
+  );
+
+// TODO: Search for kunyomi and onyomi usage of the characters
+//       from JMDict. We'll need to fuzzy aquery JMDict_KanjiElement for mathces,
+//       filter JMdict_ReadingElement for kunyomi/onyomi, and then sort the main entry
+//       by JLPT, news frequency, etc.
+
+  await characters_query.then((value) => characters = value);
+
+  if (characters.isEmpty) {
+    return null;
+  }
+
+  await Future.wait({
+    codepoints_query.then((value) => codepoints = value),
+    kunyomis_query.then((value) => kunyomis = value),
+    onyomis_query.then((value) => onyomis = value),
+    meanings_query.then((value) => meanings = value),
+    nanoris_query.then((value) => nanoris = value),
+    dictionary_references_query.then((value) => dictionary_references = value),
+    query_codes_query.then((value) => query_codes = value),
+    radicals_query.then((value) => radicals = value),
+    radical_names_query.then((value) => radical_names = value),
+    readings_query.then((value) => readings = value),
+    stroke_miscounts_query.then((value) => stroke_miscounts = value),
+    variants_query.then((value) => variants = value),
+  });
+
+  final entry = characters.first;
+
+  final String? grade = {
+    1: 'grade 1',
+    2: 'grade 2',
+    3: 'grade 3',
+    4: 'grade 4',
+    5: 'grade 5',
+    6: 'grade 6',
+    7: 'grade 7',
+    8: 'grade 8',
+    9: 'grade 9',
+    10: 'grade 10',
+  }[entry['grade'] as int?];
+
+  final String? jlptLevel = {
+    5: 'N5',
+    4: 'N4',
+    3: 'N3',
+    2: 'N2',
+    1: 'N1',
+  }[entry['jlpt'] as int?];
+
+  return KanjiSearchResult(
+    kanji: entry['literal']! as String,
+    taughtIn: grade,
+    jlptLevel: jlptLevel,
+    newspaperFrequencyRank: entry['frequency'] as int?,
+    strokeCount: entry['strokeCount'] as int,
+    meanings: meanings.map((item) => item['meaning'] as String).toList(),
+    kunyomi: kunyomis.map((item) => item['yomi'] as String).toList(),
+    onyomi: onyomis.map((item) => item['yomi'] as String).toList(),
+  );
+}
