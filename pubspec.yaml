@@ -19,6 +19,7 @@ dev_dependencies:
 
 executables:
   jadb: jadb
+  test: test_tool
 
 topics:
   - database

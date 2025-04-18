@@ -15,7 +15,7 @@ ArgParser argParser() {
     help:
         'Path to the SQLite library. This is used to load the SQLite library dynamically.',
     valueHelp: 'PATH',
-    mandatory: true,
+    defaultsTo: Platform.environment['LIBSQLITE_PATH'],
   );
   return parser;
 }
@@ -24,7 +24,7 @@ Future<void> main(List<String> arguments) async {
   final parser = argParser();
   final ArgResults args = parser.parse(arguments);
 
-  if (!args.wasParsed('libsqlite')) {
+  if (args.option('libsqlite') == null) {
     print(parser.usage);
     exit(64);
   }

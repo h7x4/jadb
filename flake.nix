@@ -65,6 +65,9 @@
           sqlint
           sqlfluff
         ];
+        env = {
+          LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
+        };
       };
     });
 
