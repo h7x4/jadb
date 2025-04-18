@@ -2,9 +2,9 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:args/args.dart';
-import 'package:jadb/jmdict/parser.dart';
-import 'package:jadb/kanjidic/parser.dart';
-import 'package:jadb/radkfile/parser.dart';
+import 'package:jadb/_data_ingestion/jmdict/parser.dart';
+import 'package:jadb/_data_ingestion/kanjidic/parser.dart';
+import 'package:jadb/_data_ingestion/radkfile/parser.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqlite3/open.dart';
 

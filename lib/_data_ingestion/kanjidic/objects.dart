@@ -1,4 +1,4 @@
-import 'package:jadb/objects.dart';
+import 'package:jadb/_data_ingestion/sql_writable.dart';
 
 abstract class TableNames {
   static const String character = 'KANJIDIC_Character';
