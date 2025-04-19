@@ -16,6 +16,7 @@ stdenvNoCC.mkDerivation {
     database-tool
     sqlite
   ];
+  
   buildPhase = ''
     runHook preBuild
 
@@ -28,7 +29,7 @@ stdenvNoCC.mkDerivation {
       sqlite3 jadb.sqlite < "$migration"
     done
 
-    "${lib.getExe database-tool}" --libsqlite "${sqlite.out}/lib/libsqlite3.so"
+    "${lib.getExe database-tool}" create-db --libsqlite "${sqlite.out}/lib/libsqlite3.so"
 
     runHook postBuild
   '';
