@@ -88,6 +88,41 @@ class QueryKanji extends Command {
   }
 }
 
+class QueryWord extends Command {
+  final name = "query-word";
+  final description = "Query the database for word data";
+
+  QueryWord() {
+    addLibsqliteArg(argParser);
+    addJadbArg(argParser);
+  }
+
+  Future<void> run() async {
+    if (argResults!.option('libsqlite') == null ||
+        !argResults!.wasParsed('jadb')) {
+      print(argParser.usage);
+      exit(64);
+    }
+
+    final db = await createDatabaseFactoryFfi(ffiInit: () {
+      open.overrideForAll(
+          () => DynamicLibrary.open(argResults!.option('libsqlite')!));
+    }).openDatabase(
+        Directory.current.uri.resolve(argResults!.option('jadb')!).path);
+
+    final result = await JaDBConnection(db).searchWord('かな');
+
+    if (result == null) {
+      print("Invalid search");
+    } else if (result.isEmpty) {
+      print("No matches");
+    } else {
+      print(JsonEncoder.withIndent('  ')
+          .convert(result.map((e) => e.toJson()).toList()));
+    }
+  }
+}
+
 Future<void> main(List<String> args) async {
   final runner = CommandRunner(
     'jadb',
@@ -96,6 +131,7 @@ Future<void> main(List<String> args) async {
 
   runner.addCommand(CreateDb());
   runner.addCommand(QueryKanji());
+  runner.addCommand(QueryWord());
 
   runner.run(args);
 }

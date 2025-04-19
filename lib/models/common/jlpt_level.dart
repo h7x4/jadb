@@ -1,0 +1,1 @@
+enum JlptLevel { none, n5, n4, n3, n2, n1 }
