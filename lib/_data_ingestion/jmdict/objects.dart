@@ -148,32 +148,12 @@ class XRefParts {
     this.readingRef,
     this.senseNum,
   }) : assert(kanjiRef != null || readingRef != null);
-
-  factory XRefParts.fromString(String s) {
-    final parts = s.split('・');
-    if (parts.length == 1) {
-      if (parts[0].contains(kanaRegex)) {
-        return XRefParts(readingRef: parts[0]);
-      }
-      return XRefParts(kanjiRef: parts[0]);
-    } else if (parts.length == 2) {
-      if (int.tryParse(parts[1]) != null) {
-        if (parts[0].contains(kanaRegex)) {
-          return XRefParts(readingRef: parts[0], senseNum: int.parse(parts[1]));
-        }
-        return XRefParts(kanjiRef: parts[0], senseNum: int.parse(parts[1]));
-      }
-      return XRefParts(kanjiRef: parts[0], readingRef: parts[1]);
-    } else if (parts.length == 3) {
-      return XRefParts(
-        kanjiRef: parts[0],
-        readingRef: parts[1],
-        senseNum: int.parse(parts[2]),
-      );
-    }
-
-    return XRefParts();
-  }
+  
+  Map<String, Object?> toJson() => {
+        'kanjiRef': kanjiRef,
+        'readingRef': readingRef,
+        'senseNum': senseNum,
+      };
 }
 
 class XRef {
@@ -188,6 +168,7 @@ class XRef {
 
 class Sense extends SQLWritable {
   final int id;
+  final int senseNum;
   final List<XRefParts> antonyms;
   final List<String> dialects;
   final List<String> fields;
@@ -202,6 +183,7 @@ class Sense extends SQLWritable {
 
   const Sense({
     required this.id,
+    required this.senseNum,
     this.antonyms = const [],
     this.dialects = const [],
     this.fields = const [],
