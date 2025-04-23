@@ -143,7 +143,7 @@ List<Entry> transformXML(XmlElement root) {
     final List<ReadingElement> readingEls = [];
     final List<Sense> senses = [];
 
-    for (final k_ele in entry.findAllElements('k_ele')) {
+    for (final k_ele in entry.findElements('k_ele')) {
       final ke_pri = getPriorityValues(k_ele, 'ke');
       kanjiEls.add(
         KanjiElement(
@@ -161,7 +161,7 @@ List<Entry> transformXML(XmlElement root) {
       );
     }
 
-    for (final r_ele in entry.findAllElements('r_ele')) {
+    for (final r_ele in entry.findElements('r_ele')) {
       final re_pri = getPriorityValues(r_ele, 're');
       readingEls.add(
         ReadingElement(
@@ -182,7 +182,7 @@ List<Entry> transformXML(XmlElement root) {
     }
 
     int senseNum = 0;
-    for (final sense in entry.findAllElements('sense')) {
+    for (final sense in entry.findElements('sense')) {
       senseId++;
       senseNum++;
       senses.add(
