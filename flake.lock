@@ -3,7 +3,7 @@
     "jmdict-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-BYxjZTD0wtJ3SaoltUvokODYFfg3CSNh63aNcJg5rI8=",
+        "narHash": "sha256-Q4qI6/Bn4McwCfZ2AqKYTGHittizzUPBv+KUWpgmqzw=",
         "type": "file",
         "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz"
       },
@@ -15,7 +15,7 @@
     "jmdict-with-examples-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-nno7o8SDzVssIc3eJERn0FGWFh0wn+jJd83kRyQZDAA=",
+        "narHash": "sha256-QiGneMIqiJEbjYXqYY7G0+SkYnYpf+cPgORWtDhGbMg=",
         "type": "file",
         "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz"
       },
@@ -27,7 +27,7 @@
     "kanjidic2-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-6Yh703zz85/Dxj/IdgE8npcDnNW821AY0h6OmhePCzM=",
+        "narHash": "sha256-b02oyeIbY00CTXKbwjJFs34Grs+tSC+NhceZhtzFjYc=",
         "type": "file",
         "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
       },
@@ -38,11 +38,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1744463964,
-        "narHash": "sha256-LWqduOgLHCFxiTNYi3Uj5Lgz0SR+Xhw3kr/3Xd0GPTM=",
+        "lastModified": 1745234285,
+        "narHash": "sha256-GfpyMzxwkfgRVN0cTGQSkTC0OHhEkv3Jf6Tcjm//qZ0=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2631b0b7abcea6e640ce31cd78ea58910d31e650",
+        "rev": "c11863f1e964833214b767f4a369c6e6a7aba141",
         "type": "github"
       },
       "original": {
