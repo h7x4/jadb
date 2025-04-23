@@ -133,6 +133,9 @@ CREATE TABLE "JMdict_SenseSeeAlso" (
   "seeAlsoReading" TEXT,
   "seeAlsoKanji" TEXT,
   "seeAlsoSense" INTEGER,
+  -- For some entries, the cross reference is ambiguous. This means that while the ingestion
+  -- has determined some xrefEntryId, it is not guaranteed to be the correct one.
+  "ambiguous" BOOLEAN,
   CHECK ("seeAlsoReading" = NULL <> "seeAlsoKanji" = NULL),
   -- CHECK("seeAlsoSense" = NULL OR "seeAlsoSense")
   --  TODO: Check that if seeAlsoSense is present, it refers to a sense connected to xrefEntryId.
@@ -148,6 +151,9 @@ CREATE TABLE "JMdict_SenseAntonym" (
   "antonymReading" TEXT,
   "antonymKanji" TEXT,
   "antonymSense" INTEGER,
+  -- For some entries, the cross reference is ambiguous. This means that while the ingestion
+  -- has determined some xrefEntryId, it is not guaranteed to be the correct one.
+  "ambiguous" BOOLEAN,
   CHECK ("antonymReading" = NULL <> "antonymKanji" = NULL),
   FOREIGN KEY ("xrefEntryId", "antonymKanji") REFERENCES "JMdict_KanjiElement"("entryId", "reading"),
   FOREIGN KEY ("xrefEntryId", "antonymReading") REFERENCES "JMdict_ReadingElement"("entryId", "reading"),

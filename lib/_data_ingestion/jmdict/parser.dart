@@ -76,7 +76,14 @@ XRefParts parseXrefParts(String s) {
   return result;
 }
 
-Entry resolveXref(
+class ResolvedXref {
+  Entry entry;
+  bool ambiguous;
+
+  ResolvedXref(this.entry, this.ambiguous);
+}
+
+ResolvedXref resolveXref(
   SplayTreeMap<String, Set<Entry>> entriesByKanji,
   SplayTreeMap<String, Set<Entry>> entriesByReading,
   XRefParts xref,
@@ -126,16 +133,17 @@ Entry resolveXref(
       'kanjiRef: ${xref.kanjiRef}, readingRef: ${xref.readingRef}, '
       'senseNum: ${xref.senseNum}',
     );
-    return candidateEntries.first;
+    return ResolvedXref(candidateEntries.first, true);
   } else {
-    return candidateEntries.first;
+    return ResolvedXref(candidateEntries.first, false);
   }
 }
 
-List<Entry> transformXML(XmlElement root) {
+List<Entry> parseXML(XmlElement root) {
   final List<Entry> entries = [];
 
   int senseId = 0;
+
   for (final entry in root.childElements) {
     final entryId = int.parse(entry.findElements('ent_seq').first.innerText);
 
@@ -423,7 +431,7 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
   for (final e in entries) {
     for (final s in e.senses) {
       for (final xref in s.seeAlso) {
-        final entry = resolveXref(
+        final resolvedEntry = resolveXref(
           entriesByKanji,
           entriesByReading,
           xref,
@@ -433,16 +441,17 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
           TableNames.senseSeeAlso,
           {
             'senseId': s.id,
-            'xrefEntryId': entry.id,
+            'xrefEntryId': resolvedEntry.entry.id,
             'seeAlsoKanji': xref.kanjiRef,
             'seeAlsoReading': xref.readingRef,
             'seeAlsoSense': xref.senseNum,
+            'ambiguous': resolvedEntry.ambiguous,
           },
         );
       }
 
       for (final ant in s.antonyms) {
-        final entry = resolveXref(
+        final resolvedEntry = resolveXref(
           entriesByKanji,
           entriesByReading,
           ant,
@@ -450,10 +459,11 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
 
         b.insert(TableNames.senseAntonyms, {
           'senseId': s.id,
-          'xrefEntryId': entry.id,
+          'xrefEntryId': resolvedEntry.entry.id,
           'antonymKanji': ant.kanjiRef,
           'antonymReading': ant.readingRef,
           'antonymSense': ant.senseNum,
+          'ambiguous': resolvedEntry.ambiguous,
         });
       }
     }
@@ -463,14 +473,14 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
 }
 
 Future<void> addDataFromJMdict(Database db) async {
-  print('[JMdict] Reading file...');
+  print('[JMdict] Reading file content...');
   String rawXML = File('data/JMdict.xml').readAsStringSync();
 
-  print('[JMdict] Parsing XML...');
+  print('[JMdict] Parsing XML tags...');
   XmlElement root = XmlDocument.parse(rawXML).getElement('JMdict')!;
 
-  print('[JMdict] Transforming data...');
-  final entries = transformXML(root);
+  print('[JMdict] Parsing XML content...');
+  final entries = parseXML(root);
 
   print('[JMdict] Writing to database...');
   await insertIntoDB(entries, db);
