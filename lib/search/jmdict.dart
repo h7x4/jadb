@@ -157,8 +157,10 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
   // Reading queries
 
-  final readingIds =
-      readingElements.map((element) => (element['entryId'] as int, element['reading'] as String)).toList();
+  final readingIds = readingElements
+      .map((element) =>
+          (element['entryId'] as int, element['reading'] as String))
+      .toList();
 
   late final List<Map<String, Object?>> readingElementInfos;
   final Future<List<Map<String, Object?>>> readingElementInfos_query =
@@ -176,8 +178,10 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
   // Kanji queries
 
-  final kanjiIds =
-      kanjiElements.map((element) => (element['entryId'] as int, element['reading'] as String)).toList();
+  final kanjiIds = kanjiElements
+      .map((element) =>
+          (element['entryId'] as int, element['reading'] as String))
+      .toList();
 
   late final List<Map<String, Object?>> kanjiElementInfos;
   final Future<List<Map<String, Object?>>> kanjiElementInfos_query =

@@ -1,6 +1,5 @@
 import 'package:jadb/_data_ingestion/sql_writable.dart';
 
-
 abstract class TableNames {
   static const String entry = 'JMdict_Entry';
   static const String entryByKana = 'JMdict_EntryByKana';
@@ -148,7 +147,7 @@ class XRefParts {
     this.readingRef,
     this.senseNum,
   }) : assert(kanjiRef != null || readingRef != null);
-  
+
   Map<String, Object?> toJson() => {
         'kanjiRef': kanjiRef,
         'readingRef': readingRef,
