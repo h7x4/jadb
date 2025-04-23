@@ -1,6 +1,0 @@
--- Radk - kanjidic
--- kanjireading -> filter kanji regex - kanjidic
--- index kanji search by romaji
--- index kanji search by hiragana
--- index word search by romaji
--- index word search by hiragana
