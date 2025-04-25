@@ -1,9 +1,9 @@
-import 'package:jadb/models/jmdict/word_search_result.dart';
-import 'package:jadb/models/kanjidic/kanji_search_result.dart';
+import 'package:jadb/models/word_search/word_search_result.dart';
+import 'package:jadb/models/kanji_search/kanji_search_result.dart';
 import 'package:jadb/models/radkfile/radicals_search_result.dart';
-import 'package:jadb/search/jmdict.dart';
+import 'package:jadb/search/word_search.dart';
 
-import 'package:jadb/search/kanji.dart';
+import 'package:jadb/search/kanji_search.dart';
 
 import 'package:sqflite_common/sqlite_api.dart';
 

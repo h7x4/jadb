@@ -1,0 +1,64 @@
+import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
+import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_ruby.dart';
+import 'package:jadb/models/word_search/word_search_sense.dart';
+import 'package:jadb/models/word_search/word_search_sources.dart';
+
+/// A class representing a single dictionary entry from a word search.
+class WordSearchResult {
+  /// The ID of the entry in the database.
+  final int entryId;
+
+  /// The variants of the word in Japanese.
+  final List<WordSearchRuby> japanese;
+
+  /// Extra information about the kanji used in the word.
+  final Map<String, JMdictKanjiInfo> kanjiInfo;
+
+  /// Extra information about the kana used in the word.
+  final Map<String, JMdictReadingInfo> readingInfo;
+
+  /// The meanings of the word, including parts of speech and other information.
+  final List<WordSearchSense> senses;
+
+  /// A class listing the sources used to make up the data for this word search result.
+  final WordSearchSources sources;
+
+  const WordSearchResult({
+    required this.entryId,
+    required this.japanese,
+    required this.kanjiInfo,
+    required this.readingInfo,
+    required this.senses,
+    required this.sources,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'entryId': entryId,
+        'japanese': japanese.map((e) => e.toJson()).toList(),
+        'kanjiInfo':
+            kanjiInfo.map((key, value) => MapEntry(key, value.toJson())),
+        'readingInfo':
+            readingInfo.map((key, value) => MapEntry(key, value.toJson())),
+        'senses': senses.map((e) => e.toJson()).toList(),
+        'sources': sources.toJson(),
+      };
+
+  factory WordSearchResult.fromJson(Map<String, dynamic> json) =>
+      WordSearchResult(
+        entryId: json['entryId'] as int,
+        japanese: (json['japanese'] as List<dynamic>)
+            .map((e) => WordSearchRuby.fromJson(e))
+            .toList(),
+        kanjiInfo: (json['kanjiInfo'] as Map<String, dynamic>).map(
+          (key, value) => MapEntry(key, JMdictKanjiInfo.fromJson(value)),
+        ),
+        readingInfo: (json['readingInfo'] as Map<String, dynamic>).map(
+          (key, value) => MapEntry(key, JMdictReadingInfo.fromJson(value)),
+        ),
+        senses: (json['senses'] as List<dynamic>)
+            .map((e) => WordSearchSense.fromJson(e))
+            .toList(),
+        sources: WordSearchSources.fromJson(json['sources']),
+      );
+}

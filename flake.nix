@@ -5,7 +5,8 @@
     nixpkgs.url = "nixpkgs/nixos-unstable";
 
     jmdict-src = {
-      url = "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz";
+      # url = "http://ftp.edrdg.org/pub/Nihongo/JMdict.gz";
+      url = "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz";
       flake = false;
     };
 
