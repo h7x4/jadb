@@ -44,12 +44,12 @@ XRefParts parseXrefParts(String s) {
         if (parts[0].contains(kanaRegex)) {
           result = XRefParts(
             readingRef: parts[0],
-            senseNum: int.parse(parts[1]),
+            senseOrderNum: int.parse(parts[1]),
           );
         } else {
           result = XRefParts(
             kanjiRef: parts[0],
-            senseNum: int.parse(parts[1]),
+            senseOrderNum: int.parse(parts[1]),
           );
         }
       } else {
@@ -64,7 +64,7 @@ XRefParts parseXrefParts(String s) {
       result = XRefParts(
         kanjiRef: parts[0],
         readingRef: parts[1],
-        senseNum: int.parse(parts[2]),
+        senseOrderNum: int.parse(parts[2]),
       );
       break;
 
@@ -98,9 +98,9 @@ ResolvedXref resolveXref(
   };
 
   // Filter out entries that don't have the number of senses specified in the xref
-  if (xref.senseNum != null) {
+  if (xref.senseOrderNum != null) {
     candidateEntries
-        .retainWhere((entry) => entry.senses.length >= xref.senseNum!);
+        .retainWhere((entry) => entry.senses.length >= xref.senseOrderNum!);
   }
 
   // If the xref has a reading ref but no kanji ref, and there are multiple
@@ -125,13 +125,13 @@ ResolvedXref resolveXref(
     throw Exception(
       'SKIPPING: Xref $xref has ${candidateEntries.length} entries, '
       'kanjiRef: ${xref.kanjiRef}, readingRef: ${xref.readingRef}, '
-      'senseNum: ${xref.senseNum}',
+      'senseOrderNum: ${xref.senseOrderNum}',
     );
   } else if (candidateEntries.length > 1) {
     print(
       'WARNING: Xref $xref has ${candidateEntries.length} entries, '
       'kanjiRef: ${xref.kanjiRef}, readingRef: ${xref.readingRef}, '
-      'senseNum: ${xref.senseNum}',
+      'senseOrderNum: ${xref.senseOrderNum}',
     );
     return ResolvedXref(candidateEntries.first, true);
   } else {
@@ -151,13 +151,14 @@ List<Entry> parseXML(XmlElement root) {
     final List<ReadingElement> readingEls = [];
     final List<Sense> senses = [];
 
-    for (final k_ele in entry.findElements('k_ele')) {
+    for (final (kanjiNum, k_ele) in entry.findElements('k_ele').indexed) {
       final ke_pri = getPriorityValues(k_ele, 'ke');
       kanjiEls.add(
         KanjiElement(
+          orderNum: kanjiNum + 1,
           info: k_ele
               .findElements('ke_inf')
-              .map((e) => e.innerText.replaceAll(RegExp('[&;]'), ''))
+              .map((e) => e.innerText.substring(1, e.innerText.length - 1))
               .toList(),
           reading: k_ele.findElements('keb').first.innerText,
           news: ke_pri[0],
@@ -169,10 +170,14 @@ List<Entry> parseXML(XmlElement root) {
       );
     }
 
-    for (final r_ele in entry.findElements('r_ele')) {
+    for (final (orderNum, r_ele) in entry.findElements('r_ele').indexed) {
       final re_pri = getPriorityValues(r_ele, 're');
+      final readingDoesNotMatchKanji =
+          r_ele.findElements('re_nokanji').isNotEmpty;
       readingEls.add(
         ReadingElement(
+          orderNum: orderNum + 1,
+          readingDoesNotMatchKanji: readingDoesNotMatchKanji,
           info: r_ele
               .findElements('re_inf')
               .map((e) => e.innerText.substring(1, e.innerText.length - 1))
@@ -189,14 +194,12 @@ List<Entry> parseXML(XmlElement root) {
       );
     }
 
-    int senseNum = 0;
-    for (final sense in entry.findElements('sense')) {
+    for (final (orderNum, sense) in entry.findElements('sense').indexed) {
       senseId++;
-      senseNum++;
       senses.add(
         Sense(
           id: senseId,
-          senseNum: senseNum,
+          orderNum: orderNum + 1,
           restrictedToKanji:
               sense.findElements('stagk').map((e) => e.innerText).toList(),
           restrictedToReading:
@@ -347,7 +350,7 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
       b.insert(
           TableNames.sense,
           s.sqlValue
-            ..addAll({'id': s.id, 'entryId': e.id, 'senseNum': s.senseNum}));
+            ..addAll({'id': s.id, 'entryId': e.id, 'orderNum': s.orderNum}));
 
       for (final d in s.dialects) {
         b.insert(TableNames.senseDialect, {'senseId': s.id, 'dialect': d});
@@ -444,7 +447,7 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
             'xrefEntryId': resolvedEntry.entry.id,
             'seeAlsoKanji': xref.kanjiRef,
             'seeAlsoReading': xref.readingRef,
-            'seeAlsoSense': xref.senseNum,
+            'seeAlsoSense': xref.senseOrderNum,
             'ambiguous': resolvedEntry.ambiguous,
           },
         );
@@ -462,7 +465,7 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
           'xrefEntryId': resolvedEntry.entry.id,
           'antonymKanji': ant.kanjiRef,
           'antonymReading': ant.readingRef,
-          'antonymSense': ant.senseNum,
+          'antonymSense': ant.senseOrderNum,
           'ambiguous': resolvedEntry.ambiguous,
         });
       }

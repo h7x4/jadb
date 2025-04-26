@@ -40,6 +40,7 @@ CREATE TABLE "JMdict_Entry" (
 
 CREATE TABLE "JMdict_KanjiElement" (
   "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("id"),
+  "orderNum" INTEGER,
   "reading" TEXT NOT NULL,
   "news" INTEGER CHECK ("news" BETWEEN 1 AND 2),
   "ichi" INTEGER CHECK ("ichi" BETWEEN 1 AND 2),
@@ -62,13 +63,14 @@ CREATE TABLE "JMdict_KanjiElementInfo" (
 
 CREATE TABLE "JMdict_ReadingElement" (
   "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("id"),
+  "orderNum" INTEGER,
   "reading" TEXT NOT NULL,
   "readingDoesNotMatchKanji" BOOLEAN NOT NULL DEFAULT FALSE,
   "news" INTEGER CHECK ("news" BETWEEN 1 AND 2),
   "ichi" INTEGER CHECK ("ichi" BETWEEN 1 AND 2),
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
-  "nf" INTEGER,
+  "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
   PRIMARY KEY ("entryId", "reading")
 ) WITHOUT ROWID;
 
@@ -95,11 +97,11 @@ CREATE TABLE "JMdict_ReadingElementInfo" (
 CREATE TABLE "JMdict_Sense" (
   "id" INTEGER PRIMARY KEY AUTOINCREMENT,
   "entryId" INTEGER REFERENCES "JMdict_Entry"("id"),
-  "senseNum" INTEGER,
-  UNIQUE("entryId", "senseNum")
+  "orderNum" INTEGER,
+  UNIQUE("entryId", "orderNum")
 );
 
-CREATE INDEX "JMdict_Sense_byEntryId_bySenseNum" ON "JMdict_Sense"("entryId", "senseNum");
+CREATE INDEX "JMdict_Sense_byEntryId_byOrderNum" ON "JMdict_Sense"("entryId", "orderNum");
 
 CREATE TABLE "JMdict_SenseRestrictedToKanji" (
   "entryId" INTEGER,
@@ -141,7 +143,7 @@ CREATE TABLE "JMdict_SenseSeeAlso" (
   --  TODO: Check that if seeAlsoSense is present, it refers to a sense connected to xrefEntryId.
   FOREIGN KEY ("xrefEntryId", "seeAlsoKanji") REFERENCES "JMdict_KanjiElement"("entryId", "reading"),
   FOREIGN KEY ("xrefEntryId", "seeAlsoReading") REFERENCES "JMdict_ReadingElement"("entryId", "reading"),
-  FOREIGN KEY ("xrefEntryId", "seeAlsoSense") REFERENCES "JMdict_Sense"("entryId", "senseNum"),
+  FOREIGN KEY ("xrefEntryId", "seeAlsoSense") REFERENCES "JMdict_Sense"("entryId", "orderNum"),
   PRIMARY KEY ("senseId", "xrefEntryId", "seeAlsoReading", "seeAlsoKanji", "seeAlsoSense")
 );
 
@@ -157,7 +159,7 @@ CREATE TABLE "JMdict_SenseAntonym" (
   CHECK ("antonymReading" = NULL <> "antonymKanji" = NULL),
   FOREIGN KEY ("xrefEntryId", "antonymKanji") REFERENCES "JMdict_KanjiElement"("entryId", "reading"),
   FOREIGN KEY ("xrefEntryId", "antonymReading") REFERENCES "JMdict_ReadingElement"("entryId", "reading"),
-  FOREIGN KEY ("xrefEntryId", "antonymSense") REFERENCES "JMdict_Sense"("entryId", "senseNum"),
+  FOREIGN KEY ("xrefEntryId", "antonymSense") REFERENCES "JMdict_Sense"("entryId", "orderNum"),
   PRIMARY KEY ("senseId", "xrefEntryId", "antonymReading", "antonymKanji", "antonymSense")
 );
 

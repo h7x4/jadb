@@ -51,10 +51,12 @@ abstract class Element extends SQLWritable {
 }
 
 class KanjiElement extends Element {
+  int orderNum;
   List<String> info;
 
   KanjiElement({
     this.info = const [],
+    required this.orderNum,
     required String reading,
     int? news,
     int? ichi,
@@ -69,13 +71,23 @@ class KanjiElement extends Element {
           gai: gai,
           nf: nf,
         );
+
+  @override
+  Map<String, Object?> get sqlValue => {
+        ...super.sqlValue,
+        'orderNum': orderNum,
+      };
 }
 
 class ReadingElement extends Element {
+  int orderNum;
+  bool readingDoesNotMatchKanji;
   List<String> info;
   List<String> restrictions;
 
   ReadingElement({
+    required this.orderNum,
+    required this.readingDoesNotMatchKanji,
     this.info = const [],
     this.restrictions = const [],
     required String reading,
@@ -92,6 +104,13 @@ class ReadingElement extends Element {
           gai: gai,
           nf: nf,
         );
+
+  @override
+  Map<String, Object?> get sqlValue => {
+        ...super.sqlValue,
+        'orderNum': orderNum,
+        'readingDoesNotMatchKanji': readingDoesNotMatchKanji,
+      };
 }
 
 class LanguageSource extends SQLWritable {
@@ -140,18 +159,18 @@ final kanaRegex =
 class XRefParts {
   final String? kanjiRef;
   final String? readingRef;
-  final int? senseNum;
+  final int? senseOrderNum;
 
   const XRefParts({
     this.kanjiRef,
     this.readingRef,
-    this.senseNum,
+    this.senseOrderNum,
   }) : assert(kanjiRef != null || readingRef != null);
 
   Map<String, Object?> toJson() => {
         'kanjiRef': kanjiRef,
         'readingRef': readingRef,
-        'senseNum': senseNum,
+        'senseOrderNum': senseOrderNum,
       };
 }
 
@@ -167,7 +186,7 @@ class XRef {
 
 class Sense extends SQLWritable {
   final int id;
-  final int senseNum;
+  final int orderNum;
   final List<XRefParts> antonyms;
   final List<String> dialects;
   final List<String> fields;
@@ -182,7 +201,7 @@ class Sense extends SQLWritable {
 
   const Sense({
     required this.id,
-    required this.senseNum,
+    required this.orderNum,
     this.antonyms = const [],
     this.dialects = const [],
     this.fields = const [],
