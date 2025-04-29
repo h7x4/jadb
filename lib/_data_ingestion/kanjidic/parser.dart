@@ -244,7 +244,7 @@ Future<void> insertIntoDB(List<Character> characters, Database db) async {
 
 Future<void> addDataFromKANJIDIC(Database db) async {
   print('[KANJIDIC2] Reading file...');
-  String rawXML = File('data/kanjidic2.xml').readAsStringSync();
+  String rawXML = File('data/tmp/kanjidic2.xml').readAsStringSync();
 
   print('[KANJIDIC2] Parsing XML...');
   XmlElement root = XmlDocument.parse(rawXML).getElement('kanjidic2')!;

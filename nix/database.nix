@@ -20,10 +20,10 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    mkdir -p data
-    ln -s "${jmdict}"/* data
-    ln -s "${radkfile}"/* data
-    ln -s "${kanjidic2}"/* data
+    mkdir -p data/tmp
+    ln -s "${jmdict}"/* data/tmp
+    ln -s "${radkfile}"/* data/tmp
+    ln -s "${kanjidic2}"/* data/tmp
 
     for migration in migrations/*.sql; do
       sqlite3 jadb.sqlite < "$migration"

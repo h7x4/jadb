@@ -1,5 +1,5 @@
 # Temporary storage for data ingestion files
-/data
+/data/tmp
 
 # Files and directories created by pub.
 .dart_tool/

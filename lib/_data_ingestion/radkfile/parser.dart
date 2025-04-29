@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:sqflite_common/sqlite_api.dart';
 
 Future<void> addDataFromRADKFILE(Database db) async {
-  final String content = File('data/radkfile_utf8').readAsStringSync();
+  final String content = File('data/tmp/radkfile_utf8').readAsStringSync();
   final Iterable<String> blocks =
       content.replaceAll(RegExp(r'^#.*$'), '').split(r'$').skip(2);
 

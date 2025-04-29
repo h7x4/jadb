@@ -474,7 +474,7 @@ Future<void> insertIntoDB(List<Entry> entries, Database db) async {
 
 Future<void> addDataFromJMdict(Database db) async {
   print('[JMdict] Reading file content...');
-  String rawXML = File('data/JMdict.xml').readAsStringSync();
+  String rawXML = File('data/tmp/JMdict.xml').readAsStringSync();
 
   print('[JMdict] Parsing XML tags...');
   XmlElement root = XmlDocument.parse(rawXML).getElement('JMdict')!;
