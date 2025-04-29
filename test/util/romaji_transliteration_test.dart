@@ -1,4 +1,4 @@
-import 'package:jadb/romaji_transliteration.dart';
+import 'package:jadb/util/romaji_transliteration.dart';
 import 'package:test/test.dart';
 
 void main() {

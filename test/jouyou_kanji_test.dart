@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:jadb/jouyou_kanji.dart';
+import 'package:jadb/util/jouyou_kanji.dart';
 import 'package:test/test.dart';
 
 void main() {

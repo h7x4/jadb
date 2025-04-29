@@ -1,4 +1,4 @@
-import 'package:jadb/jouyou_kanji.dart';
+import 'package:jadb/util/jouyou_kanji.dart';
 import 'package:test/test.dart';
 
 import 'setup_database_connection.dart';
