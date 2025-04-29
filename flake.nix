@@ -46,13 +46,32 @@
     forAllSystems = f: lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
   in {
     apps = forAllSystems (system: pkgs: {
-      default = let
-        inherit (self.packages.${system}) docs;
-      in {
+      default = {
         type = "app";
-        program = "${pkgs.writeShellScript "host-docs" ''
-          ${pkgs.python3} -m http.server -d ${docs}
-        ''}";
+        program = let
+          script = pkgs.writeShellApplication {
+            name = "jadb-tool";
+
+            runtimeEnv = {
+              JADB_PATH = "${self.packages.${system}.database}/jadb.sqlite";
+              LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
+            };
+
+            text = ''
+              ${lib.getExe self.packages.${system}.database-tool} "$@"
+            '';
+          };
+        in lib.getExe script;
+      };
+
+      docs = {
+        type = "app";
+        program = let
+          inherit (self.packages.${system}) docs;
+          script = pkgs.writeShellScript "host-docs" ''
+            ${pkgs.python3} -m http.server -d ${docs}
+          '';
+        in "${script}";
       };
     });
 
@@ -68,6 +87,7 @@
         ];
         env = {
           LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
+          JADB_PATH = "result/jadb.sqlite";
         };
       };
     });

@@ -27,7 +27,7 @@ void addJadbArg(ArgParser argParser) {
     abbr: 'f',
     help: 'Path to the SQLite database file.',
     valueHelp: 'PATH',
-    mandatory: true,
+    defaultsTo: Platform.environment['JADB_PATH'],
   );
 }
 
@@ -75,7 +75,7 @@ class QueryKanji extends Command {
 
   Future<void> run() async {
     if (argResults!.option('libsqlite') == null ||
-        !argResults!.wasParsed('jadb')) {
+        argResults!.option('jadb') == null) {
       print(argParser.usage);
       exit(64);
     }
@@ -115,7 +115,7 @@ class QueryWord extends Command {
 
   Future<void> run() async {
     if (argResults!.option('libsqlite') == null ||
-        !argResults!.wasParsed('jadb')) {
+        argResults!.option('jadb') == null) {
       print(argParser.usage);
       exit(64);
     }
