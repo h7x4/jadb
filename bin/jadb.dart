@@ -4,9 +4,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
-import 'package:jadb/_data_ingestion/jmdict/parser.dart';
-import 'package:jadb/_data_ingestion/kanjidic/parser.dart';
-import 'package:jadb/_data_ingestion/radkfile/parser.dart';
+import 'package:jadb/_data_ingestion/seed_database.dart';
 import 'package:jadb/search.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqlite3/open.dart';
@@ -58,9 +56,13 @@ class CreateDb extends Command {
       ),
     );
 
-    await addDataFromJMdict(db);
-    await addDataFromRADKFILE(db);
-    await addDataFromKANJIDIC(db);
+    seedData(db).then((_) {
+      print("Database created successfully");
+    }).catchError((error) {
+      print("Error creating database: $error");
+    }).whenComplete(() {
+      db.close();
+    });
   }
 }
 
