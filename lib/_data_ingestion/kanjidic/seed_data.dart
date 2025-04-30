@@ -1,3 +1,4 @@
+import 'package:jadb/_data_ingestion/kanjidic/table_names.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import 'objects.dart';
@@ -12,19 +13,19 @@ Future<void> seedKANJIDICData(List<Character> characters, Database db) async {
     //     1)) {
     //       print(c.dictionaryReferences.map((e) => e.sqlValue).toList());
     //     }
-    b.insert(TableNames.character, c.sqlValue);
+    b.insert(KANJIDICTableNames.character, c.sqlValue);
     for (final n in c.radicalName) {
-      b.insert(TableNames.radicalName, {'kanji': c.literal, 'name': n});
+      b.insert(KANJIDICTableNames.radicalName, {'kanji': c.literal, 'name': n});
     }
     for (final cp in c.codepoints) {
-      b.insert(TableNames.codepoint, cp.sqlValue);
+      b.insert(KANJIDICTableNames.codepoint, cp.sqlValue);
     }
     for (final r in c.radicals) {
-      b.insert(TableNames.radical, r.sqlValue);
+      b.insert(KANJIDICTableNames.radical, r.sqlValue);
     }
     for (final sm in c.strokeMiscounts) {
       b.insert(
-        TableNames.strokeMiscount,
+        KANJIDICTableNames.strokeMiscount,
         {
           'kanji': c.literal,
           'strokeCount': sm,
@@ -32,37 +33,37 @@ Future<void> seedKANJIDICData(List<Character> characters, Database db) async {
       );
     }
     for (final v in c.variants) {
-      b.insert(TableNames.variant, v.sqlValue);
+      b.insert(KANJIDICTableNames.variant, v.sqlValue);
     }
     for (final dr in c.dictionaryReferences) {
       // There are duplicate entries here
       b.insert(
-        TableNames.dictionaryReference,
+        KANJIDICTableNames.dictionaryReference,
         dr.sqlValue,
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
     }
     for (final drm in c.dictionaryReferencesMoro) {
-      b.insert(TableNames.dictionaryReferenceMoro, drm.sqlValue);
+      b.insert(KANJIDICTableNames.dictionaryReferenceMoro, drm.sqlValue);
     }
     for (final q in c.querycodes) {
-      b.insert(TableNames.queryCode, q.sqlValue);
+      b.insert(KANJIDICTableNames.queryCode, q.sqlValue);
     }
     for (final r in c.readings) {
-      b.insert(TableNames.reading, r.sqlValue);
+      b.insert(KANJIDICTableNames.reading, r.sqlValue);
     }
     for (final k in c.kunyomi) {
-      b.insert(TableNames.kunyomi, k.sqlValue);
+      b.insert(KANJIDICTableNames.kunyomi, k.sqlValue);
     }
     for (final o in c.onyomi) {
-      b.insert(TableNames.onyomi, o.sqlValue);
+      b.insert(KANJIDICTableNames.onyomi, o.sqlValue);
     }
     for (final m in c.meanings) {
-      b.insert(TableNames.meaning, m.sqlValue);
+      b.insert(KANJIDICTableNames.meaning, m.sqlValue);
     }
     for (final n in c.nanori) {
       b.insert(
-        TableNames.nanori,
+        KANJIDICTableNames.nanori,
         {
           'kanji': c.literal,
           'nanori': n,

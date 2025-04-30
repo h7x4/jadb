@@ -1,3 +1,4 @@
+import 'package:jadb/_data_ingestion/radkfile/table_names.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 Future<void> seedRADKFILEData(
@@ -15,7 +16,7 @@ Future<void> seedRADKFILEData(
 
     for (final kanji in kanjiList.toSet()) {
       b.insert(
-        'RADKFILE',
+        RADKFILETableNames.radkfile,
         {
           'radical': radical,
           'kanji': kanji,

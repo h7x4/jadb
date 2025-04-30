@@ -29,11 +29,6 @@ class QueryWord extends Command {
       libsqlitePath: argResults!.option('libsqlite')!,
     );
 
-    if (db == null) {
-      print("Failed to open database");
-      exit(1);
-    }
-
     final result = await JaDBConnection(db).searchWord('kana');
 
     if (result == null) {

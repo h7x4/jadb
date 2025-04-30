@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:collection/collection.dart';
 import 'package:jadb/_data_ingestion/jmdict/objects.dart';
+import 'package:jadb/_data_ingestion/jmdict/table_names.dart';
 import 'package:jadb/util/romaji_transliteration.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
@@ -72,18 +73,18 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
   print('  [JMdict] Batch 1 - Kanji and readings');
   Batch b = db.batch();
   for (final e in entries) {
-    b.insert(TableNames.entry, e.sqlValue);
+    b.insert(JMdictTableNames.entry, e.sqlValue);
     for (final k in e.kanji) {
-      b.insert(TableNames.kanjiElement, k.sqlValue..addAll({'entryId': e.id}));
+      b.insert(JMdictTableNames.kanjiElement, k.sqlValue..addAll({'entryId': e.id}));
       // b.insert(
-      //   TableNames.entryByKana,
+      //   JMdictTableNames.entryByKana,
       //   {'entryId': e.id, 'kana': transliterateKatakanaToHiragana(k.reading)},
       //   // Some entries have the same reading twice with difference in katakana and hiragana
       //   conflictAlgorithm: ConflictAlgorithm.ignore,
       // );
       for (final i in k.info) {
         b.insert(
-          TableNames.kanjiInfo,
+          JMdictTableNames.kanjiInfo,
           {
             'entryId': e.id,
             'reading': k.reading,
@@ -94,12 +95,12 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     }
     for (final r in e.readings) {
       b.insert(
-        TableNames.readingElement,
+        JMdictTableNames.readingElement,
         r.sqlValue..addAll({'entryId': e.id}),
       );
 
       b.insert(
-        TableNames.entryByKana,
+        JMdictTableNames.entryByKana,
         {
           'entryId': e.id,
           'kana': transliterateKanaToLatin(r.reading),
@@ -109,7 +110,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
       );
       for (final i in r.info) {
         b.insert(
-          TableNames.readingInfo,
+          JMdictTableNames.readingInfo,
           {
             'entryId': e.id,
             'reading': r.reading,
@@ -119,7 +120,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
       }
       for (final res in r.restrictions) {
         b.insert(
-          TableNames.readingRestriction,
+          JMdictTableNames.readingRestriction,
           {
             'entryId': e.id,
             'reading': r.reading,
@@ -132,7 +133,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     for (final s in e.senses) {
       for (final g in s.glossary) {
         b.insert(
-          TableNames.entryByEnglish,
+          JMdictTableNames.entryByEnglish,
           {
             'entryId': e.id,
             'english': g.phrase,
@@ -150,49 +151,49 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
   b = db.batch();
   for (final e in entries) {
     for (final s in e.senses) {
-      b.insert(TableNames.sense, s.sqlValue..addAll({'entryId': e.id}));
+      b.insert(JMdictTableNames.sense, s.sqlValue..addAll({'entryId': e.id}));
       for (final d in s.dialects) {
-        b.insert(TableNames.senseDialect, {'senseId': s.id, 'dialect': d});
+        b.insert(JMdictTableNames.senseDialect, {'senseId': s.id, 'dialect': d});
       }
       for (final f in s.fields) {
-        b.insert(TableNames.senseField, {'senseId': s.id, 'field': f});
+        b.insert(JMdictTableNames.senseField, {'senseId': s.id, 'field': f});
       }
       for (final i in s.info) {
-        b.insert(TableNames.senseInfo, {'senseId': s.id, 'info': i});
+        b.insert(JMdictTableNames.senseInfo, {'senseId': s.id, 'info': i});
       }
       for (final m in s.misc) {
-        b.insert(TableNames.senseMisc, {'senseId': s.id, 'misc': m});
+        b.insert(JMdictTableNames.senseMisc, {'senseId': s.id, 'misc': m});
       }
       for (final p in s.pos) {
-        b.insert(TableNames.sensePOS, {'senseId': s.id, 'pos': p});
+        b.insert(JMdictTableNames.sensePOS, {'senseId': s.id, 'pos': p});
       }
       for (final l in s.languageSource) {
         b.insert(
-          TableNames.senseLanguageSource,
+          JMdictTableNames.senseLanguageSource,
           l.sqlValue..addAll({'senseId': s.id}),
         );
       }
       for (final rk in s.restrictedToKanji) {
         b.insert(
-          TableNames.senseRestrictedToKanji,
+          JMdictTableNames.senseRestrictedToKanji,
           {'entryId': e.id, 'senseId': s.id, 'kanji': rk},
         );
       }
       for (final rr in s.restrictedToReading) {
         b.insert(
-          TableNames.senseRestrictedToReading,
+          JMdictTableNames.senseRestrictedToReading,
           {'entryId': e.id, 'senseId': s.id, 'reading': rr},
         );
       }
       for (final ls in s.languageSource) {
         b.insert(
-          TableNames.senseLanguageSource,
+          JMdictTableNames.senseLanguageSource,
           ls.sqlValue..addAll({'senseId': s.id}),
         );
       }
       for (final g in s.glossary) {
         b.insert(
-          TableNames.senseGlossary,
+          JMdictTableNames.senseGlossary,
           g.sqlValue..addAll({'senseId': s.id}),
         );
       }
@@ -236,7 +237,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         );
 
         b.insert(
-          TableNames.senseSeeAlso,
+          JMdictTableNames.senseSeeAlso,
           {
             'senseId': s.id,
             'xrefEntryId': resolvedEntry.entry.id,
@@ -255,7 +256,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
           ant,
         );
 
-        b.insert(TableNames.senseAntonyms, {
+        b.insert(JMdictTableNames.senseAntonyms, {
           'senseId': s.id,
           'xrefEntryId': resolvedEntry.entry.id,
           'antonymKanji': ant.kanjiRef,
