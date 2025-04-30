@@ -1,9 +1,7 @@
-import 'dart:ffi';
 import 'dart:io';
 
+import 'package:jadb/_data_ingestion/open_local_db.dart';
 import 'package:jadb/search.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqlite3/open.dart';
 
 Future<JaDBConnection> setup_database_connection() async {
   final lib_sqlite_path = Platform.environment['LIBSQLITE_PATH'];
@@ -17,18 +15,14 @@ Future<JaDBConnection> setup_database_connection() async {
     throw Exception("JADB_PATH is not set");
   }
 
-  final db_connection = createDatabaseFactoryFfi(ffiInit: () {
-    open.overrideForAll(
-      () => DynamicLibrary.open(lib_sqlite_path),
-    );
-  }).openDatabase(
-    jadb_path,
-    options: OpenDatabaseOptions(
-      onOpen: (db) {
-        db.execute("PRAGMA foreign_keys = ON");
-      },
-    ),
+  final db_connection = await openLocalDb(
+    libsqlitePath: lib_sqlite_path,
+    jadbPath: jadb_path,
   );
 
-  return JaDBConnection(await db_connection);
+  if (db_connection == null) {
+    throw Exception("Failed to open database");
+  }
+
+  return JaDBConnection(db_connection);
 }
