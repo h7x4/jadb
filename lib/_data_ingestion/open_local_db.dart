@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:jadb/_data_ingestion/jmdict/table_names.dart';
 import 'package:jadb/_data_ingestion/kanjidic/table_names.dart';
 import 'package:jadb/_data_ingestion/radkfile/table_names.dart';
+import 'package:jadb/_data_ingestion/tanos-jlpt/table_names.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqlite3/open.dart';
 
@@ -70,6 +71,7 @@ Future<void> _assertTablesExist(Database db) async {
     ...JMdictTableNames.allTables,
     ...KANJIDICTableNames.allTables,
     ...RADKFILETableNames.allTables,
+    ...TanosJLPTTableNames.allTables,
   };
 
   final missingTables = expectedTables.difference(tables);
