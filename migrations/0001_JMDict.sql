@@ -50,6 +50,8 @@ CREATE TABLE "JMdict_KanjiElement" (
   PRIMARY KEY ("entryId", "reading")
 ) WITHOUT ROWID;
 
+CREATE INDEX "JMdict_KanjiElement_byReading" ON "JMdict_KanjiElement"("reading");
+
 CREATE TABLE "JMdict_KanjiElementInfo" (
   "entryId" INTEGER NOT NULL,
   "reading" TEXT NOT NULL,
@@ -73,6 +75,8 @@ CREATE TABLE "JMdict_ReadingElement" (
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
   PRIMARY KEY ("entryId", "reading")
 ) WITHOUT ROWID;
+
+CREATE INDEX "JMdict_ReadingElement_byReading" ON "JMdict_ReadingElement"("reading");
 
 CREATE TABLE "JMdict_ReadingElementRestriction" (
   "entryId" INTEGER NOT NULL,
@@ -215,6 +219,8 @@ CREATE TABLE "JMdict_SenseGlossary" (
   "type" TEXT,
   PRIMARY KEY ("senseId", "language", "phrase")
 ) WITHOUT ROWID;
+
+CREATE INDEX "JMdict_SenseGlossary_byPhrase" ON JMdict_SenseGlossary("phrase");
 
 CREATE TABLE "JMdict_SenseInfo" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
