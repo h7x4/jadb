@@ -25,5 +25,5 @@ Future<void> seedRADKFILEData(
     }
   }
 
-  b.commit();
+  await b.commit(noResult: true);
 }

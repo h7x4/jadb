@@ -145,7 +145,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     }
   }
 
-  await b.commit();
+  await b.commit(noResult: true);
 
   print('  [JMdict] Batch 2 - Senses');
   b = db.batch();
@@ -200,7 +200,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     }
   }
 
-  await b.commit();
+  await b.commit(noResult: true);
 
   print('  [JMdict] Building xref trees');
   SplayTreeMap<String, Set<Entry>> entriesByKanji = SplayTreeMap();
@@ -268,5 +268,5 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     }
   }
 
-  await b.commit();
+  await b.commit(noResult: true);
 }

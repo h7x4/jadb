@@ -71,5 +71,5 @@ Future<void> seedKANJIDICData(List<Character> characters, Database db) async {
       );
     }
   }
-  b.commit();
+  await b.commit(noResult: true);
 }
