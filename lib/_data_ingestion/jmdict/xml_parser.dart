@@ -151,6 +151,7 @@ List<Entry> parseJMDictData(XmlElement root) {
             .map(
               (e) => LanguageSource(
                 language: e.getAttribute('xml:lang') ?? 'eng',
+                phrase: e.innerText.isNotEmpty ? e.innerText : null,
                 fullyDescribesSense: e.getAttribute('ls_type') == 'part',
                 constructedFromSmallerWords: e.getAttribute('ls_wasei') == 'y',
               ),

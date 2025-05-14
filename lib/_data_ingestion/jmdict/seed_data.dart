@@ -141,12 +141,6 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
       for (final p in s.pos) {
         b.insert(JMdictTableNames.sensePOS, {'senseId': s.id, 'pos': p});
       }
-      for (final l in s.languageSource) {
-        b.insert(
-          JMdictTableNames.senseLanguageSource,
-          l.sqlValue..addAll({'senseId': s.id}),
-        );
-      }
       for (final rk in s.restrictedToKanji) {
         b.insert(
           JMdictTableNames.senseRestrictedToKanji,

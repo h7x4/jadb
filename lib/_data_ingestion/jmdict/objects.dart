@@ -97,7 +97,7 @@ class LanguageSource extends SQLWritable {
 
   const LanguageSource({
     required this.language,
-    this.phrase,
+    required this.phrase,
     this.fullyDescribesSense = true,
     this.constructedFromSmallerWords = false,
   });
