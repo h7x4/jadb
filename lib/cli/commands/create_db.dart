@@ -25,7 +25,7 @@ class CreateDb extends Command {
       readWrite: true,
     );
 
-    seedData(db).then((_) {
+    await seedData(db).then((_) {
       print("Database created successfully");
     }).catchError((error) {
       print("Error creating database: $error");
