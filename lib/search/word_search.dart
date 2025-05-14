@@ -81,11 +81,19 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     where: 'entryId IN (${entryIds.join(',')})',
   );
 
+  late final List<Map<String, Object?>> commonEntries;
+  final Future<List<Map<String, Object?>>> commonEntries_query =
+      connection.query(
+    'JMdict_EntryCommon',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
   await Future.wait([
     senses_query.then((value) => senses = value),
     readingElements_query.then((value) => readingElements = value),
     kanjiElements_query.then((value) => kanjiElements = value),
     jlptTags_query.then((value) => jlptTags = value),
+    commonEntries_query.then((value) => commonEntries = value),
   ]);
 
   // Sense queries
@@ -267,6 +275,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     readingElements: readingElements,
     kanjiElements: kanjiElements,
     jlptTags: jlptTags,
+    commonEntries: commonEntries,
     senses: senses,
     senseAntonyms: senseAntonyms,
     senseDialects: senseDialects,
@@ -291,6 +300,7 @@ List<WordSearchResult> _regroupWordSearchResults({
   required List<Map<String, Object?>> readingElements,
   required List<Map<String, Object?>> kanjiElements,
   required List<Map<String, Object?>> jlptTags,
+  required List<Map<String, Object?>> commonEntries,
   required List<Map<String, Object?>> senses,
   required List<Map<String, Object?>> senseAntonyms,
   required List<Map<String, Object?>> senseDialects,
@@ -310,6 +320,9 @@ List<WordSearchResult> _regroupWordSearchResults({
 }) {
   final List<WordSearchResult> results = [];
 
+  final commonEntryIds =
+      commonEntries.map((entry) => entry['entryId'] as int).toSet();
+
   for (final entryId in entryIds) {
     final List<Map<String, Object?>> entryReadingElements = readingElements
         .where((element) => element['entryId'] == entryId)
@@ -327,6 +340,8 @@ List<WordSearchResult> _regroupWordSearchResults({
             .sorted((a, b) => b.compareTo(a))
             .firstOrNull ??
         JlptLevel.none;
+
+    final isCommon = commonEntryIds.contains(entryId);
 
     final List<Map<String, Object?>> entrySenses =
         senses.where((element) => element['entryId'] == entryId).toList();
@@ -359,6 +374,7 @@ List<WordSearchResult> _regroupWordSearchResults({
     results.add(
       WordSearchResult(
         entryId: entryId,
+        isCommon: isCommon,
         japanese: entryReadingElementsGrouped.rubys,
         kanjiInfo: entryReadingElementsGrouped.kanjiInfos,
         readingInfo: entryReadingElementsGrouped.readingInfos,

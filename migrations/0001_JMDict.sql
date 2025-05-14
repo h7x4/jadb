@@ -281,3 +281,17 @@ SELECT
 FROM "JMdict_Entry"
 LEFT JOIN "JMdict_KanjiElement" USING("entryId")
 LEFT JOIN "JMdict_ReadingElement" USING("entryId");
+
+CREATE VIEW "JMdict_EntryCommon"("entryId")
+AS
+SELECT DISTINCT "entryId"
+FROM "JMdict_KanjiElement"
+FULL OUTER JOIN "JMdict_ReadingElement" USING("entryId")
+WHERE "JMdict_ReadingElement"."news" = 1
+   OR "JMdict_ReadingElement"."ichi" = 1
+   OR "JMdict_ReadingElement"."spec" = 1
+   OR "JMdict_ReadingElement"."gai" = 1
+   OR "JMdict_KanjiElement"."news" = 1
+   OR "JMdict_KanjiElement"."ichi" = 1
+   OR "JMdict_KanjiElement"."spec" = 1
+   OR "JMdict_KanjiElement"."gai" = 1;
