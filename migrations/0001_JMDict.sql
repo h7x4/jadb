@@ -47,9 +47,11 @@ CREATE TABLE "JMdict_KanjiElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
-  PRIMARY KEY ("entryId", "reading")
+  PRIMARY KEY ("entryId", "reading"),
+  UNIQUE("entryId", "orderNum")
 ) WITHOUT ROWID;
 
+CREATE INDEX "JMdict_KanjiElement_byEntryId_byOrderNum" ON "JMdict_KanjiElement"("entryId", "orderNum");
 CREATE INDEX "JMdict_KanjiElement_byReading" ON "JMdict_KanjiElement"("reading");
 
 CREATE TABLE "JMdict_KanjiElementInfo" (
@@ -73,9 +75,11 @@ CREATE TABLE "JMdict_ReadingElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
-  PRIMARY KEY ("entryId", "reading")
+  PRIMARY KEY ("entryId", "reading"),
+  UNIQUE("entryId", "orderNum")
 ) WITHOUT ROWID;
 
+CREATE INDEX "JMdict_ReadingElement_byEntryId_byOrderNum" ON "JMdict_ReadingElement"("entryId", "orderNum");
 CREATE INDEX "JMdict_ReadingElement_byReading" ON "JMdict_ReadingElement"("reading");
 
 CREATE TABLE "JMdict_ReadingElementRestriction" (
@@ -237,6 +241,8 @@ CREATE TABLE "JMdict_ExampleSentence" (
   -- "type" TEXT NOT NULL DEFAULT "tat",
 );
 
+---
+
 CREATE VIEW "JMdict_EntryByKana"("kana", "entryId")
 AS
 SELECT
@@ -244,9 +250,34 @@ SELECT
   "JMdict_ReadingElement"."entryId" AS "entryId"
 FROM "JMdict_ReadingElement";
 
+
 CREATE VIEW "JMdict_EntryByEnglish"("english", "entryId")
 AS
 SELECT
   "JMdict_SenseGlossary"."phrase" AS "english",
   "JMdict_Sense"."senseId" AS "entryId"
 FROM "JMdict_SenseGlossary" JOIN "JMdict_Sense" USING("senseId");
+
+CREATE VIEW "JMdict_BaseAndFurigana"("entryId", "base", "furigana", "kanjiOrderNum", "readingOrderNum")
+AS
+SELECT
+  "JMdict_Entry"."entryId" AS "entryId",
+  CASE WHEN (
+    "JMdict_KanjiElement"."reading" IS NOT NULL
+    AND NOT "JMdict_ReadingElement"."readingDoesNotMatchKanji"
+  )
+    THEN "JMdict_KanjiElement"."reading"
+    ELSE "JMdict_ReadingElement"."reading"
+  END AS "base",
+  CASE WHEN (
+    "JMdict_KanjiElement"."reading" IS NOT NULL
+    AND NOT "JMdict_ReadingElement"."readingDoesNotMatchKanji"
+  )
+    THEN "JMdict_ReadingElement"."reading"
+    ELSE NULL
+  END AS "furigana",
+  "JMdict_KanjiElement"."orderNum" AS "kanjiOrderNum",
+  "JMdict_ReadingElement"."orderNum" AS "readingOrderNum"
+FROM "JMdict_Entry"
+LEFT JOIN "JMdict_KanjiElement" USING("entryId")
+LEFT JOIN "JMdict_ReadingElement" USING("entryId");
