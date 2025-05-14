@@ -29,7 +29,7 @@ class QueryWord extends Command {
       libsqlitePath: argResults!.option('libsqlite')!,
     );
 
-    final result = await JaDBConnection(db).searchWord('kana');
+    final result = await JaDBConnection(db).searchWord('かな');
 
     if (result == null) {
       print("Invalid search");

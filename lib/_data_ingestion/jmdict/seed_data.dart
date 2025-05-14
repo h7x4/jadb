@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'package:collection/collection.dart';
 import 'package:jadb/_data_ingestion/jmdict/objects.dart';
 import 'package:jadb/_data_ingestion/jmdict/table_names.dart';
-import 'package:jadb/util/romaji_transliteration.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 class ResolvedXref {
@@ -75,13 +74,11 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
   for (final e in entries) {
     b.insert(JMdictTableNames.entry, e.sqlValue);
     for (final k in e.kanji) {
-      b.insert(JMdictTableNames.kanjiElement, k.sqlValue..addAll({'entryId': e.id}));
-      // b.insert(
-      //   JMdictTableNames.entryByKana,
-      //   {'entryId': e.id, 'kana': transliterateKatakanaToHiragana(k.reading)},
-      //   // Some entries have the same reading twice with difference in katakana and hiragana
-      //   conflictAlgorithm: ConflictAlgorithm.ignore,
-      // );
+      b.insert(
+        JMdictTableNames.kanjiElement,
+        k.sqlValue..addAll({'entryId': e.id}),
+      );
+
       for (final i in k.info) {
         b.insert(
           JMdictTableNames.kanjiInfo,
@@ -99,15 +96,6 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         r.sqlValue..addAll({'entryId': e.id}),
       );
 
-      b.insert(
-        JMdictTableNames.entryByKana,
-        {
-          'entryId': e.id,
-          'kana': transliterateKanaToLatin(r.reading),
-        },
-        // Some entries have the same reading twice with difference in katakana and hiragana
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
       for (final i in r.info) {
         b.insert(
           JMdictTableNames.readingInfo,
@@ -126,20 +114,6 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
             'reading': r.reading,
             'restriction': res,
           },
-        );
-      }
-    }
-
-    for (final s in e.senses) {
-      for (final g in s.glossary) {
-        b.insert(
-          JMdictTableNames.entryByEnglish,
-          {
-            'entryId': e.id,
-            'english': g.phrase,
-          },
-          // Some entries have the same reading twice with difference in katakana and hiragana
-          conflictAlgorithm: ConflictAlgorithm.ignore,
         );
       }
     }

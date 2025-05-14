@@ -1,7 +1,5 @@
 abstract class JMdictTableNames {
   static const String entry = 'JMdict_Entry';
-  static const String entryByKana = 'JMdict_EntryByKana';
-  static const String entryByEnglish = 'JMdict_EntryByEnglish';
   static const String kanjiElement = 'JMdict_KanjiElement';
   static const String kanjiInfo = 'JMdict_KanjiElementInfo';
   static const String readingElement = 'JMdict_ReadingElement';
@@ -23,8 +21,6 @@ abstract class JMdictTableNames {
 
   static Set<String> get allTables => {
         entry,
-        entryByKana,
-        entryByEnglish,
         kanjiElement,
         kanjiInfo,
         readingElement,
