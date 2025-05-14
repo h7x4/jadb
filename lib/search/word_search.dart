@@ -8,6 +8,7 @@ import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
 import 'package:jadb/models/word_search/word_search_sense.dart';
+import 'package:jadb/models/word_search/word_search_sense_language_source.dart';
 import 'package:jadb/models/word_search/word_search_sources.dart';
 import 'package:jadb/models/word_search/word_search_xref_entry.dart';
 import 'package:jadb/util/sqlite_utils.dart';
@@ -492,8 +493,15 @@ List<WordSearchSense> _regroup_senses({
           .toList(),
       misc: miscs.map((e) => JMdictMisc.fromId(e['misc'] as String)).toList(),
       info: infos.map((e) => e['info'] as String).toList(),
-      languageSource:
-          languageSources.map((e) => e['language'] as String).toList(),
+      languageSource: languageSources
+          .map((e) => WordSearchSenseLanguageSource(
+                language: e['language'] as String,
+                phrase: e['phrase'] as String?,
+                fullyDescribesSense: e['fullyDescribesSense'] == 1,
+                constructedFromSmallerWords:
+                    e['constructedFromSmallerWords'] == 1,
+              ))
+          .toList(),
     );
 
     result.add(resultSense);
