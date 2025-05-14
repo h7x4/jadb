@@ -211,17 +211,17 @@ class Sense extends SQLWritable {
 }
 
 class Entry extends SQLWritable {
-  final int id;
+  final int entryId;
   final List<KanjiElement> kanji;
   final List<ReadingElement> readings;
   final List<Sense> senses;
 
   const Entry({
-    required this.id,
+    required this.entryId,
     required this.kanji,
     required this.readings,
     required this.senses,
   });
 
-  Map<String, Object?> get sqlValue => {'id': id};
+  Map<String, Object?> get sqlValue => {'entryId': entryId};
 }

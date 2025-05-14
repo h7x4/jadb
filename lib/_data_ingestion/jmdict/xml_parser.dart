@@ -190,7 +190,7 @@ List<Entry> parseJMDictData(XmlElement root) {
 
     entries.add(
       Entry(
-        id: entryId,
+        entryId: entryId,
         kanji: kanjiEls,
         readings: readingEls,
         senses: senses,
