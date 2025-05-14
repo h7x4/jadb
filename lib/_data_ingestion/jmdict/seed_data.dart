@@ -132,43 +132,43 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
       for (final d in s.dialects) {
         b.insert(
           JMdictTableNames.senseDialect,
-          {'senseId': s.id, 'dialect': d},
+          {'senseId': s.senseId, 'dialect': d},
         );
       }
       for (final f in s.fields) {
-        b.insert(JMdictTableNames.senseField, {'senseId': s.id, 'field': f});
+        b.insert(JMdictTableNames.senseField, {'senseId': s.senseId, 'field': f});
       }
       for (final i in s.info) {
-        b.insert(JMdictTableNames.senseInfo, {'senseId': s.id, 'info': i});
+        b.insert(JMdictTableNames.senseInfo, {'senseId': s.senseId, 'info': i});
       }
       for (final m in s.misc) {
-        b.insert(JMdictTableNames.senseMisc, {'senseId': s.id, 'misc': m});
+        b.insert(JMdictTableNames.senseMisc, {'senseId': s.senseId, 'misc': m});
       }
       for (final p in s.pos) {
-        b.insert(JMdictTableNames.sensePOS, {'senseId': s.id, 'pos': p});
+        b.insert(JMdictTableNames.sensePOS, {'senseId': s.senseId, 'pos': p});
       }
       for (final rk in s.restrictedToKanji) {
         b.insert(
           JMdictTableNames.senseRestrictedToKanji,
-          {'entryId': e.entryId, 'senseId': s.id, 'kanji': rk},
+          {'entryId': e.entryId, 'senseId': s.senseId, 'kanji': rk},
         );
       }
       for (final rr in s.restrictedToReading) {
         b.insert(
           JMdictTableNames.senseRestrictedToReading,
-          {'entryId': e.entryId, 'senseId': s.id, 'reading': rr},
+          {'entryId': e.entryId, 'senseId': s.senseId, 'reading': rr},
         );
       }
       for (final ls in s.languageSource) {
         b.insert(
           JMdictTableNames.senseLanguageSource,
-          ls.sqlValue..addAll({'senseId': s.id}),
+          ls.sqlValue..addAll({'senseId': s.senseId}),
         );
       }
       for (final g in s.glossary) {
         b.insert(
           JMdictTableNames.senseGlossary,
-          g.sqlValue..addAll({'senseId': s.id}),
+          g.sqlValue..addAll({'senseId': s.senseId}),
         );
       }
     }
@@ -214,7 +214,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         b.insert(
           JMdictTableNames.senseSeeAlso,
           {
-            'senseId': s.id,
+            'senseId': s.senseId,
             'xrefEntryId': resolvedEntry.entry.entryId,
             'seeAlsoKanji': xref.kanjiRef,
             'seeAlsoReading': xref.readingRef,
@@ -232,7 +232,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         );
 
         b.insert(JMdictTableNames.senseAntonyms, {
-          'senseId': s.id,
+          'senseId': s.senseId,
           'xrefEntryId': resolvedEntry.entry.entryId,
           'antonymKanji': ant.kanjiRef,
           'antonymReading': ant.readingRef,

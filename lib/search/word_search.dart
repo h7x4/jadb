@@ -81,7 +81,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
   // Sense queries
 
-  final senseIds = senses.map((element) => element['id'] as int).toList();
+  final senseIds = senses.map((sense) => sense['senseId'] as int).toList();
 
   late final List<Map<String, Object?>> senseAntonyms;
   final Future<List<Map<String, Object?>>> senseAntonyms_query =
@@ -450,7 +450,7 @@ List<WordSearchSense> _regroup_senses({
 
   final List<WordSearchSense> result = [];
   for (final sense in senses) {
-    final int senseId = sense['id'] as int;
+    final int senseId = sense['senseId'] as int;
 
     final antonyms = groupedSenseAntonyms[senseId] ?? [];
     final dialects = groupedSenseDialects[senseId] ?? [];

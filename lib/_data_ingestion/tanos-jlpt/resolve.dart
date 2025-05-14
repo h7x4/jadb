@@ -37,7 +37,7 @@ Future<List<(int, String)>> _findSenseCandidates(
     db
         .rawQuery('SELECT entryId, phrase '
             'FROM ${JMdictTableNames.senseGlossary} '
-            'JOIN ${JMdictTableNames.sense} ON ${JMdictTableNames.senseGlossary}.senseId = ${JMdictTableNames.sense}.id '
+            'JOIN ${JMdictTableNames.sense} USING (senseId)'
             'WHERE phrase IN (${word.meanings.map((e) => escapeStringValue(e)).join(',')})')
         .then((rows) => rows
             .map((row) => (row['entryId'] as int, row['phrase'] as String))

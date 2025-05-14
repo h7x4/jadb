@@ -99,7 +99,7 @@ CREATE TABLE "JMdict_ReadingElementInfo" (
 -- Sense
 
 CREATE TABLE "JMdict_Sense" (
-  "id" INTEGER PRIMARY KEY,
+  "senseId" INTEGER PRIMARY KEY,
   "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
   "orderNum" INTEGER NOT NULL,
   UNIQUE("entryId", "orderNum")
@@ -109,7 +109,7 @@ CREATE INDEX "JMdict_Sense_byEntryId_byOrderNum" ON "JMdict_Sense"("entryId", "o
 
 CREATE TABLE "JMdict_SenseRestrictedToKanji" (
   "entryId" INTEGER NOT NULL,
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "kanji" TEXT NOT NULL,
   FOREIGN KEY ("entryId", "kanji") REFERENCES "JMdict_KanjiElement"("entryId", "reading"),
   PRIMARY KEY ("entryId", "senseId", "kanji")
@@ -117,7 +117,7 @@ CREATE TABLE "JMdict_SenseRestrictedToKanji" (
 
 CREATE TABLE "JMdict_SenseRestrictedToReading" (
   "entryId" INTEGER NOT NULL,
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "reading" TEXT NOT NULL,
   FOREIGN KEY ("entryId", "reading") REFERENCES "JMdict_ReadingElement"("entryId", "reading"),
   PRIMARY KEY ("entryId", "senseId", "reading")
@@ -134,7 +134,7 @@ CREATE TABLE "JMdict_SenseRestrictedToReading" (
 -- These two things also concern "SenseAntonym"
 
 CREATE TABLE "JMdict_SenseSeeAlso" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "xrefEntryId" INTEGER NOT NULL,
   "seeAlsoReading" TEXT,
   "seeAlsoKanji" TEXT,
@@ -150,7 +150,7 @@ CREATE TABLE "JMdict_SenseSeeAlso" (
 );
 
 CREATE TABLE "JMdict_SenseAntonym" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "xrefEntryId" INTEGER NOT NULL,
   "antonymReading" TEXT,
   "antonymKanji" TEXT,
@@ -170,7 +170,7 @@ CREATE INDEX "JMdict_SenseSeeAlso_bySenseId" ON "JMdict_SenseSeeAlso"("senseId")
 CREATE INDEX "JMdict_SenseAntonym_bySenseId" ON "JMdict_SenseAntonym"("senseId");
 
 CREATE TABLE "JMdict_SensePOS" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "pos" TEXT NOT NULL REFERENCES "JMdict_InfoPOS"("id"),
   PRIMARY KEY ("senseId", "pos")
 ) WITHOUT ROWID;
@@ -178,19 +178,19 @@ CREATE TABLE "JMdict_SensePOS" (
 CREATE TABLE "JMdict_SenseField" (
   "senseId" INTEGER NOT NULL,
   "field" TEXT NOT NULL,
-  FOREIGN KEY ("senseId") REFERENCES "JMdict_Sense"("id"),
+  FOREIGN KEY ("senseId") REFERENCES "JMdict_Sense"("senseId"),
   FOREIGN KEY ("field") REFERENCES "JMdict_InfoField"("id"),
   PRIMARY KEY ("senseId", "field")
 ) WITHOUT ROWID;
 
 CREATE TABLE "JMdict_SenseMisc" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "misc" TEXT NOT NULL REFERENCES "JMdict_InfoMisc"("id"),
   PRIMARY KEY ("senseId", "misc")
 ) WITHOUT ROWID;
 
 CREATE TABLE "JMdict_SenseLanguageSource" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "language" CHAR(3) NOT NULL DEFAULT "eng",
   "phrase" TEXT,
   "fullyDescribesSense" BOOLEAN NOT NULL DEFAULT TRUE,
@@ -199,7 +199,7 @@ CREATE TABLE "JMdict_SenseLanguageSource" (
 );
 
 CREATE TABLE "JMdict_SenseDialect" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "dialect" TEXT NOT NULL REFERENCES "JMdict_InfoDialect"("id"),
   PRIMARY KEY ("senseId", "dialect")
 ) WITHOUT ROWID;
@@ -210,7 +210,7 @@ CREATE TABLE "JMdict_SenseDialect" (
 -- will be omitted.
 
 CREATE TABLE "JMdict_SenseGlossary" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "phrase" TEXT NOT NULL,
   "language" CHAR(3) NOT NULL DEFAULT "eng",
   "type" TEXT,
@@ -220,7 +220,7 @@ CREATE TABLE "JMdict_SenseGlossary" (
 CREATE INDEX "JMdict_SenseGlossary_byPhrase" ON JMdict_SenseGlossary("phrase");
 
 CREATE TABLE "JMdict_SenseInfo" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "info" TEXT NOT NULL,
   PRIMARY KEY ("senseId", "info")
 ) WITHOUT ROWID;
@@ -229,7 +229,7 @@ CREATE TABLE "JMdict_SenseInfo" (
 -- the Tanaka Corpus, so I will leave the type out for now.
 
 CREATE TABLE "JMdict_ExampleSentence" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("id"),
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "word" TEXT NOT NULL,
   "source" TEXT NOT NULL,
   "sourceLanguage" CHAR(3) NOT NULL DEFAULT "eng",

@@ -127,7 +127,7 @@ List<Entry> parseJMDictData(XmlElement root) {
     for (final (orderNum, sense) in entry.findElements('sense').indexed) {
       senseId++;
       final result = Sense(
-        id: senseId,
+        senseId: senseId,
         orderNum: orderNum + 1,
         restrictedToKanji:
             sense.findElements('stagk').map((e) => e.innerText).toList(),
