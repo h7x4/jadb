@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:jadb/models/common/jlpt_level.dart';
 import 'package:jadb/models/jmdict/jmdict_dialect.dart';
 import 'package:jadb/models/jmdict/jmdict_field.dart';
 import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
@@ -74,10 +75,17 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     where: 'entryId IN (${entryIds.join(',')})',
   );
 
+  late final List<Map<String, Object?>> jlptTags;
+  final Future<List<Map<String, Object?>>> jlptTags_query = connection.query(
+    'JMdict_JLPTTag',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
   await Future.wait([
     senses_query.then((value) => senses = value),
     readingElements_query.then((value) => readingElements = value),
     kanjiElements_query.then((value) => kanjiElements = value),
+    jlptTags_query.then((value) => jlptTags = value),
   ]);
 
   // Sense queries
@@ -228,6 +236,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     entryIds: entryIds,
     readingElements: readingElements,
     kanjiElements: kanjiElements,
+    jlptTags: jlptTags,
     senses: senses,
     senseAntonyms: senseAntonyms,
     senseDialects: senseDialects,
@@ -251,6 +260,7 @@ List<WordSearchResult> _regroupWordSearchResults({
   required List<int> entryIds,
   required List<Map<String, Object?>> readingElements,
   required List<Map<String, Object?>> kanjiElements,
+  required List<Map<String, Object?>> jlptTags,
   required List<Map<String, Object?>> senses,
   required List<Map<String, Object?>> senseAntonyms,
   required List<Map<String, Object?>> senseDialects,
@@ -278,6 +288,15 @@ List<WordSearchResult> _regroupWordSearchResults({
     final List<Map<String, Object?>> entryKanjiElements = kanjiElements
         .where((element) => element['entryId'] == entryId)
         .toList();
+
+    final List<Map<String, Object?>> entryJlptTags =
+        jlptTags.where((element) => element['entryId'] == entryId).toList();
+
+    final jlptLevel = entryJlptTags
+            .map((e) => JlptLevel.fromString(e['jlptLevel'] as String?))
+            .sorted((a, b) => b.compareTo(a))
+            .firstOrNull ??
+        JlptLevel.none;
 
     final List<Map<String, Object?>> entrySenses =
         senses.where((element) => element['entryId'] == entryId).toList();
@@ -314,6 +333,7 @@ List<WordSearchResult> _regroupWordSearchResults({
         kanjiInfo: entryReadingElementsGrouped.kanjiInfos,
         readingInfo: entryReadingElementsGrouped.readingInfos,
         senses: entrySensesGrouped,
+        jlptLevel: jlptLevel,
         sources: const WordSearchSources(
           jmdict: true,
           jmnedict: false,

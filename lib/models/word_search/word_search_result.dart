@@ -1,3 +1,4 @@
+import 'package:jadb/models/common/jlpt_level.dart';
 import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
@@ -21,6 +22,9 @@ class WordSearchResult {
   /// The meanings of the word, including parts of speech and other information.
   final List<WordSearchSense> senses;
 
+  /// The JLPT level of the word.
+  final JlptLevel jlptLevel;
+
   /// A class listing the sources used to make up the data for this word search result.
   final WordSearchSources sources;
 
@@ -30,6 +34,7 @@ class WordSearchResult {
     required this.kanjiInfo,
     required this.readingInfo,
     required this.senses,
+    required this.jlptLevel,
     required this.sources,
   });
 
@@ -41,6 +46,7 @@ class WordSearchResult {
         'readingInfo':
             readingInfo.map((key, value) => MapEntry(key, value.toJson())),
         'senses': senses.map((e) => e.toJson()).toList(),
+        'jlptLevel': jlptLevel.toJson(),
         'sources': sources.toJson(),
       };
 
@@ -59,6 +65,7 @@ class WordSearchResult {
         senses: (json['senses'] as List<dynamic>)
             .map((e) => WordSearchSense.fromJson(e))
             .toList(),
+        jlptLevel: JlptLevel.fromJson(json['jlptLevel'] as Object?),
         sources: WordSearchSources.fromJson(json['sources']),
       );
 }
