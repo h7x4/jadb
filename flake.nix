@@ -81,6 +81,7 @@
           dart
           gnumake
           sqlite-interactive
+          sqlite-analyzer
           sqlite-web
           sqlint
           sqlfluff
