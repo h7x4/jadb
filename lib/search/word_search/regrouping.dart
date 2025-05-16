@@ -12,9 +12,10 @@ import 'package:jadb/models/word_search/word_search_sense.dart';
 import 'package:jadb/models/word_search/word_search_sense_language_source.dart';
 import 'package:jadb/models/word_search/word_search_sources.dart';
 import 'package:jadb/models/word_search/word_search_xref_entry.dart';
+import 'package:jadb/search/word_search/entry_id_query.dart';
 
 List<WordSearchResult> regroupWordSearchResults({
-  required List<int> entryIds,
+  required List<ScoredEntryId> entryIds,
   required List<Map<String, Object?>> readingElements,
   required List<Map<String, Object?>> kanjiElements,
   required List<Map<String, Object?>> jlptTags,
@@ -41,17 +42,17 @@ List<WordSearchResult> regroupWordSearchResults({
   final commonEntryIds =
       commonEntries.map((entry) => entry['entryId'] as int).toSet();
 
-  for (final entryId in entryIds) {
+  for (final scoredEntryId in entryIds) {
     final List<Map<String, Object?>> entryReadingElements = readingElements
-        .where((element) => element['entryId'] == entryId)
+        .where((element) => element['entryId'] == scoredEntryId.entryId)
         .toList();
 
     final List<Map<String, Object?>> entryKanjiElements = kanjiElements
-        .where((element) => element['entryId'] == entryId)
+        .where((element) => element['entryId'] == scoredEntryId.entryId)
         .toList();
 
     final List<Map<String, Object?>> entryJlptTags =
-        jlptTags.where((element) => element['entryId'] == entryId).toList();
+        jlptTags.where((element) => element['entryId'] == scoredEntryId.entryId).toList();
 
     final jlptLevel = entryJlptTags
             .map((e) => JlptLevel.fromString(e['jlptLevel'] as String?))
@@ -59,13 +60,13 @@ List<WordSearchResult> regroupWordSearchResults({
             .firstOrNull ??
         JlptLevel.none;
 
-    final isCommon = commonEntryIds.contains(entryId);
+    final isCommon = commonEntryIds.contains(scoredEntryId.entryId);
 
     final List<Map<String, Object?>> entrySenses =
-        senses.where((element) => element['entryId'] == entryId).toList();
+        senses.where((element) => element['entryId'] == scoredEntryId.entryId).toList();
 
     final GroupedWordResult entryReadingElementsGrouped = _regroup_words(
-      entryId: entryId,
+      entryId: scoredEntryId.entryId,
       readingElements: entryReadingElements,
       kanjiElements: entryKanjiElements,
       readingElementInfos: readingElementInfos,
@@ -91,7 +92,8 @@ List<WordSearchResult> regroupWordSearchResults({
 
     results.add(
       WordSearchResult(
-        entryId: entryId,
+        score: scoredEntryId.score,
+        entryId: scoredEntryId.entryId,
         isCommon: isCommon,
         japanese: entryReadingElementsGrouped.rubys,
         kanjiInfo: entryReadingElementsGrouped.kanjiInfos,

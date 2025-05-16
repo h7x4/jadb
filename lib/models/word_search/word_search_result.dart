@@ -7,6 +7,9 @@ import 'package:jadb/models/word_search/word_search_sources.dart';
 
 /// A class representing a single dictionary entry from a word search.
 class WordSearchResult {
+  /// The score of the entry, used for sorting results.
+  final int score;
+
   /// The ID of the entry in the database.
   final int entryId;
 
@@ -32,6 +35,7 @@ class WordSearchResult {
   final WordSearchSources sources;
 
   const WordSearchResult({
+    required this.score,
     required this.entryId,
     required this.isCommon,
     required this.japanese,
@@ -43,6 +47,7 @@ class WordSearchResult {
   });
 
   Map<String, dynamic> toJson() => {
+        '_score': score,
         'entryId': entryId,
         'isCommon': isCommon,
         'japanese': japanese.map((e) => e.toJson()).toList(),
@@ -57,6 +62,7 @@ class WordSearchResult {
 
   factory WordSearchResult.fromJson(Map<String, dynamic> json) =>
       WordSearchResult(
+        score: json['_score'] as int,
         entryId: json['entryId'] as int,
         isCommon: json['isCommon'] as bool,
         japanese: (json['japanese'] as List<dynamic>)

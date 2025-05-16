@@ -33,7 +33,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
   }
 
   final offset = page * pageSize;
-  final List<int> entryIds = await fetchEntryIds(
+  final List<ScoredEntryId> entryIds = await fetchEntryIds(
     connection,
     word,
     searchMode,
@@ -47,7 +47,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
   final LinearWordQueryData linearWordQueryData = await fetchLinearWordQueryData(
     connection,
-    entryIds,
+    entryIds.map((e) => e.entryId).toList(),
   );
 
   final result = regroupWordSearchResults(
