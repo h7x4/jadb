@@ -29,12 +29,16 @@ class QueryKanji extends Command {
       libsqlitePath: argResults!.option('libsqlite')!,
     );
 
+    final time = Stopwatch()..start();
     final result = await JaDBConnection(db).searchKanji('漢');
+    time.stop();
 
     if (result == null) {
       print("No such kanji");
     } else {
       print(JsonEncoder.withIndent('  ').convert(result.toJson()));
     }
+
+    print("Query took ${time.elapsedMilliseconds}ms");
   }
 }
