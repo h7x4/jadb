@@ -13,6 +13,7 @@ Future<Database> openLocalDb({
   String? jadbPath,
   bool readWrite = false,
   bool assertTablesExist = true,
+  bool walMode = false,
 }) async {
   libsqlitePath ??= Platform.environment['LIBSQLITE_PATH'];
   jadbPath ??= Platform.environment['JADB_PATH'];
@@ -42,7 +43,9 @@ Future<Database> openLocalDb({
     jadbPath,
     options: OpenDatabaseOptions(
       onConfigure: (db) async {
-        await db.execute("PRAGMA journal_mode = WAL");
+        if (walMode) {
+          await db.execute("PRAGMA journal_mode = WAL");
+        }
         await db.execute("PRAGMA foreign_keys = ON");
       },
       readOnly: !readWrite,
