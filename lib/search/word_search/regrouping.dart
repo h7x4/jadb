@@ -145,14 +145,18 @@ GroupedWordResult _regroup_words({
       .toList();
 
   for (final readingElement in readingElements_) {
+    if (readingElement['doesNotMatchKanji'] == 1 || kanjiElements_.isEmpty) {
+      final ruby = WordSearchRuby(
+        base: readingElement['reading'] as String,
+      );
+      result.add(ruby);
+
+      continue;
+    }
+
     for (final kanjiElement in kanjiElements_) {
       final kanji = kanjiElement['reading'] as String;
       final reading = readingElement['reading'] as String;
-
-      final doesNotMatchKanji = readingElement['doesNotMatchKanji'] == 1;
-      if (doesNotMatchKanji) {
-        continue;
-      }
 
       final restrictions = readingElementRestrictions_
           .where((element) => element['reading'] == reading)
@@ -169,15 +173,6 @@ GroupedWordResult _regroup_words({
       );
       result.add(ruby);
     }
-  }
-
-  for (final readingElement
-      in readingElements_.where((e) => e['doesNotMatchKanji'] == 1)) {
-    final reading = readingElement['reading'] as String;
-    final ruby = WordSearchRuby(
-      base: reading,
-    );
-    result.add(ruby);
   }
 
   return GroupedWordResult(
