@@ -7,6 +7,7 @@
   radkfile,
   kanjidic2,
   sqlite,
+  wal ? false,
 }:
 stdenvNoCC.mkDerivation {
   name = "jadb";
@@ -29,7 +30,9 @@ stdenvNoCC.mkDerivation {
       sqlite3 jadb.sqlite < "$migration"
     done
 
-    "${lib.getExe database-tool}" create-db --libsqlite "${sqlite.out}/lib/libsqlite3.so"
+    "${lib.getExe database-tool}" create-db \
+      ${lib.optionalString wal "--wal"}  \
+      --libsqlite "${sqlite.out}/lib/libsqlite3.so"
 
     runHook postBuild
   '';
