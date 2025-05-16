@@ -27,9 +27,15 @@ class QueryWord extends Command {
       libsqlitePath: argResults!.option('libsqlite')!,
     );
 
+    final String searchWord = 'かな';
+
     final time = Stopwatch()..start();
-    final result = await JaDBConnection(db).searchWord('かな');
+    final count = await JaDBConnection(db).searchWordCount(searchWord);
     time.stop();
+
+    final time2 = Stopwatch()..start();
+    final result = await JaDBConnection(db).searchWord(searchWord);
+    time2.stop();
 
     if (result == null) {
       print("Invalid search");
@@ -42,6 +48,8 @@ class QueryWord extends Command {
       }
     }
 
-    print("Query took ${time.elapsedMilliseconds}ms");
+    print("Total count: ${count}");
+    print("Count query took ${time.elapsedMilliseconds}ms");
+    print("Query took ${time2.elapsedMilliseconds}ms");
   }
 }

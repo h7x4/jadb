@@ -12,14 +12,18 @@ class JaDBConnection {
 
   const JaDBConnection(this._connection);
 
-  Future<KanjiSearchResult?> searchKanji(String kanji) async =>
+  Future<KanjiSearchResult?> searchKanji(String kanji) =>
       searchKanjiWithDbConnection(this._connection, kanji);
 
   Future<RadicalsSearchResult> searchKanjiByRadicals(
-      List<String> radicals) async {
+    List<String> radicals,
+  ) async {
     throw UnimplementedError();
   }
 
-  Future<List<WordSearchResult>?> searchWord(String word) async =>
+  Future<List<WordSearchResult>?> searchWord(String word) =>
       searchWordWithDbConnection(this._connection, word);
+
+  Future<int?> searchWordCount(String word) =>
+      searchWordCountWithDbConnection(this._connection, word);
 }

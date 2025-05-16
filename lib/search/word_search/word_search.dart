@@ -77,3 +77,21 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
   return result;
 }
+
+Future<int?> searchWordCountWithDbConnection(
+  DatabaseExecutor connection,
+  String word, {
+  SearchMode searchMode = SearchMode.Auto,
+}) async {
+  if (word.isEmpty) {
+    return null;
+  }
+
+  final int? entryIdCount = await fetchEntryIdCount(
+    connection,
+    word,
+    searchMode,
+  );
+
+  return entryIdCount;
+}
