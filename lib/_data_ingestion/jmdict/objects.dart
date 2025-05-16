@@ -197,7 +197,8 @@ class Sense extends SQLWritable {
         'orderNum': orderNum,
       };
 
-  bool get isEmpty => antonyms.isEmpty &&
+  bool get isEmpty =>
+      antonyms.isEmpty &&
       dialects.isEmpty &&
       fields.isEmpty &&
       info.isEmpty &&

@@ -30,7 +30,6 @@ const String rawHiraganaRegex = r'\p{Script=Hiragana}';
 /// Remember to turn on the unicode flag when making a new RegExp.
 const String rawKanjiRegex = r'[\u3400-\u4DB5\u4E00-\u9FCB\uF900-\uFA6A]';
 
-
 final RegExp cjkRegex = RegExp(rawCJKRegex, unicode: true);
 final RegExp katakanaRegex = RegExp(rawKatakanaRegex, unicode: true);
 final RegExp hiraganaRegex = RegExp(rawHiraganaRegex, unicode: true);

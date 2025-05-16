@@ -128,7 +128,8 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
 
   for (final e in entries) {
     for (final s in e.senses) {
-      b.insert(JMdictTableNames.sense, s.sqlValue..addAll({'entryId': e.entryId}));
+      b.insert(
+          JMdictTableNames.sense, s.sqlValue..addAll({'entryId': e.entryId}));
       for (final d in s.dialects) {
         b.insert(
           JMdictTableNames.senseDialect,
@@ -136,7 +137,8 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         );
       }
       for (final f in s.fields) {
-        b.insert(JMdictTableNames.senseField, {'senseId': s.senseId, 'field': f});
+        b.insert(
+            JMdictTableNames.senseField, {'senseId': s.senseId, 'field': f});
       }
       for (final i in s.info) {
         b.insert(JMdictTableNames.senseInfo, {'senseId': s.senseId, 'info': i});

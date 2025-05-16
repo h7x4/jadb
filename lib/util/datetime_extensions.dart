@@ -289,15 +289,16 @@ extension on DateTime {
   }
 
   String get japaneseWeekdayPrefix => [
-  	    '月',
-  	    '火',
-  	    '水',
-  	    '木',
-  	    '金',
-  	    '土',
-  	    '日',
-  	  ][weekday - 1];
+        '月',
+        '火',
+        '水',
+        '木',
+        '金',
+        '土',
+        '日',
+      ][weekday - 1];
 
   /// Returns the date in Japanese format.
-  String japaneseDate({bool showWeekday = false}) => '$month月$day日' + (showWeekday ? '（$japaneseWeekdayPrefix）' : '');
+  String japaneseDate({bool showWeekday = false}) =>
+      '$month月$day日' + (showWeekday ? '（$japaneseWeekdayPrefix）' : '');
 }

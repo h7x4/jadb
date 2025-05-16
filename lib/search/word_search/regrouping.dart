@@ -51,8 +51,9 @@ List<WordSearchResult> regroupWordSearchResults({
         .where((element) => element['entryId'] == scoredEntryId.entryId)
         .toList();
 
-    final List<Map<String, Object?>> entryJlptTags =
-        jlptTags.where((element) => element['entryId'] == scoredEntryId.entryId).toList();
+    final List<Map<String, Object?>> entryJlptTags = jlptTags
+        .where((element) => element['entryId'] == scoredEntryId.entryId)
+        .toList();
 
     final jlptLevel = entryJlptTags
             .map((e) => JlptLevel.fromString(e['jlptLevel'] as String?))
@@ -62,8 +63,9 @@ List<WordSearchResult> regroupWordSearchResults({
 
     final isCommon = commonEntryIds.contains(scoredEntryId.entryId);
 
-    final List<Map<String, Object?>> entrySenses =
-        senses.where((element) => element['entryId'] == scoredEntryId.entryId).toList();
+    final List<Map<String, Object?>> entrySenses = senses
+        .where((element) => element['entryId'] == scoredEntryId.entryId)
+        .toList();
 
     final GroupedWordResult entryReadingElementsGrouped = _regroup_words(
       entryId: scoredEntryId.entryId,

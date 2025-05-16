@@ -107,8 +107,7 @@ enum JMdictField {
     required this.description,
   });
 
-  static JMdictField fromId(String id) =>
-      JMdictField.values.firstWhere(
+  static JMdictField fromId(String id) => JMdictField.values.firstWhere(
         (e) => e.id == id,
         orElse: () => throw Exception('Unknown id: $id'),
       );

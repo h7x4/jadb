@@ -18,8 +18,7 @@ enum JMdictKanjiInfo {
     required this.description,
   });
 
-  static JMdictKanjiInfo fromId(String id) =>
-      JMdictKanjiInfo.values.firstWhere(
+  static JMdictKanjiInfo fromId(String id) => JMdictKanjiInfo.values.firstWhere(
         (e) => e.id == id,
         orElse: () => throw Exception('Unknown id: $id'),
       );

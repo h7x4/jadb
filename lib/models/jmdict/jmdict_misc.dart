@@ -79,8 +79,7 @@ enum JMdictMisc {
     required this.description,
   });
 
-  static JMdictMisc fromId(String id) =>
-      JMdictMisc.values.firstWhere(
+  static JMdictMisc fromId(String id) => JMdictMisc.values.firstWhere(
         (e) => e.id == id,
         orElse: () => throw Exception('Unknown id: $id'),
       );

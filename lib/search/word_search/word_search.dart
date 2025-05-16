@@ -45,7 +45,8 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     return [];
   }
 
-  final LinearWordQueryData linearWordQueryData = await fetchLinearWordQueryData(
+  final LinearWordQueryData linearWordQueryData =
+      await fetchLinearWordQueryData(
     connection,
     entryIds.map((e) => e.entryId).toList(),
   );

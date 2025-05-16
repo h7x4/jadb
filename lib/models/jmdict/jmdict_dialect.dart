@@ -24,8 +24,7 @@ enum JMdictDialect {
     required this.description,
   });
 
-  static JMdictDialect fromId(String id) =>
-      JMdictDialect.values.firstWhere(
+  static JMdictDialect fromId(String id) => JMdictDialect.values.firstWhere(
         (e) => e.id == id,
         orElse: () => throw Exception('Unknown id: $id'),
       );

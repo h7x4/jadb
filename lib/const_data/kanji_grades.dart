@@ -1861,11 +1861,12 @@ const Map<int, Map<int, List<String>>> JOUYOU_KANJI_BY_GRADE_AND_STROKE_COUNT =
   },
 };
 
-final Map<int, List<String>> JOUYOU_KANJI_BY_GRADES = JOUYOU_KANJI_BY_GRADE_AND_STROKE_COUNT.entries
-    .expand((entry) => entry.value.entries)
-    .map((entry) => MapEntry(entry.key, entry.value))
-    .fold<Map<int, List<String>>>(
-        {},
-        (acc, entry) => acc
-          ..putIfAbsent(entry.key, () => [])
-          ..update(entry.key, (value) => value..addAll(entry.value)));
+final Map<int, List<String>> JOUYOU_KANJI_BY_GRADES =
+    JOUYOU_KANJI_BY_GRADE_AND_STROKE_COUNT.entries
+        .expand((entry) => entry.value.entries)
+        .map((entry) => MapEntry(entry.key, entry.value))
+        .fold<Map<int, List<String>>>(
+            {},
+            (acc, entry) => acc
+              ..putIfAbsent(entry.key, () => [])
+              ..update(entry.key, (value) => value..addAll(entry.value)));
