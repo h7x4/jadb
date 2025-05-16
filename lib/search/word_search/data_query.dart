@@ -1,0 +1,292 @@
+import 'package:jadb/util/sqlite_utils.dart';
+import 'package:sqflite_common/sqflite.dart';
+
+class LinearWordQueryData {
+  final List<Map<String, Object?>> senses;
+  final List<Map<String, Object?>> readingElements;
+  final List<Map<String, Object?>> kanjiElements;
+  final List<Map<String, Object?>> jlptTags;
+  final List<Map<String, Object?>> commonEntries;
+  final List<Map<String, Object?>> senseAntonyms;
+  final List<Map<String, Object?>> senseDialects;
+  final List<Map<String, Object?>> senseFields;
+  final List<Map<String, Object?>> senseGlossaries;
+  final List<Map<String, Object?>> senseInfos;
+  final List<Map<String, Object?>> senseLanguageSources;
+  final List<Map<String, Object?>> senseMiscs;
+  final List<Map<String, Object?>> sensePOSs;
+  final List<Map<String, Object?>> senseRestrictedToKanjis;
+  final List<Map<String, Object?>> senseRestrictedToReadings;
+  final List<Map<String, Object?>> senseSeeAlsos;
+  final List<Map<String, Object?>> exampleSentences;
+  final List<Map<String, Object?>> readingElementInfos;
+  final List<Map<String, Object?>> readingElementRestrictions;
+  final List<Map<String, Object?>> kanjiElementInfos;
+
+  const LinearWordQueryData({
+    required this.senses,
+    required this.readingElements,
+    required this.kanjiElements,
+    required this.jlptTags,
+    required this.commonEntries,
+    required this.senseAntonyms,
+    required this.senseDialects,
+    required this.senseFields,
+    required this.senseGlossaries,
+    required this.senseInfos,
+    required this.senseLanguageSources,
+    required this.senseMiscs,
+    required this.sensePOSs,
+    required this.senseRestrictedToKanjis,
+    required this.senseRestrictedToReadings,
+    required this.senseSeeAlsos,
+    required this.exampleSentences,
+    required this.readingElementInfos,
+    required this.readingElementRestrictions,
+    required this.kanjiElementInfos,
+  });
+}
+
+Future<LinearWordQueryData> fetchLinearWordQueryData(
+  DatabaseExecutor connection,
+  List<int> entryIds,
+) async {
+
+  late final List<Map<String, Object?>> senses;
+  final Future<List<Map<String, Object?>>> senses_query = connection.query(
+    'JMdict_Sense',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> readingElements;
+  final Future<List<Map<String, Object?>>> readingElements_query =
+      connection.query(
+    'JMdict_ReadingElement',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> kanjiElements;
+  final Future<List<Map<String, Object?>>> kanjiElements_query =
+      connection.query(
+    'JMdict_KanjiElement',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> jlptTags;
+  final Future<List<Map<String, Object?>>> jlptTags_query = connection.query(
+    'JMdict_JLPTTag',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> commonEntries;
+  final Future<List<Map<String, Object?>>> commonEntries_query =
+      connection.query(
+    'JMdict_EntryCommon',
+    where: 'entryId IN (${entryIds.join(',')})',
+  );
+
+  await Future.wait([
+    senses_query.then((value) => senses = value),
+    readingElements_query.then((value) => readingElements = value),
+    kanjiElements_query.then((value) => kanjiElements = value),
+    jlptTags_query.then((value) => jlptTags = value),
+    commonEntries_query.then((value) => commonEntries = value),
+  ]);
+
+  // Sense queries
+
+  final senseIds = senses.map((sense) => sense['senseId'] as int).toList();
+
+  late final List<Map<String, Object?>> senseAntonyms;
+  final Future<List<Map<String, Object?>>> senseAntonyms_query =
+      connection.rawQuery("""
+        SELECT
+          JMdict_SenseAntonym.senseId,
+          JMdict_SenseAntonym.ambiguous,
+          JMdict_SenseAntonym.xrefEntryId,
+          JMdict_BaseAndFurigana.base,
+          JMdict_BaseAndFurigana.furigana
+        FROM JMdict_SenseAntonym
+        JOIN "JMdict_BaseAndFurigana"
+          ON JMdict_SenseAntonym.xrefEntryId = JMdict_BaseAndFurigana.entryId
+        WHERE
+          senseId IN (${senseIds.join(',')})
+          AND COALESCE("JMdict_BaseAndFurigana"."kanjiOrderNum", 1)
+              + "JMdict_BaseAndFurigana"."readingOrderNum"
+              = 2
+        ORDER BY
+          JMdict_SenseAntonym.senseId,
+          JMdict_SenseAntonym.xrefEntryId
+      """);
+
+  late final List<Map<String, Object?>> senseDialects;
+  final Future<List<Map<String, Object?>>> senseDialects_query =
+      connection.query(
+    'JMdict_SenseDialect',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseFields;
+  final Future<List<Map<String, Object?>>> senseFields_query = connection.query(
+    'JMdict_SenseField',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseGlossaries;
+  final Future<List<Map<String, Object?>>> senseGlossaries_query =
+      connection.query(
+    'JMdict_SenseGlossary',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseInfos;
+  final Future<List<Map<String, Object?>>> senseInfos_query = connection.query(
+    'JMdict_SenseInfo',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseLanguageSources;
+  final Future<List<Map<String, Object?>>> senseLanguageSources_query =
+      connection.query(
+    'JMdict_SenseLanguageSource',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseMiscs;
+  final Future<List<Map<String, Object?>>> senseMiscs_query = connection.query(
+    'JMdict_SenseMisc',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> sensePOSs;
+  final Future<List<Map<String, Object?>>> sensePOSs_query = connection.query(
+    'JMdict_SensePOS',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseRestrictedToKanjis;
+  final Future<List<Map<String, Object?>>> senseRestrictedToKanjis_query =
+      connection.query(
+    'JMdict_SenseRestrictedToKanji',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseRestrictedToReadings;
+  final Future<List<Map<String, Object?>>> senseRestrictedToReadings_query =
+      connection.query(
+    'JMdict_SenseRestrictedToReading',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> senseSeeAlsos;
+  final Future<List<Map<String, Object?>>> senseSeeAlsos_query =
+      connection.rawQuery("""
+        SELECT
+          JMdict_SenseSeeAlso.senseId,
+          JMdict_SenseSeeAlso.ambiguous,
+          JMdict_SenseSeeAlso.xrefEntryId,
+          JMdict_BaseAndFurigana.base,
+          JMdict_BaseAndFurigana.furigana
+        FROM JMdict_SenseSeeAlso
+        JOIN "JMdict_BaseAndFurigana"
+          ON JMdict_SenseSeeAlso.xrefEntryId = JMdict_BaseAndFurigana.entryId
+        WHERE
+          senseId IN (${senseIds.join(',')})
+          AND COALESCE("JMdict_BaseAndFurigana"."kanjiOrderNum", 1)
+              + "JMdict_BaseAndFurigana"."readingOrderNum"
+              = 2
+        ORDER BY
+          JMdict_SenseSeeAlso.senseId,
+          JMdict_SenseSeeAlso.xrefEntryId
+      """);
+
+  late final List<Map<String, Object?>> exampleSentences;
+  final Future<List<Map<String, Object?>>> exampleSentences_query =
+      connection.query(
+    'JMdict_ExampleSentence',
+    where: 'senseId IN (${senseIds.join(',')})',
+  );
+
+  // Reading queries
+
+  final readingIds = readingElements
+      .map((element) => (
+            element['entryId'] as int,
+            escapeStringValue(element['reading'] as String)
+          ))
+      .toList();
+
+  late final List<Map<String, Object?>> readingElementInfos;
+  final Future<List<Map<String, Object?>>> readingElementInfos_query =
+      connection.query(
+    'JMdict_ReadingElementInfo',
+    where: '(entryId, reading) IN (${readingIds.join(',')})',
+  );
+
+  late final List<Map<String, Object?>> readingElementRestrictions;
+  final Future<List<Map<String, Object?>>> readingElementRestrictions_query =
+      connection.query(
+    'JMdict_ReadingElementRestriction',
+    where: '(entryId, reading) IN (${readingIds.join(',')})',
+  );
+
+  // Kanji queries
+
+  final kanjiIds = kanjiElements
+      .map((element) => (
+            element['entryId'] as int,
+            escapeStringValue(element['reading'] as String)
+          ))
+      .toList();
+
+  late final List<Map<String, Object?>> kanjiElementInfos;
+  final Future<List<Map<String, Object?>>> kanjiElementInfos_query =
+      connection.query(
+    'JMdict_KanjiElementInfo',
+    where: '(entryId, reading) IN (${kanjiIds.join(',')})',
+  );
+
+  await Future.wait([
+    senseAntonyms_query.then((value) => senseAntonyms = value),
+    senseDialects_query.then((value) => senseDialects = value),
+    senseFields_query.then((value) => senseFields = value),
+    senseGlossaries_query.then((value) => senseGlossaries = value),
+    senseInfos_query.then((value) => senseInfos = value),
+    senseLanguageSources_query.then((value) => senseLanguageSources = value),
+    senseMiscs_query.then((value) => senseMiscs = value),
+    sensePOSs_query.then((value) => sensePOSs = value),
+    senseRestrictedToKanjis_query
+        .then((value) => senseRestrictedToKanjis = value),
+    senseRestrictedToReadings_query
+        .then((value) => senseRestrictedToReadings = value),
+    senseSeeAlsos_query.then((value) => senseSeeAlsos = value),
+    exampleSentences_query.then((value) => exampleSentences = value),
+    readingElementInfos_query.then((value) => readingElementInfos = value),
+    readingElementRestrictions_query
+        .then((value) => readingElementRestrictions = value),
+    kanjiElementInfos_query.then((value) => kanjiElementInfos = value),
+  ]);
+
+  return LinearWordQueryData(
+    senses: senses,
+    readingElements: readingElements,
+    kanjiElements: kanjiElements,
+    jlptTags: jlptTags,
+    commonEntries: commonEntries,
+    senseAntonyms: senseAntonyms,
+    senseDialects: senseDialects,
+    senseFields: senseFields,
+    senseGlossaries: senseGlossaries,
+    senseInfos: senseInfos,
+    senseLanguageSources: senseLanguageSources,
+    senseMiscs: senseMiscs,
+    sensePOSs: sensePOSs,
+    senseRestrictedToKanjis: senseRestrictedToKanjis,
+    senseRestrictedToReadings: senseRestrictedToReadings,
+    senseSeeAlsos: senseSeeAlsos,
+    exampleSentences: exampleSentences,
+    readingElementInfos: readingElementInfos,
+    readingElementRestrictions: readingElementRestrictions,
+    kanjiElementInfos: kanjiElementInfos,
+  );
+}

@@ -1,0 +1,78 @@
+// TODO: Support globs
+
+// TODO: Support tags
+
+// TODO: Prefer original kana type when sorting results
+
+// TODO: Support mixing kana and romaji
+//
+import 'package:jadb/models/word_search/word_search_result.dart';
+import 'package:jadb/search/word_search/data_query.dart';
+import 'package:jadb/search/word_search/entry_id_query.dart';
+import 'package:jadb/search/word_search/regrouping.dart';
+import 'package:sqflite_common/sqlite_api.dart';
+
+enum SearchMode {
+  Auto,
+  English,
+  Kanji,
+  MixedKanji,
+  Kana,
+  MixedKana,
+}
+
+Future<List<WordSearchResult>?> searchWordWithDbConnection(
+  DatabaseExecutor connection,
+  String word, {
+  SearchMode searchMode = SearchMode.Auto,
+  int page = 0,
+  int pageSize = 10,
+}) async {
+  if (word.isEmpty) {
+    return null;
+  }
+
+  final offset = page * pageSize;
+  final List<int> entryIds = await fetchEntryIds(
+    connection,
+    word,
+    searchMode,
+    pageSize,
+    offset,
+  );
+
+  if (entryIds.isEmpty) {
+    return [];
+  }
+
+  final LinearWordQueryData linearWordQueryData = await fetchLinearWordQueryData(
+    connection,
+    entryIds,
+  );
+
+  final result = regroupWordSearchResults(
+    entryIds: entryIds,
+    readingElements: linearWordQueryData.readingElements,
+    kanjiElements: linearWordQueryData.kanjiElements,
+    jlptTags: linearWordQueryData.jlptTags,
+    commonEntries: linearWordQueryData.commonEntries,
+    senses: linearWordQueryData.senses,
+    senseAntonyms: linearWordQueryData.senseAntonyms,
+    senseDialects: linearWordQueryData.senseDialects,
+    senseFields: linearWordQueryData.senseFields,
+    senseGlossaries: linearWordQueryData.senseGlossaries,
+    senseInfos: linearWordQueryData.senseInfos,
+    senseLanguageSources: linearWordQueryData.senseLanguageSources,
+    senseMiscs: linearWordQueryData.senseMiscs,
+    sensePOSs: linearWordQueryData.sensePOSs,
+    senseRestrictedToKanjis: linearWordQueryData.senseRestrictedToKanjis,
+    senseRestrictedToReadings: linearWordQueryData.senseRestrictedToReadings,
+    senseSeeAlsos: linearWordQueryData.senseSeeAlsos,
+    exampleSentences: linearWordQueryData.exampleSentences,
+    readingElementInfos: linearWordQueryData.readingElementInfos,
+    readingElementRestrictions: linearWordQueryData.readingElementRestrictions,
+    kanjiElementInfos: linearWordQueryData.kanjiElementInfos,
+  );
+
+  return result;
+}
