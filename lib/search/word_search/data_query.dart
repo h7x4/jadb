@@ -64,6 +64,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       connection.query(
     JMdictTableNames.readingElement,
     where: 'entryId IN (${entryIds.join(',')})',
+    orderBy: 'orderNum',
   );
 
   late final List<Map<String, Object?>> kanjiElements;
@@ -71,6 +72,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       connection.query(
     JMdictTableNames.kanjiElement,
     where: 'entryId IN (${entryIds.join(',')})',
+    orderBy: 'orderNum',
   );
 
   late final List<Map<String, Object?>> jlptTags;
