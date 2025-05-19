@@ -49,17 +49,17 @@ class KanjiSearchResult extends Equatable {
 
   const KanjiSearchResult({
     required this.kanji,
-    this.taughtIn,
-    this.jlptLevel,
-    this.newspaperFrequencyRank,
+    required this.taughtIn,
+    required this.jlptLevel,
+    required this.newspaperFrequencyRank,
     required this.strokeCount,
     required this.meanings,
-    this.kunyomi = const [],
-    this.onyomi = const [],
+    required this.kunyomi,
+    required this.onyomi,
     // this.kunyomiExamples = const [],
     // this.onyomiExamples = const [],
-    this.radical,
-    this.parts = const [],
+    required this.radical,
+    required this.parts,
     required this.codepoints,
   });
 

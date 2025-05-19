@@ -14,14 +14,24 @@ Future<void> seedKANJIDICData(List<Character> characters, Database db) async {
     //       print(c.dictionaryReferences.map((e) => e.sqlValue).toList());
     //     }
     b.insert(KANJIDICTableNames.character, c.sqlValue);
+
     for (final n in c.radicalName) {
-      b.insert(KANJIDICTableNames.radicalName, {'kanji': c.literal, 'name': n});
+      assert(c.radical != null, 'Radical name without radical');
+      b.insert(
+        KANJIDICTableNames.radicalName,
+        {
+          'radicalId': c.radical!.radicalId,
+          'name': n,
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
+
     for (final cp in c.codepoints) {
       b.insert(KANJIDICTableNames.codepoint, cp.sqlValue);
     }
-    for (final r in c.radicals) {
-      b.insert(KANJIDICTableNames.radical, r.sqlValue);
+    if (c.radical != null) {
+      b.insert(KANJIDICTableNames.radical, c.radical!.sqlValue);
     }
     for (final sm in c.strokeMiscounts) {
       b.insert(

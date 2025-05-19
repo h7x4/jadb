@@ -21,20 +21,17 @@ class CodePoint extends SQLWritable {
 
 class Radical extends SQLWritable {
   final String kanji;
-  final String type;
-  final String radical;
+  final int radicalId;
 
   const Radical({
     required this.kanji,
-    required this.type,
-    required this.radical,
+    required this.radicalId,
   });
 
   @override
   Map<String, Object?> get sqlValue => {
         'kanji': kanji,
-        'type': type,
-        'radical': radical,
+        'radicalId': radicalId,
       };
 }
 
@@ -224,7 +221,7 @@ class Character extends SQLWritable {
 
   final List<String> radicalName;
   final List<CodePoint> codepoints;
-  final List<Radical> radicals;
+  final Radical? radical;
   final List<int> strokeMiscounts;
   final List<Variant> variants;
   final List<DictionaryReference> dictionaryReferences;
@@ -244,7 +241,7 @@ class Character extends SQLWritable {
     this.jlpt,
     this.radicalName = const [],
     this.codepoints = const [],
-    this.radicals = const [],
+    required this.radical,
     this.strokeMiscounts = const [],
     this.variants = const [],
     this.dictionaryReferences = const [],

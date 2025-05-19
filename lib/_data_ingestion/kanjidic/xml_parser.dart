@@ -42,17 +42,16 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 )
                 .toList() ??
             [],
-        radicals: radical
+        radical: radical
                 ?.findElements('rad_value')
+                .where((e) => e.getAttribute('rad_type') == 'classical')
                 .map(
                   (e) => Radical(
                     kanji: kanji,
-                    type: e.getAttribute('rad_type')!,
-                    radical: e.innerText,
+                    radicalId: int.parse(e.innerText),
                   ),
                 )
-                .toList() ??
-            [],
+                .firstOrNull,
         strokeMiscounts: misc
             .findElements('stroke_count')
             .skip(1)

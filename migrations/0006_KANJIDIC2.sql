@@ -6,12 +6,6 @@ CREATE TABLE "KANJIDIC_Character" (
   "jlpt" INTEGER
 ) WITHOUT ROWID;
 
-CREATE TABLE "KANJIDIC_RadicalName" (
-  "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
-  "name" TEXT NOT NULL,
-  PRIMARY KEY("kanji", "name")
-) WITHOUT ROWID;
-
 CREATE TABLE "KANJIDIC_Codepoint" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
   "type" VARCHAR(6) NOT NULL CHECK ("type" IN ('jis208', 'jis212', 'jis213', 'ucs')),
@@ -22,11 +16,24 @@ CREATE TABLE "KANJIDIC_Codepoint" (
 CREATE INDEX "KANJIDIC_Codepoint_byCharacter" ON "KANJIDIC_Codepoint"("kanji");
 
 CREATE TABLE "KANJIDIC_Radical" (
-  "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
-  "type" VARCHAR(9) NOT NULL CHECK ("type" IN ('classical', 'nelson_c')),
-  "radical" INTEGER NOT NULL CHECK ("radical" BETWEEN 1 AND IIF("type" = 'classical', 214, 213)),
-  PRIMARY KEY("kanji", "type")
+  "kanji" CHAR(1) NOT NULL PRIMARY KEY REFERENCES "KANJIDIC_Character"("literal"),
+  "radicalId" INTEGER NOT NULL CHECK ("radicalId" BETWEEN 1 AND 214)
 ) WITHOUT ROWID;
+
+CREATE INDEX "KANJIDIC_Radical_byRadicalId" ON "KANJIDIC_Radical"("radicalId");
+
+CREATE TABLE "KANJIDIC_RadicalNelsonCId" (
+  "radicalId" INTEGER NOT NULL PRIMARY KEY CHECK ("radicalId" BETWEEN 1 AND 214),
+  "nelsonId" INTEGER UNIQUE NOT NULL CHECK ("nelsonId" BETWEEN 1 AND 213)
+);
+
+CREATE TABLE "KANJIDIC_RadicalName" (
+  "radicalId" INTEGER NOT NULL CHECK ("radicalId" BETWEEN 1 AND 214),
+  "name" TEXT NOT NULL,
+  PRIMARY KEY("radicalId", "name")
+) WITHOUT ROWID;
+
+CREATE INDEX "KANJIDIC_RadicalName_byRadicalId" ON "KANJIDIC_RadicalName"("radicalId");
 
 CREATE TABLE "KANJIDIC_StrokeMiscount" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
