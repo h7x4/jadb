@@ -23,11 +23,11 @@ enum SearchMode {
 
 Future<List<WordSearchResult>?> searchWordWithDbConnection(
   DatabaseExecutor connection,
-  String word, {
-  SearchMode searchMode = SearchMode.Auto,
-  int page = 0,
-  int pageSize = 10,
-}) async {
+  String word,
+  SearchMode searchMode,
+  int page,
+  int pageSize,
+) async {
   if (word.isEmpty) {
     return null;
   }
@@ -80,9 +80,9 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
 
 Future<int?> searchWordCountWithDbConnection(
   DatabaseExecutor connection,
-  String word, {
-  SearchMode searchMode = SearchMode.Auto,
-}) async {
+  String word,
+  SearchMode searchMode,
+) async {
   if (word.isEmpty) {
     return null;
   }
