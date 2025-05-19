@@ -1,6 +1,6 @@
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
-import 'package:jadb/models/radkfile/radicals_search_result.dart';
+import 'package:jadb/search/radical_search.dart';
 import 'package:jadb/search/word_search/word_search.dart';
 
 import 'package:jadb/search/kanji_search.dart';
@@ -15,15 +15,15 @@ class JaDBConnection {
   Future<KanjiSearchResult?> searchKanji(String kanji) =>
       searchKanjiWithDbConnection(this._connection, kanji);
 
-  Future<RadicalsSearchResult> searchKanjiByRadicals(
-    List<String> radicals,
-  ) async {
-    throw UnimplementedError();
-  }
-
   Future<List<WordSearchResult>?> searchWord(String word) =>
       searchWordWithDbConnection(this._connection, word);
 
   Future<int?> searchWordCount(String word) =>
       searchWordCountWithDbConnection(this._connection, word);
+
+  Future<List<String>> searchRemainingRadicals(List<String> radicals) =>
+      searchRemainingRadicalsWithDbConnection(this._connection, radicals);
+
+  Future<List<String>> searchKanjiByRadicals(List<String> radicals) =>
+      searchKanjiByRadicalsWithDbConnection(this._connection, radicals);
 }
