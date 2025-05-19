@@ -2,10 +2,6 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 // TODO: validate that the list of radicals all are valid radicals
 
-/// Given a list of radicals, search which kanji contains all
-/// of the radicals, find their other radicals, and return those.
-/// This is used to figure out which remaining combinations of radicals
-/// the user can search for without getting zero results.
 Future<List<String>> searchRemainingRadicalsWithDbConnection(
   DatabaseExecutor connection,
   List<String> radicals,
@@ -34,8 +30,6 @@ Future<List<String>> searchRemainingRadicalsWithDbConnection(
   return remainingRadicals;
 }
 
-/// Given a list of radicals, search which kanji contains all
-/// of the radicals, and return those.
 Future<List<String>> searchKanjiByRadicalsWithDbConnection(
   DatabaseExecutor connection,
   List<String> radicals,
