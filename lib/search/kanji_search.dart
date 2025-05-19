@@ -155,5 +155,9 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     kunyomi: kunyomis.map((item) => item['yomi'] as String).toList(),
     parts: parts.map((item) => item['radical'] as String).toList(),
     onyomi: onyomis.map((item) => item['yomi'] as String).toList(),
+    codepoints: {
+      for (final codepoint in codepoints)
+        codepoint['type'] as String: codepoint['codepoint'] as String,
+    },
   );
 }
