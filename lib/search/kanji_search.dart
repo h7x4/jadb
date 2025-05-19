@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:jadb/models/kanji_search/kanji_search_radical.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
 import 'package:sqflite_common/sqflite.dart';
@@ -101,12 +102,13 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     whereArgs: [kanji],
   );
 
-  late final List<Map<String, Object?>> variants;
-  final variants_query = connection.query(
-    "KANJIDIC_Variant",
-    where: "KANJIDIC_Variant.kanji = ?",
-    whereArgs: [kanji],
-  );
+  // TODO: add variant data to result
+  // late final List<Map<String, Object?>> variants;
+  // final variants_query = connection.query(
+  //   "KANJIDIC_Variant",
+  //   where: "KANJIDIC_Variant.kanji = ?",
+  //   whereArgs: [kanji],
+  // );
 
 // TODO: Search for kunyomi and onyomi usage of the characters
 //       from JMDict. We'll need to fuzzy aquery JMDict_KanjiElement for mathces,
@@ -131,7 +133,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     parts_query.then((value) => parts = value),
     readings_query.then((value) => readings = value),
     stroke_miscounts_query.then((value) => stroke_miscounts = value),
-    variants_query.then((value) => variants = value),
+    // variants_query.then((value) => variants = value),
   });
 
   final entry = characters.first;
@@ -147,6 +149,35 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
           meanings: [],
         )
       : null;
+
+  final alternativeLanguageReadings = readings
+      .groupListsBy(
+        (item) => item['type'] as String,
+      )
+      .map(
+        (key, value) => MapEntry(
+          key,
+          value.map((item) => item['reading'] as String).toList(),
+        ),
+      );
+
+  // TODO: Add `SKIPMisclassification` to the entries
+  final queryCodes = query_codes
+      .groupListsBy(
+        (item) => item['type'] as String,
+      )
+      .map(
+        (key, value) => MapEntry(
+          key,
+          value.map((item) => item['code'] as String).toList(),
+        ),
+      );
+
+  // TODO: Add `volume` and `page` to the entries
+  final dictionaryReferences = {
+        for (final entry in dictionary_references)
+          entry['type'] as String: entry['ref'] as String,
+      };
 
   final String? grade = {
     1: 'grade 1',
@@ -184,5 +215,11 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
       for (final codepoint in codepoints)
         codepoint['type'] as String: codepoint['codepoint'] as String,
     },
+    nanori: nanoris.map((item) => item['nanori'] as String).toList(),
+    alternativeLanguageReadings: alternativeLanguageReadings,
+    strokeMiscounts:
+        stroke_miscounts.map((item) => item['strokeCount'] as int).toList(),
+    queryCodes: queryCodes,
+    dictionaryReferences: dictionaryReferences,
   );
 }
