@@ -38,8 +38,9 @@ class KanjiSearchResult extends Equatable {
   /// Information about this character's radical, if applicable.
   final KanjiSearchRadical? radical;
 
-  // TODO: document more accurately what kind of parts?
-  /// The parts used in this kanji.
+  /// All radicals/kanji parts that make up this kanji.
+  ///
+  /// Note that this list might not always be complete.
   final List<String> parts;
 
   const KanjiSearchResult({
