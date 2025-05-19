@@ -6,6 +6,7 @@
 .packages
 
 # Conventional directory for build output.
+/doc/
 /build/
 main.db
 
