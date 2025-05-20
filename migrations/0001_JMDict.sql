@@ -47,8 +47,11 @@ CREATE TABLE "JMdict_KanjiElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
+  "common" BOOLEAN NOT NULL AS (
+    "news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1
+  ),
   "baseScore" INTEGER NOT NULL AS (
-    (("news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1) * 50)
+    ("common" * 50)
     + (("news" IS 1) * 10)
     + (("news" IS 2) * 5)
     + (("ichi" IS 1) * 10)
@@ -87,8 +90,11 @@ CREATE TABLE "JMdict_ReadingElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
+  "common" BOOLEAN NOT NULL AS (
+    "news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1
+  ),
   "baseScore" INTEGER NOT NULL AS (
-    (("news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1) * 50)
+    ("common" * 50)
     + (("news" IS 1) * 10)
     + (("news" IS 2) * 5)
     + (("ichi" IS 1) * 10)

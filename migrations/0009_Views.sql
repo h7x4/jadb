@@ -44,14 +44,8 @@ AS
 SELECT DISTINCT "entryId"
 FROM "JMdict_KanjiElement"
 FULL OUTER JOIN "JMdict_ReadingElement" USING("entryId")
-WHERE "JMdict_ReadingElement"."news" = 1
-   OR "JMdict_ReadingElement"."ichi" = 1
-   OR "JMdict_ReadingElement"."spec" = 1
-   OR "JMdict_ReadingElement"."gai" = 1
-   OR "JMdict_KanjiElement"."news" = 1
-   OR "JMdict_KanjiElement"."ichi" = 1
-   OR "JMdict_KanjiElement"."spec" = 1
-   OR "JMdict_KanjiElement"."gai" = 1;
+WHERE "JMdict_ReadingElement"."common" = 1
+   OR "JMdict_KanjiElement"."common" = 1;
 
 
 -- TODO: Make it possible to match words that contain the
@@ -70,7 +64,4 @@ JOIN "JMdict_KanjiElementFTS"
 JOIN "JMdict_KanjiElement"
   ON "JMdict_KanjiElementFTS"."entryId" = "JMdict_KanjiElement"."entryId"
     AND "JMdict_KanjiElementFTS"."reading" LIKE '%' || "JMdict_KanjiElement"."reading"
-WHERE "JMdict_KanjiElement".news = 1
-   OR "JMdict_KanjiElement".ichi = 1
-   OR "JMdict_KanjiElement".spec = 1
-   OR "JMdict_KanjiElement".gai = 1;
+WHERE "JMdict_KanjiElement"."common";
