@@ -1,3 +1,4 @@
+import 'package:jadb/_data_ingestion/radkfile/table_names.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 // TODO: validate that the list of radicals all are valid radicals
@@ -8,14 +9,14 @@ Future<List<String>> searchRemainingRadicalsWithDbConnection(
 ) async {
   final queryResult = await connection.rawQuery(
     '''
-      SELECT DISTINCT radical
-      FROM RADKFILE
-      WHERE kanji IN (
-        SELECT kanji
-        FROM RADKFILE
-        WHERE radical IN (${List.filled(radicals.length, '?').join(',')})
-        GROUP BY kanji
-        HAVING COUNT(DISTINCT radical) = ?
+      SELECT DISTINCT "radical"
+      FROM "${RADKFILETableNames.radkfile}"
+      WHERE "kanji" IN (
+        SELECT "kanji"
+        FROM "${RADKFILETableNames.radkfile}"
+        WHERE "radical" IN (${List.filled(radicals.length, '?').join(',')})
+        GROUP BY "kanji"
+        HAVING COUNT(DISTINCT "radical") = ?
       )
     ''',
     [
@@ -36,11 +37,11 @@ Future<List<String>> searchKanjiByRadicalsWithDbConnection(
 ) async {
   final queryResult = await connection.rawQuery(
     '''
-      SELECT kanji
-      FROM RADKFILE
-      WHERE radical IN (${List.filled(radicals.length, '?').join(',')})
-      GROUP BY kanji
-      HAVING COUNT(DISTINCT radical) = ?
+      SELECT "kanji"
+      FROM "${RADKFILETableNames.radkfile}"
+      WHERE "radical" IN (${List.filled(radicals.length, '?').join(',')})
+      GROUP BY "kanji"
+      HAVING COUNT(DISTINCT "radical") = ?
     ''',
     [
       ...radicals,
