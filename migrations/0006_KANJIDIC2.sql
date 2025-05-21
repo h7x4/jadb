@@ -128,30 +128,39 @@ CREATE INDEX "KANJIDIC_Reading_byReading" ON "KANJIDIC_Reading"("reading");
 
 CREATE TABLE "KANJIDIC_Kunyomi" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
+  "orderNum" INTEGER NOT NULL,
   "yomi" TEXT NOT NULL,
   "isJouyou" BOOLEAN,
+  UNIQUE("kanji", "orderNum"),
   PRIMARY KEY ("kanji", "yomi")
 ) WITHOUT ROWID;
 
+CREATE INDEX "KANJIDIC_Kunyomi_byKanji_byOrderNum" ON "KANJIDIC_Kunyomi"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Kunyomi_byYomi" ON "KANJIDIC_Kunyomi"("yomi");
 
 CREATE TABLE "KANJIDIC_Onyomi" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
+  "orderNum" INTEGER NOT NULL,
   "yomi" TEXT NOT NULL,
   "type" VARCHAR(7) CHECK ("type" IN ('kan', 'go', 'tou', 'kan''you')),
   "isJouyou" BOOLEAN,
+  UNIQUE("kanji", "orderNum"),
   PRIMARY KEY ("kanji", "yomi")
 ) WITHOUT ROWID;
 
+CREATE INDEX "KANJIDIC_Onyomi_byKanji_byOrderNum" ON "KANJIDIC_Onyomi"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Onyomi_byYomi" ON "KANJIDIC_Onyomi"("yomi");
 
 CREATE TABLE "KANJIDIC_Meaning" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
+  "orderNum" INTEGER NOT NULL,
   "language" CHAR(3) NOT NULL DEFAULT "eng",
   "meaning" TEXT NOT NULL,
+  UNIQUE("kanji", "orderNum"),
   PRIMARY KEY ("kanji", "language", "meaning")
 ) WITHOUT ROWID;
 
+CREATE INDEX "KANJIDIC_Meaning_byKanji_byOrderNum" ON "KANJIDIC_Meaning"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Meaning_byMeaning" ON "KANJIDIC_Meaning"("meaning");
 
 CREATE TABLE "KANJIDIC_Nanori" (

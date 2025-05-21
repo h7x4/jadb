@@ -28,6 +28,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     KANJIDICTableNames.kunyomi,
     where: "kanji = ?",
     whereArgs: [kanji],
+    orderBy: "orderNum",
   );
 
   late final List<Map<String, Object?>> onyomis;
@@ -35,6 +36,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     KANJIDICTableNames.onyomi,
     where: "kanji = ?",
     whereArgs: [kanji],
+    orderBy: "orderNum",
   );
 
   late final List<Map<String, Object?>> meanings;
@@ -42,6 +44,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     KANJIDICTableNames.meaning,
     where: "kanji = ? AND language = ?",
     whereArgs: [kanji, 'eng'],
+    orderBy: "orderNum",
   );
 
   late final List<Map<String, Object?>> nanoris;
