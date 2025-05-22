@@ -1,5 +1,6 @@
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
+import 'package:jadb/search/filter_kanji.dart';
 import 'package:jadb/search/radical_search.dart';
 import 'package:jadb/search/word_search/word_search.dart';
 
@@ -15,6 +16,13 @@ class JaDBConnection {
   /// Search for a kanji in the database.
   Future<KanjiSearchResult?> searchKanji(String kanji) =>
       searchKanjiWithDbConnection(this._connection, kanji);
+
+  /// Filter a list of characters, and return the ones that are listed in the kanji dictionary.
+  Future<List<String>> filterKanji(
+    List<String> kanji, {
+    bool deduplicate = false,
+  }) =>
+      filterKanjiWithDbConnection(this._connection, kanji, deduplicate);
 
   /// Search for a word in the database.
   Future<List<WordSearchResult>?> searchWord(
