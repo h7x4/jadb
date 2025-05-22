@@ -42,10 +42,10 @@ LEFT JOIN "JMdict_ReadingElement" USING("entryId");
 CREATE VIEW "JMdict_EntryCommon"("entryId")
 AS
 SELECT DISTINCT "entryId"
-FROM "JMdict_KanjiElement"
-FULL OUTER JOIN "JMdict_ReadingElement" USING("entryId")
-WHERE "JMdict_ReadingElement"."common" = 1
-   OR "JMdict_KanjiElement"."common" = 1;
+FROM "JMdict_KanjiElementScore"
+FULL OUTER JOIN "JMdict_ReadingElementScore" USING("entryId")
+WHERE "JMdict_ReadingElementScore"."common" = 1
+   OR "JMdict_KanjiElementScore"."common" = 1;
 
 
 -- TODO: Make it possible to match words that contain the
@@ -64,4 +64,7 @@ JOIN "JMdict_KanjiElementFTS"
 JOIN "JMdict_KanjiElement"
   ON "JMdict_KanjiElementFTS"."entryId" = "JMdict_KanjiElement"."entryId"
     AND "JMdict_KanjiElementFTS"."reading" LIKE '%' || "JMdict_KanjiElement"."reading"
-WHERE "JMdict_KanjiElement"."common";
+JOIN "JMdict_KanjiElementScore"
+  ON "JMdict_KanjiElement"."entryId" = "JMdict_KanjiElementScore"."entryId"
+    AND "JMdict_KanjiElement"."reading" = "JMdict_KanjiElementScore"."reading"
+WHERE "JMdict_KanjiElementScore"."common";

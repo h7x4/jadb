@@ -47,27 +47,12 @@ CREATE TABLE "JMdict_KanjiElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
-  "common" BOOLEAN NOT NULL AS (
-    "news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1
-  ),
-  "baseScore" INTEGER NOT NULL AS (
-    ("common" * 50)
-    + (("news" IS 1) * 10)
-    + (("news" IS 2) * 5)
-    + (("ichi" IS 1) * 10)
-    + (("ichi" IS 2) * 5)
-    + (("spec" IS 1) * 10)
-    + (("spec" IS 2) * 5)
-    + (("gai" IS 1) * 10)
-    + (("gai" IS 2) * 5)
-    + (("orderNum" IS 1) * 20)
-  ) STORED,
   PRIMARY KEY ("entryId", "reading"),
   UNIQUE("entryId", "orderNum")
 ) WITHOUT ROWID;
 
 CREATE INDEX "JMdict_KanjiElement_byEntryId_byOrderNum" ON "JMdict_KanjiElement"("entryId", "orderNum");
-CREATE INDEX "JMdict_KanjiElement_byReading_byBaseScore" ON "JMdict_KanjiElement"("reading", "baseScore");
+CREATE INDEX "JMdict_KanjiElement_byReading" ON "JMdict_KanjiElement"("reading");
 
 CREATE TABLE "JMdict_KanjiElementInfo" (
   "entryId" INTEGER NOT NULL,
@@ -90,27 +75,12 @@ CREATE TABLE "JMdict_ReadingElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
-  "common" BOOLEAN NOT NULL AS (
-    "news" IS 1 OR "ichi" IS 1 OR "spec" IS 1 OR "gai" IS 1
-  ),
-  "baseScore" INTEGER NOT NULL AS (
-    ("common" * 50)
-    + (("news" IS 1) * 10)
-    + (("news" IS 2) * 5)
-    + (("ichi" IS 1) * 10)
-    + (("ichi" IS 2) * 5)
-    + (("spec" IS 1) * 10)
-    + (("spec" IS 2) * 5)
-    + (("gai" IS 1) * 10)
-    + (("gai" IS 2) * 5)
-    + (("orderNum" IS 1) * 20)
-  ) STORED,
   PRIMARY KEY ("entryId", "reading"),
   UNIQUE("entryId", "orderNum")
 ) WITHOUT ROWID;
 
 CREATE INDEX "JMdict_ReadingElement_byEntryId_byOrderNum" ON "JMdict_ReadingElement"("entryId", "orderNum");
-CREATE INDEX "JMdict_ReadingElement_byReading_byBaseScore" ON "JMdict_ReadingElement"("reading", "baseScore");
+CREATE INDEX "JMdict_ReadingElement_byReading" ON "JMdict_ReadingElement"("reading");
 
 CREATE TABLE "JMdict_ReadingElementRestriction" (
   "entryId" INTEGER NOT NULL,

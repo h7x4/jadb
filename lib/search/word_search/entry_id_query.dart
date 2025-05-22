@@ -1,5 +1,4 @@
 import 'package:jadb/_data_ingestion/jmdict/table_names.dart';
-import 'package:jadb/_data_ingestion/tanos-jlpt/table_names.dart';
 import 'package:jadb/search/word_search/word_search.dart';
 import 'package:jadb/util/text_filtering.dart';
 import 'package:sqflite_common/sqlite_api.dart';
@@ -41,13 +40,12 @@ SearchMode _determineSearchMode(String word) {
             SELECT DISTINCT
               "${tableName}FTS"."entryId",
               100
-              + "${tableName}"."baseScore"
               + (("${tableName}FTS"."reading" = ?) * 50)
-              - (substr(COALESCE("${TanosJLPTTableNames.jlptTag}"."jlptLevel", 'N0'), 2) * -5)
+              + "${tableName}Score"."score"
               AS "score"
             FROM "${tableName}FTS"
-            LEFT JOIN "${TanosJLPTTableNames.jlptTag}" USING ("entryId")
             JOIN "${tableName}" USING ("entryId", "reading")
+            JOIN "${tableName}Score" USING ("entryId", "reading")
             WHERE "${tableName}FTS"."reading" MATCH ? || '*'
             ORDER BY "score" DESC
             ${!countOnly ? 'LIMIT ?' : ''}
@@ -56,11 +54,10 @@ SearchMode _determineSearchMode(String word) {
             SELECT DISTINCT
               "entryId",
               50
-              + "${tableName}"."baseScore"
-              - (substr(COALESCE("${TanosJLPTTableNames.jlptTag}"."jlptLevel", 'N0'), 2) * -5)
+              + "${tableName}Score"."score"
               AS "score"
             FROM "${tableName}"
-            LEFT JOIN "${TanosJLPTTableNames.jlptTag}" USING ("entryId")
+            JOIN "${tableName}Score" USING ("entryId", "reading")
             WHERE "reading" LIKE '%' || ? || '%'
               AND "entryId" NOT IN (SELECT "entryId" FROM "fts_results")
             ORDER BY
