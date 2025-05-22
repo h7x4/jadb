@@ -13,6 +13,12 @@ class QueryWord extends Command {
   QueryWord() {
     addLibsqliteArg(argParser);
     addJadbArg(argParser);
+    argParser.addOption(
+      'word',
+      abbr: 'w',
+      help: 'The word to search for.',
+      valueHelp: 'WORD',
+    );
   }
 
   Future<void> run() async {
@@ -27,7 +33,7 @@ class QueryWord extends Command {
       libsqlitePath: argResults!.option('libsqlite')!,
     );
 
-    final String searchWord = 'かな';
+    final String searchWord = argResults!.option('word') ?? 'かな';
 
     final time = Stopwatch()..start();
     final count = await JaDBConnection(db).searchWordCount(searchWord);

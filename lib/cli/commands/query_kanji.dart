@@ -14,6 +14,12 @@ class QueryKanji extends Command {
   QueryKanji() {
     addLibsqliteArg(argParser);
     addJadbArg(argParser);
+    argParser.addOption(
+      'kanji',
+      abbr: 'k',
+      help: 'The kanji to search for.',
+      valueHelp: 'KANJI',
+    );
   }
 
   Future<void> run() async {
@@ -29,7 +35,9 @@ class QueryKanji extends Command {
     );
 
     final time = Stopwatch()..start();
-    final result = await JaDBConnection(db).searchKanji('漢');
+    final result = await JaDBConnection(db).searchKanji(
+      argResults!.option('kanji') ?? '漢',
+    );
     time.stop();
 
     if (result == null) {
