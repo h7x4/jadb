@@ -10,6 +10,7 @@
 stdenvNoCC.mkDerivation {
   name = "docs";
   src = database;
+
   nativeBuildInputs = [
     sqlite
     schemaspy

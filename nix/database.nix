@@ -17,7 +17,7 @@ stdenvNoCC.mkDerivation {
     database-tool
     sqlite
   ];
-  
+
   buildPhase = ''
     runHook preBuild
 

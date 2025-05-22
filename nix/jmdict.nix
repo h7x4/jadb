@@ -9,16 +9,17 @@
 stdenvNoCC.mkDerivation {
   name = "jmdict";
 
+  dontUnpack = true;
   srcs = [
     jmdict-src
     jmdict-with-examples-src
   ];
-  dontUnpack = true;
 
   nativeBuildInputs = [
     gzip
     xmlformat
   ];
+
   buildPhase = ''
     runHook preBuild
 
