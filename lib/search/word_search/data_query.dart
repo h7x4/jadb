@@ -120,9 +120,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
           ON "${JMdictTableNames.senseAntonyms}"."xrefEntryId" = "JMdict_BaseAndFurigana"."entryId"
         WHERE
           "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
-          AND COALESCE("JMdict_BaseAndFurigana"."kanjiOrderNum", 1)
-              + "JMdict_BaseAndFurigana"."readingOrderNum"
-              = 2
+          AND "JMdict_BaseAndFurigana"."isFirst"
         ORDER BY
           "${JMdictTableNames.senseAntonyms}"."senseId",
           "${JMdictTableNames.senseAntonyms}"."xrefEntryId"
@@ -213,9 +211,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
           ON "${JMdictTableNames.senseSeeAlso}"."xrefEntryId" = "JMdict_BaseAndFurigana"."entryId"
         WHERE
           "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
-          AND COALESCE("JMdict_BaseAndFurigana"."kanjiOrderNum", 1)
-              + "JMdict_BaseAndFurigana"."readingOrderNum"
-              = 2
+          AND "JMdict_BaseAndFurigana"."isFirst"
         ORDER BY
           "${JMdictTableNames.senseSeeAlso}"."senseId",
           "${JMdictTableNames.senseSeeAlso}"."xrefEntryId"
