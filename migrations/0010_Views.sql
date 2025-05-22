@@ -68,3 +68,7 @@ JOIN "JMdict_KanjiElementScore"
   ON "JMdict_KanjiElement"."entryId" = "JMdict_KanjiElementScore"."entryId"
     AND "JMdict_KanjiElement"."reading" = "JMdict_KanjiElementScore"."reading"
 WHERE "JMdict_KanjiElementScore"."common";
+
+
+CREATE VIEW "RADKFILE_Radicals" AS
+SELECT DISTINCT "radical" FROM "RADKFILE";
