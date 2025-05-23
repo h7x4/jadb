@@ -73,3 +73,12 @@ WHERE "JMdict_EntryScore"."common" = 1;
 
 CREATE VIEW "RADKFILE_Radicals" AS
 SELECT DISTINCT "radical" FROM "RADKFILE";
+
+CREATE VIEW "JMdict_CombinedEntryScore"
+AS
+SELECT
+  "JMdict_EntryScore"."entryId",
+  MAX("JMdict_EntryScore"."score") AS "score",
+  MAX("JMdict_EntryScore"."common") AS "common"
+FROM "JMdict_EntryScore"
+GROUP BY "JMdict_EntryScore"."entryId";
