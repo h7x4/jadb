@@ -93,10 +93,10 @@ Future<List<ScoredEntryId>> _queryKanji(
   int? offset,
 ) {
   final (query, args) = _kanjiReadingTemplate(
-          JMdictTableNames.kanjiElement,
-          word,
-          pageSize: pageSize,
-        );
+    JMdictTableNames.kanjiElement,
+    word,
+    pageSize: pageSize,
+  );
   return connection.rawQuery(query, args).then((result) => result
       .map((row) => ScoredEntryId(
             row['entryId'] as int,
@@ -114,7 +114,9 @@ Future<int> _queryKanjiCount(
     word,
     countOnly: true,
   );
-  return connection.rawQuery(query, args).then((result) => result.first['count'] as int);
+  return connection
+      .rawQuery(query, args)
+      .then((result) => result.first['count'] as int);
 }
 
 Future<List<ScoredEntryId>> _queryKana(
@@ -145,7 +147,9 @@ Future<int> _queryKanaCount(
     word,
     countOnly: true,
   );
-  return connection.rawQuery(query, args).then((result) => result.first['count'] as int);
+  return connection
+      .rawQuery(query, args)
+      .then((result) => result.first['count'] as int);
 }
 
 Future<List<ScoredEntryId>> _queryEnglish(
@@ -186,11 +190,11 @@ Future<List<ScoredEntryId>> _queryEnglish(
   );
 
   return result
-  .map((row) => ScoredEntryId(
-        row['entryId'] as int,
-        row['score'] as int,
-      ))
-  .toList();
+      .map((row) => ScoredEntryId(
+            row['entryId'] as int,
+            row['score'] as int,
+          ))
+      .toList();
 }
 
 Future<int> _queryEnglishCount(

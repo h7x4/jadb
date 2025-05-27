@@ -63,13 +63,16 @@ Future<void> seedKANJIDICData(List<Character> characters, Database db) async {
       b.insert(KANJIDICTableNames.reading, r.sqlValue);
     }
     for (final (i, y) in c.kunyomi.indexed) {
-      b.insert(KANJIDICTableNames.kunyomi, y.sqlValue..addAll({'orderNum': i + 1}));
+      b.insert(
+          KANJIDICTableNames.kunyomi, y.sqlValue..addAll({'orderNum': i + 1}));
     }
     for (final (i, y) in c.onyomi.indexed) {
-      b.insert(KANJIDICTableNames.onyomi, y.sqlValue..addAll({'orderNum': i + 1}));
+      b.insert(
+          KANJIDICTableNames.onyomi, y.sqlValue..addAll({'orderNum': i + 1}));
     }
     for (final (i, m) in c.meanings.indexed) {
-      b.insert(KANJIDICTableNames.meaning, m.sqlValue..addAll({'orderNum': i + 1}));
+      b.insert(
+          KANJIDICTableNames.meaning, m.sqlValue..addAll({'orderNum': i + 1}));
     }
     for (final n in c.nanori) {
       b.insert(

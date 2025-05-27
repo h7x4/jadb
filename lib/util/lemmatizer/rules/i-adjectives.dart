@@ -1,4 +1,3 @@
-
 import 'package:jadb/util/lemmatizer/lemmatizer.dart';
 
 List<LemmatizationRule> iAdjectiveLemmatizationRules = [
