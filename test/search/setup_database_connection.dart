@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:jadb/_data_ingestion/open_local_db.dart';
-import 'package:jadb/search.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
-Future<JaDBConnection> setup_database_connection() async {
+Future<Database> setup_database_connection() async {
   final lib_sqlite_path = Platform.environment['LIBSQLITE_PATH'];
   final jadb_path = Platform.environment['JADB_PATH'];
 
@@ -24,5 +24,5 @@ Future<JaDBConnection> setup_database_connection() async {
     throw Exception("Failed to open database");
   }
 
-  return JaDBConnection(db_connection);
+  return db_connection;
 }

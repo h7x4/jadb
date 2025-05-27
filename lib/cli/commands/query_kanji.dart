@@ -35,7 +35,7 @@ class QueryKanji extends Command {
     );
 
     final time = Stopwatch()..start();
-    final result = await JaDBConnection(db).searchKanji(
+    final result = await JaDBConnection(db).jadbSearchKanji(
       argResults!.option('kanji') ?? '漢',
     );
     time.stop();
