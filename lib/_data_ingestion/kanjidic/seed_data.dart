@@ -1,4 +1,4 @@
-import 'package:jadb/_data_ingestion/kanjidic/table_names.dart';
+import 'package:jadb/table_names/kanjidic.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import 'objects.dart';

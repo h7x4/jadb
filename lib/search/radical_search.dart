@@ -1,4 +1,4 @@
-import 'package:jadb/_data_ingestion/radkfile/table_names.dart';
+import 'package:jadb/table_names/radkfile.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 // TODO: validate that the list of radicals all are valid radicals
