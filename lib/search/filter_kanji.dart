@@ -18,6 +18,6 @@ Future<List<String>> filterKanjiWithDbConnection(
   if (deduplicate) {
     return filteredKanji.toList();
   } else {
-    return kanji.where((k) => !filteredKanji.contains(k)).toList();
+    return kanji.where((k) => filteredKanji.contains(k)).toList();
   }
 }
