@@ -41,6 +41,10 @@ extension JaDBConnection on DatabaseExecutor {
         pageSize,
       );
 
+  ///
+  Future<WordSearchResult?> jadbGetWordById(int id) =>
+      getWordByIdWithDbConnection(this, id);
+
   /// Search for a word in the database, and return the count of results.
   Future<int?> jadbSearchWordCount(
     String word, {

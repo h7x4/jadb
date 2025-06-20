@@ -6,8 +6,13 @@ import 'setup_database_connection.dart';
 void main() {
   test("Search a word", () async {
     final connection = await setup_database_connection();
-
     final result = await connection.jadbSearchWord("kana");
+    expect(result, isNotNull);
+  });
+
+  test("Get a word by id", () async {
+    final connection = await setup_database_connection();
+    final result = await connection.jadbGetWordById(1577090);
     expect(result, isNotNull);
   });
 
