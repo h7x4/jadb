@@ -72,20 +72,25 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
   print('  [JMdict] Batch 1 - Kanji and readings');
   Batch b = db.batch();
 
+  int elementId = 0;
   for (final e in entries) {
     b.insert(JMdictTableNames.entry, e.sqlValue);
+
     for (final k in e.kanji) {
+      elementId++;
       b.insert(
         JMdictTableNames.kanjiElement,
-        k.sqlValue..addAll({'entryId': e.entryId}),
+        k.sqlValue..addAll({
+          'entryId': e.entryId,
+          'elementId': elementId,
+        }),
       );
 
       for (final i in k.info) {
         b.insert(
           JMdictTableNames.kanjiInfo,
           {
-            'entryId': e.entryId,
-            'reading': k.reading,
+            'elementId': elementId,
             'info': i,
           },
         );
@@ -93,17 +98,20 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
     }
 
     for (final r in e.readings) {
+      elementId++;
       b.insert(
         JMdictTableNames.readingElement,
-        r.sqlValue..addAll({'entryId': e.entryId}),
+        r.sqlValue..addAll({
+          'entryId': e.entryId,
+          'elementId': elementId,
+        }),
       );
 
       for (final i in r.info) {
         b.insert(
           JMdictTableNames.readingInfo,
           {
-            'entryId': e.entryId,
-            'reading': r.reading,
+            'elementId': elementId,
             'info': i,
           },
         );
@@ -112,8 +120,7 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
         b.insert(
           JMdictTableNames.readingRestriction,
           {
-            'entryId': e.entryId,
-            'reading': r.reading,
+            'elementId': elementId,
             'restriction': res,
           },
         );

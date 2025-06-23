@@ -230,40 +230,37 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
   // Reading queries
 
   final readingIds = readingElements
-      .map((element) => (
-            element['entryId'] as int,
-            escapeStringValue(element['reading'] as String)
-          ))
+      .map((element) => element['elementId'] as int)
       .toList();
 
   late final List<Map<String, Object?>> readingElementInfos;
   final Future<List<Map<String, Object?>>> readingElementInfos_query =
       connection.query(
     JMdictTableNames.readingInfo,
-    where: '(entryId, reading) IN (${readingIds.join(',')})',
+    where: '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
+    whereArgs: readingIds,
   );
 
   late final List<Map<String, Object?>> readingElementRestrictions;
   final Future<List<Map<String, Object?>>> readingElementRestrictions_query =
       connection.query(
     JMdictTableNames.readingRestriction,
-    where: '(entryId, reading) IN (${readingIds.join(',')})',
+    where: '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
+    whereArgs: readingIds,
   );
 
   // Kanji queries
 
   final kanjiIds = kanjiElements
-      .map((element) => (
-            element['entryId'] as int,
-            escapeStringValue(element['reading'] as String)
-          ))
+      .map((element) => element['elementId'] as int)
       .toList();
 
   late final List<Map<String, Object?>> kanjiElementInfos;
   final Future<List<Map<String, Object?>>> kanjiElementInfos_query =
       connection.query(
     JMdictTableNames.kanjiInfo,
-    where: '(entryId, reading) IN (${kanjiIds.join(',')})',
+    where: '(elementId) IN (${List.filled(kanjiIds.length, '?').join(',')})',
+    whereArgs: kanjiIds,
   );
 
   await Future.wait([

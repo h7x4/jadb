@@ -51,14 +51,14 @@ String _filterFTSSensitiveCharacters(String word) {
         WITH
           fts_results AS (
             SELECT DISTINCT
-              "${tableName}FTS"."entryId",
+              "${tableName}"."entryId",
               100
               + (("${tableName}FTS"."reading" = ?) * 50)
               + "JMdict_EntryScore"."score"
               AS "score"
             FROM "${tableName}FTS"
-            JOIN "${tableName}" USING ("entryId", "reading")
-            JOIN "JMdict_EntryScore" USING ("entryId", "reading")
+            JOIN "${tableName}" USING ("elementId")
+            JOIN "JMdict_EntryScore" USING ("elementId")
             WHERE "${tableName}FTS"."reading" MATCH ? || '*'
               AND "JMdict_EntryScore"."type" = '${tableName == JMdictTableNames.kanjiElement ? 'kanji' : 'reading'}'
             ORDER BY
@@ -72,9 +72,9 @@ String _filterFTSSensitiveCharacters(String word) {
               + "JMdict_EntryScore"."score"
               AS "score"
             FROM "${tableName}"
-            JOIN "JMdict_EntryScore" USING ("entryId", "reading")
+            JOIN "JMdict_EntryScore" USING ("elementId")
             WHERE "reading" LIKE '%' || ? || '%'
-              AND "entryId" NOT IN (SELECT "entryId" FROM "fts_results")
+              AND "${tableName}"."entryId" NOT IN (SELECT "entryId" FROM "fts_results")
               AND "JMdict_EntryScore"."type" = '${tableName == JMdictTableNames.kanjiElement ? 'kanji' : 'reading'}'
             ORDER BY
               "JMdict_EntryScore"."score" DESC,
