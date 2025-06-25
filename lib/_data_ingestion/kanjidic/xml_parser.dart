@@ -1,4 +1,5 @@
 import 'package:jadb/_data_ingestion/kanjidic/objects.dart';
+import 'package:jadb/util/romaji_transliteration.dart';
 import 'package:xml/xml.dart';
 
 List<Character> parseKANJIDICData(XmlElement root) {
@@ -134,7 +135,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .map(
                   (e) => Onyomi(
                       kanji: kanji,
-                      yomi: e.innerText,
+                      yomi: transliterateKatakanaToHiragana(e.innerText),
                       isJouyou: e.getAttribute('r_status') == 'jy',
                       type: e.getAttribute('on_type')),
                 )
