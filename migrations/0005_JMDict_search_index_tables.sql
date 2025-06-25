@@ -48,6 +48,10 @@ SELECT
   - (substr(COALESCE("JMdict_JLPTTag"."jlptLevel", 'N0'), 2) * -5)
   AS "score"
 FROM "JMdict_ReadingElement"
+LEFT JOIN "JMdict_ReadingElementNews" USING ("elementId")
+LEFT JOIN "JMdict_ReadingElementIchi" USING ("elementId")
+LEFT JOIN "JMdict_ReadingElementSpec" USING ("elementId")
+LEFT JOIN "JMdict_ReadingElementGai" USING ("elementId")
 LEFT JOIN "JMdict_JLPTTag" USING ("entryId");
 
 CREATE VIEW "JMdict_EntryScoreView_Kanji" AS
@@ -80,6 +84,10 @@ SELECT
   - (substr(COALESCE("JMdict_JLPTTag"."jlptLevel", 'N0'), 2) * -5)
   AS "score"
 FROM "JMdict_KanjiElement"
+LEFT JOIN "JMdict_KanjiElementNews" USING ("elementId")
+LEFT JOIN "JMdict_KanjiElementIchi" USING ("elementId")
+LEFT JOIN "JMdict_KanjiElementSpec" USING ("elementId")
+LEFT JOIN "JMdict_KanjiElementGai" USING ("elementId")
 LEFT JOIN "JMdict_JLPTTag" USING ("entryId");
 
 CREATE VIEW "JMdict_EntryScoreView" AS
