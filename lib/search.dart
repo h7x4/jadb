@@ -31,14 +31,14 @@ extension JaDBConnection on DatabaseExecutor {
     String word, {
     SearchMode searchMode = SearchMode.Auto,
     int page = 0,
-    int pageSize = 10,
+    int? pageSize,
   }) =>
       searchWordWithDbConnection(
         this,
         word,
-        searchMode,
-        page,
-        pageSize,
+        searchMode: searchMode,
+        page: page,
+        pageSize: pageSize,
       );
 
   ///
@@ -50,7 +50,11 @@ extension JaDBConnection on DatabaseExecutor {
     String word, {
     SearchMode searchMode = SearchMode.Auto,
   }) =>
-      searchWordCountWithDbConnection(this, word, searchMode);
+      searchWordCountWithDbConnection(
+        this,
+        word,
+        searchMode: searchMode,
+      );
 
   /// Given a list of radicals, search which kanji contains all
   /// of the radicals, find their other radicals, and return those.
