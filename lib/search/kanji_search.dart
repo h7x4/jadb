@@ -219,3 +219,25 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     dictionaryReferences: dictionaryReferences,
   );
 }
+
+// TODO: Use fewer queries with `IN` clauses to reduce the number of queries
+
+Future<Map<String, KanjiSearchResult>> searchManyKanjiWithDbConnection(
+  DatabaseExecutor connection,
+  Set<String> kanji,
+) async {
+  if (kanji.isEmpty) {
+    return {};
+  }
+
+  final results = <String, KanjiSearchResult>{};
+
+  for (final k in kanji) {
+    final result = await searchKanjiWithDbConnection(connection, k);
+    if (result != null) {
+      results[k] = result;
+    }
+  }
+
+  return results;
+}
