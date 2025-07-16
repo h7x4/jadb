@@ -1,6 +1,5 @@
 import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/table_names/tanos_jlpt.dart';
-import 'package:jadb/util/sqlite_utils.dart';
 import 'package:sqflite_common/sqflite.dart';
 
 class LinearWordQueryData {
@@ -25,6 +24,9 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> readingElementRestrictions;
   final List<Map<String, Object?>> kanjiElementInfos;
 
+  final LinearWordQueryData? senseAntonymData;
+  final LinearWordQueryData? senseSeeAlsoData;
+
   const LinearWordQueryData({
     required this.senses,
     required this.readingElements,
@@ -46,13 +48,16 @@ class LinearWordQueryData {
     required this.readingElementInfos,
     required this.readingElementRestrictions,
     required this.kanjiElementInfos,
+    required this.senseAntonymData,
+    required this.senseSeeAlsoData,
   });
 }
 
 Future<LinearWordQueryData> fetchLinearWordQueryData(
   DatabaseExecutor connection,
-  List<int> entryIds,
-) async {
+  List<int> entryIds, {
+  bool fetchXrefData = true,
+}) async {
   late final List<Map<String, Object?>> senses;
   final Future<List<Map<String, Object?>>> senses_query = connection.query(
     JMdictTableNames.sense,
@@ -266,8 +271,35 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
         whereArgs: kanjiIds,
       );
 
+  // Xref data queries
   await Future.wait([
     senseAntonyms_query.then((value) => senseAntonyms = value),
+    senseSeeAlsos_query.then((value) => senseSeeAlsos = value),
+  ]);
+
+  late final LinearWordQueryData? senseAntonymData;
+  final Future<LinearWordQueryData?> senseAntonymData_query =
+      fetchXrefData
+      ? fetchLinearWordQueryData(
+          connection,
+          senseAntonyms
+              .map((antonym) => antonym['xrefEntryId'] as int)
+              .toList(),
+          fetchXrefData: false,
+        )
+      : Future.value(null);
+
+  late final LinearWordQueryData? senseSeeAlsoData;
+  final Future<LinearWordQueryData?> senseSeeAlsoData_query =
+      fetchXrefData
+      ? fetchLinearWordQueryData(
+          connection,
+          senseSeeAlsos.map((seeAlso) => seeAlso['xrefEntryId'] as int).toList(),
+          fetchXrefData: false,
+        )
+      : Future.value(null);
+
+  await Future.wait([
     senseDialects_query.then((value) => senseDialects = value),
     senseFields_query.then((value) => senseFields = value),
     senseGlossaries_query.then((value) => senseGlossaries = value),
@@ -281,13 +313,14 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     senseRestrictedToReadings_query.then(
       (value) => senseRestrictedToReadings = value,
     ),
-    senseSeeAlsos_query.then((value) => senseSeeAlsos = value),
     exampleSentences_query.then((value) => exampleSentences = value),
     readingElementInfos_query.then((value) => readingElementInfos = value),
     readingElementRestrictions_query.then(
       (value) => readingElementRestrictions = value,
     ),
     kanjiElementInfos_query.then((value) => kanjiElementInfos = value),
+    senseAntonymData_query.then((value) => senseAntonymData = value),
+    senseSeeAlsoData_query.then((value) => senseSeeAlsoData = value),
   ]);
 
   return LinearWordQueryData(
@@ -311,5 +344,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     readingElementInfos: readingElementInfos,
     readingElementRestrictions: readingElementRestrictions,
     kanjiElementInfos: kanjiElementInfos,
+    senseAntonymData: senseAntonymData,
+    senseSeeAlsoData: senseSeeAlsoData,
   );
 }
