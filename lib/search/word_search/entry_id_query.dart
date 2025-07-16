@@ -47,8 +47,10 @@ String _filterFTSSensitiveCharacters(String word) {
   int? offset,
   bool countOnly = false,
 }) {
-  assert(tableName == JMdictTableNames.kanjiElement ||
-      tableName == JMdictTableNames.readingElement);
+  assert(
+    tableName == JMdictTableNames.kanjiElement ||
+        tableName == JMdictTableNames.readingElement,
+  );
   assert(!countOnly || pageSize == null);
   assert(!countOnly || offset == null);
   assert(pageSize == null || pageSize > 0);
@@ -105,7 +107,7 @@ String _filterFTSSensitiveCharacters(String word) {
       _filterFTSSensitiveCharacters(word),
       if (pageSize != null) pageSize,
       if (offset != null) offset,
-    ]
+    ],
   );
 }
 
@@ -121,18 +123,19 @@ Future<List<ScoredEntryId>> _queryKanji(
     pageSize: pageSize,
     offset: offset,
   );
-  return connection.rawQuery(query, args).then((result) => result
-      .map((row) => ScoredEntryId(
-            row['entryId'] as int,
-            row['score'] as int,
-          ))
-      .toList());
+  return connection
+      .rawQuery(query, args)
+      .then(
+        (result) => result
+            .map(
+              (row) =>
+                  ScoredEntryId(row['entryId'] as int, row['score'] as int),
+            )
+            .toList(),
+      );
 }
 
-Future<int> _queryKanjiCount(
-  DatabaseExecutor connection,
-  String word,
-) {
+Future<int> _queryKanjiCount(DatabaseExecutor connection, String word) {
   final (query, args) = _kanjiReadingTemplate(
     JMdictTableNames.kanjiElement,
     word,
@@ -155,18 +158,19 @@ Future<List<ScoredEntryId>> _queryKana(
     pageSize: pageSize,
     offset: offset,
   );
-  return connection.rawQuery(query, args).then((result) => result
-      .map((row) => ScoredEntryId(
-            row['entryId'] as int,
-            row['score'] as int,
-          ))
-      .toList());
+  return connection
+      .rawQuery(query, args)
+      .then(
+        (result) => result
+            .map(
+              (row) =>
+                  ScoredEntryId(row['entryId'] as int, row['score'] as int),
+            )
+            .toList(),
+      );
 }
 
-Future<int> _queryKanaCount(
-  DatabaseExecutor connection,
-  String word,
-) {
+Future<int> _queryKanaCount(DatabaseExecutor connection, String word) {
   final (query, args) = _kanjiReadingTemplate(
     JMdictTableNames.readingElement,
     word,
@@ -211,28 +215,15 @@ Future<List<ScoredEntryId>> _queryEnglish(
     OFFSET ?
   '''
         .trim(),
-    [
-      word,
-      word,
-      word,
-      '%${word.replaceAll('%', '')}%',
-      pageSize,
-      offset,
-    ],
+    [word, word, word, '%${word.replaceAll('%', '')}%', pageSize, offset],
   );
 
   return result
-      .map((row) => ScoredEntryId(
-            row['entryId'] as int,
-            row['score'] as int,
-          ))
+      .map((row) => ScoredEntryId(row['entryId'] as int, row['score'] as int))
       .toList();
 }
 
-Future<int> _queryEnglishCount(
-  DatabaseExecutor connection,
-  String word,
-) async {
+Future<int> _queryEnglishCount(DatabaseExecutor connection, String word) async {
   final result = await connection.rawQuery(
     '''
       SELECT
@@ -242,9 +233,7 @@ Future<int> _queryEnglishCount(
       WHERE "${JMdictTableNames.senseGlossary}"."phrase" LIKE ?
     '''
         .trim(),
-    [
-      '%$word%',
-    ],
+    ['%$word%'],
   );
 
   return result.first['count'] as int;
@@ -261,46 +250,26 @@ Future<List<ScoredEntryId>> fetchEntryIds(
     searchMode = _determineSearchMode(word);
   }
 
-  assert(
-    word.isNotEmpty,
-    'Word should not be empty when fetching entry IDs',
-  );
+  assert(word.isNotEmpty, 'Word should not be empty when fetching entry IDs');
 
   late final List<ScoredEntryId> entryIds;
   switch (searchMode) {
     case SearchMode.Kanji:
-      entryIds = await _queryKanji(
-        connection,
-        word,
-        pageSize,
-        offset,
-      );
+      entryIds = await _queryKanji(connection, word, pageSize, offset);
       break;
 
     case SearchMode.Kana:
-      entryIds = await _queryKana(
-        connection,
-        word,
-        pageSize,
-        offset,
-      );
+      entryIds = await _queryKana(connection, word, pageSize, offset);
       break;
 
     case SearchMode.English:
-      entryIds = await _queryEnglish(
-        connection,
-        word,
-        pageSize,
-        offset,
-      );
+      entryIds = await _queryEnglish(connection, word, pageSize, offset);
       break;
 
     case SearchMode.MixedKana:
     case SearchMode.MixedKanji:
     default:
-      throw UnimplementedError(
-        'Search mode $searchMode is not implemented',
-      );
+      throw UnimplementedError('Search mode $searchMode is not implemented');
   }
   ;
 
@@ -316,41 +285,27 @@ Future<int?> fetchEntryIdCount(
     searchMode = _determineSearchMode(word);
   }
 
-  assert(
-    word.isNotEmpty,
-    'Word should not be empty when fetching entry IDs',
-  );
+  assert(word.isNotEmpty, 'Word should not be empty when fetching entry IDs');
 
   late final int? entryIdCount;
 
   switch (searchMode) {
     case SearchMode.Kanji:
-      entryIdCount = await _queryKanjiCount(
-        connection,
-        word,
-      );
+      entryIdCount = await _queryKanjiCount(connection, word);
       break;
 
     case SearchMode.Kana:
-      entryIdCount = await _queryKanaCount(
-        connection,
-        word,
-      );
+      entryIdCount = await _queryKanaCount(connection, word);
       break;
 
     case SearchMode.English:
-      entryIdCount = await _queryEnglishCount(
-        connection,
-        word,
-      );
+      entryIdCount = await _queryEnglishCount(connection, word);
       break;
 
     case SearchMode.MixedKana:
     case SearchMode.MixedKanji:
     default:
-      throw UnimplementedError(
-        'Search mode $searchMode is not implemented',
-      );
+      throw UnimplementedError('Search mode $searchMode is not implemented');
   }
 
   return entryIdCount;

@@ -16,7 +16,8 @@ List<int?> getPriorityValues(XmlElement e, String prefix) {
       spec = int.parse(txt.substring(4));
     else if (txt.startsWith('gai'))
       gai = int.parse(txt.substring(3));
-    else if (txt.startsWith('nf')) nf = int.parse(txt.substring(2));
+    else if (txt.startsWith('nf'))
+      nf = int.parse(txt.substring(2));
   }
   return [news, ichi, spec, gai, nf];
 }
@@ -46,10 +47,7 @@ XRefParts parseXrefParts(String s) {
           );
         }
       } else {
-        result = XRefParts(
-          kanjiRef: parts[0],
-          readingRef: parts[1],
-        );
+        result = XRefParts(kanjiRef: parts[0], readingRef: parts[1]);
       }
       break;
 
@@ -102,8 +100,9 @@ List<Entry> parseJMDictData(XmlElement root) {
 
     for (final (orderNum, r_ele) in entry.findElements('r_ele').indexed) {
       final re_pri = getPriorityValues(r_ele, 're');
-      final readingDoesNotMatchKanji =
-          r_ele.findElements('re_nokanji').isNotEmpty;
+      final readingDoesNotMatchKanji = r_ele
+          .findElements('re_nokanji')
+          .isNotEmpty;
       readingEls.add(
         ReadingElement(
           orderNum: orderNum + 1,
@@ -112,8 +111,10 @@ List<Entry> parseJMDictData(XmlElement root) {
               .findElements('re_inf')
               .map((e) => e.innerText.substring(1, e.innerText.length - 1))
               .toList(),
-          restrictions:
-              r_ele.findElements('re_restr').map((e) => e.innerText).toList(),
+          restrictions: r_ele
+              .findElements('re_restr')
+              .map((e) => e.innerText)
+              .toList(),
           reading: r_ele.findElements('reb').first.innerText,
           news: re_pri[0],
           ichi: re_pri[1],
@@ -129,10 +130,14 @@ List<Entry> parseJMDictData(XmlElement root) {
       final result = Sense(
         senseId: senseId,
         orderNum: orderNum + 1,
-        restrictedToKanji:
-            sense.findElements('stagk').map((e) => e.innerText).toList(),
-        restrictedToReading:
-            sense.findElements('stagr').map((e) => e.innerText).toList(),
+        restrictedToKanji: sense
+            .findElements('stagk')
+            .map((e) => e.innerText)
+            .toList(),
+        restrictedToReading: sense
+            .findElements('stagr')
+            .map((e) => e.innerText)
+            .toList(),
         pos: sense
             .findElements('pos')
             .map((e) => e.innerText.substring(1, e.innerText.length - 1))

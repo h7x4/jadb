@@ -116,10 +116,10 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
   //   whereArgs: [kanji],
   // );
 
-// TODO: Search for kunyomi and onyomi usage of the characters
-//       from JMDict. We'll need to fuzzy aquery JMDict_KanjiElement for mathces,
-//       filter JMdict_ReadingElement for kunyomi/onyomi, and then sort the main entry
-//       by JLPT, news frequency, etc.
+  // TODO: Search for kunyomi and onyomi usage of the characters
+  //       from JMDict. We'll need to fuzzy aquery JMDict_KanjiElement for mathces,
+  //       filter JMdict_ReadingElement for kunyomi/onyomi, and then sort the main entry
+  //       by JLPT, news frequency, etc.
 
   await characters_query.then((value) => characters = value);
 
@@ -157,9 +157,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
       : null;
 
   final alternativeLanguageReadings = readings
-      .groupListsBy(
-        (item) => item['type'] as String,
-      )
+      .groupListsBy((item) => item['type'] as String)
       .map(
         (key, value) => MapEntry(
           key,
@@ -169,14 +167,10 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
 
   // TODO: Add `SKIPMisclassification` to the entries
   final queryCodes = query_codes
-      .groupListsBy(
-        (item) => item['type'] as String,
-      )
+      .groupListsBy((item) => item['type'] as String)
       .map(
-        (key, value) => MapEntry(
-          key,
-          value.map((item) => item['code'] as String).toList(),
-        ),
+        (key, value) =>
+            MapEntry(key, value.map((item) => item['code'] as String).toList()),
       );
 
   // TODO: Add `volume` and `page` to the entries
@@ -213,8 +207,9 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     },
     nanori: nanoris.map((item) => item['nanori'] as String).toList(),
     alternativeLanguageReadings: alternativeLanguageReadings,
-    strokeMiscounts:
-        stroke_miscounts.map((item) => item['strokeCount'] as int).toList(),
+    strokeMiscounts: stroke_miscounts
+        .map((item) => item['strokeCount'] as int)
+        .toList(),
     queryCodes: queryCodes,
     dictionaryReferences: dictionaryReferences,
   );

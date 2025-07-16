@@ -19,14 +19,12 @@ Future<List<String>> searchRemainingRadicalsWithDbConnection(
         HAVING COUNT(DISTINCT "radical") = ?
       )
     ''',
-    [
-      ...radicals,
-      radicals.length,
-    ],
+    [...radicals, radicals.length],
   );
 
-  final remainingRadicals =
-      queryResult.map((row) => row['radical'] as String).toList();
+  final remainingRadicals = queryResult
+      .map((row) => row['radical'] as String)
+      .toList();
 
   return remainingRadicals;
 }
@@ -43,10 +41,7 @@ Future<List<String>> searchKanjiByRadicalsWithDbConnection(
       GROUP BY "kanji"
       HAVING COUNT(DISTINCT "radical") = ?
     ''',
-    [
-      ...radicals,
-      radicals.length,
-    ],
+    [...radicals, radicals.length],
   );
 
   final kanji = queryResult.map((row) => row['kanji'] as String).toList();

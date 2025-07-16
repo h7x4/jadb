@@ -31,23 +31,27 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
       final kanji = (row[0] as String).isEmpty
           ? null
           : (row[0] as String)
-              .replaceFirst(RegExp('^お・'), '')
-              .replaceAll(RegExp(r'（.*）'), '');
+                .replaceFirst(RegExp('^お・'), '')
+                .replaceAll(RegExp(r'（.*）'), '');
 
       final readings = (row[1] as String)
           .split(RegExp('[・/、(:?\s+)]'))
           .map((e) => e.trim())
           .toList();
 
-      final meanings =
-          (row[2] as String).split(',').expand(cleanMeaning).toList();
+      final meanings = (row[2] as String)
+          .split(',')
+          .expand(cleanMeaning)
+          .toList();
 
-      result.add(JLPTRankedWord(
-        readings: readings,
-        kanji: kanji,
-        jlptLevel: jlptLevel,
-        meanings: meanings,
-      ));
+      result.add(
+        JLPTRankedWord(
+          readings: readings,
+          kanji: kanji,
+          jlptLevel: jlptLevel,
+          meanings: meanings,
+        ),
+      );
     }
   }
 

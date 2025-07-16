@@ -17,24 +17,11 @@ class QueryWord extends Command {
     addLibsqliteArg(argParser);
     addJadbArg(argParser);
 
-    argParser.addFlag(
-      'json',
-      abbr: 'j',
-      help: 'Output results in JSON format',
-    );
+    argParser.addFlag('json', abbr: 'j', help: 'Output results in JSON format');
 
-    argParser.addOption(
-      'page',
-      abbr: 'p',
-      valueHelp: 'NUM',
-      defaultsTo: '1',
-    );
+    argParser.addOption('page', abbr: 'p', valueHelp: 'NUM', defaultsTo: '1');
 
-    argParser.addOption(
-      'pageSize',
-      valueHelp: 'NUM',
-      defaultsTo: '30',
-    );
+    argParser.addOption('pageSize', valueHelp: 'NUM', defaultsTo: '30');
   }
 
   Future<void> run() async {
@@ -62,11 +49,7 @@ class QueryWord extends Command {
     final int? maybeId = int.tryParse(searchWord);
 
     if (maybeId != null && maybeId >= 1000000) {
-      await _searchId(
-        db,
-        maybeId,
-        argResults!.flag('json'),
-      );
+      await _searchId(db, maybeId, argResults!.flag('json'));
     } else {
       await _searchWord(
         db,
@@ -78,11 +61,7 @@ class QueryWord extends Command {
     }
   }
 
-  Future<void> _searchId(
-    DatabaseExecutor db,
-    int id,
-    bool jsonOutput,
-  ) async {
+  Future<void> _searchId(DatabaseExecutor db, int id, bool jsonOutput) async {
     final time = Stopwatch()..start();
     final result = await JaDBConnection(db).jadbGetWordById(id);
     time.stop();
@@ -112,11 +91,9 @@ class QueryWord extends Command {
     time.stop();
 
     final time2 = Stopwatch()..start();
-    final result = await JaDBConnection(db).jadbSearchWord(
-      searchWord,
-      page: page,
-      pageSize: pageSize,
-    );
+    final result = await JaDBConnection(
+      db,
+    ).jadbSearchWord(searchWord, page: page, pageSize: pageSize);
     time2.stop();
 
     if (result == null) {

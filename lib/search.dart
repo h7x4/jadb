@@ -27,8 +27,7 @@ extension JaDBConnection on DatabaseExecutor {
   Future<List<String>> filterKanji(
     List<String> kanji, {
     bool deduplicate = false,
-  }) =>
-      filterKanjiWithDbConnection(this, kanji, deduplicate);
+  }) => filterKanjiWithDbConnection(this, kanji, deduplicate);
 
   /// Search for a word in the database.
   Future<List<WordSearchResult>?> jadbSearchWord(
@@ -36,14 +35,13 @@ extension JaDBConnection on DatabaseExecutor {
     SearchMode searchMode = SearchMode.Auto,
     int page = 0,
     int? pageSize,
-  }) =>
-      searchWordWithDbConnection(
-        this,
-        word,
-        searchMode: searchMode,
-        page: page,
-        pageSize: pageSize,
-      );
+  }) => searchWordWithDbConnection(
+    this,
+    word,
+    searchMode: searchMode,
+    page: page,
+    pageSize: pageSize,
+  );
 
   ///
   Future<WordSearchResult?> jadbGetWordById(int id) =>
@@ -59,12 +57,7 @@ extension JaDBConnection on DatabaseExecutor {
   Future<int?> jadbSearchWordCount(
     String word, {
     SearchMode searchMode = SearchMode.Auto,
-  }) =>
-      searchWordCountWithDbConnection(
-        this,
-        word,
-        searchMode: searchMode,
-      );
+  }) => searchWordCountWithDbConnection(this, word, searchMode: searchMode);
 
   /// Given a list of radicals, search which kanji contains all
   /// of the radicals, find their other radicals, and return those.
