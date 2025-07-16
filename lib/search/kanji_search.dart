@@ -1,8 +1,8 @@
 import 'package:collection/collection.dart';
-import 'package:jadb/table_names/kanjidic.dart';
-import 'package:jadb/table_names/radkfile.dart';
 import 'package:jadb/models/kanji_search/kanji_search_radical.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
+import 'package:jadb/table_names/kanjidic.dart';
+import 'package:jadb/table_names/radkfile.dart';
 import 'package:jadb/util/romaji_transliteration.dart';
 import 'package:sqflite_common/sqflite.dart';
 
@@ -11,66 +11,66 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
   String kanji,
 ) async {
   late final List<Map<String, Object?>> characters;
-  final characters_query = connection.query(
+  final charactersQuery = connection.query(
     KANJIDICTableNames.character,
-    where: "literal = ?",
+    where: 'literal = ?',
     whereArgs: [kanji],
   );
 
   late final List<Map<String, Object?>> codepoints;
-  final codepoints_query = connection.query(
+  final codepointsQuery = connection.query(
     KANJIDICTableNames.codepoint,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
   late final List<Map<String, Object?>> kunyomis;
-  final kunyomis_query = connection.query(
+  final kunyomisQuery = connection.query(
     KANJIDICTableNames.kunyomi,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
-    orderBy: "orderNum",
+    orderBy: 'orderNum',
   );
 
   late final List<Map<String, Object?>> onyomis;
-  final onyomis_query = connection.query(
+  final onyomisQuery = connection.query(
     KANJIDICTableNames.onyomi,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
-    orderBy: "orderNum",
+    orderBy: 'orderNum',
   );
 
   late final List<Map<String, Object?>> meanings;
-  final meanings_query = connection.query(
+  final meaningsQuery = connection.query(
     KANJIDICTableNames.meaning,
-    where: "kanji = ? AND language = ?",
+    where: 'kanji = ? AND language = ?',
     whereArgs: [kanji, 'eng'],
-    orderBy: "orderNum",
+    orderBy: 'orderNum',
   );
 
   late final List<Map<String, Object?>> nanoris;
-  final nanoris_query = connection.query(
+  final nanorisQuery = connection.query(
     KANJIDICTableNames.nanori,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
-  late final List<Map<String, Object?>> dictionary_references;
-  final dictionary_references_query = connection.query(
+  late final List<Map<String, Object?>> dictionaryReferences;
+  final dictionaryReferencesQuery = connection.query(
     KANJIDICTableNames.dictionaryReference,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
-  late final List<Map<String, Object?>> query_codes;
-  final query_codes_query = connection.query(
+  late final List<Map<String, Object?>> queryCodes;
+  final queryCodesQuery = connection.query(
     KANJIDICTableNames.queryCode,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
   late final List<Map<String, Object?>> radicals;
-  final radicals_query = connection.rawQuery(
+  final radicalsQuery = connection.rawQuery(
     '''
       SELECT DISTINCT
         "XREF__KANJIDIC_Radical__RADKFILE"."radicalSymbol" AS "symbol",
@@ -88,23 +88,23 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
   );
 
   late final List<Map<String, Object?>> parts;
-  final parts_query = connection.query(
+  final partsQuery = connection.query(
     RADKFILETableNames.radkfile,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
   late final List<Map<String, Object?>> readings;
-  final readings_query = connection.query(
+  final readingsQuery = connection.query(
     KANJIDICTableNames.reading,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
-  late final List<Map<String, Object?>> stroke_miscounts;
-  final stroke_miscounts_query = connection.query(
+  late final List<Map<String, Object?>> strokeMiscounts;
+  final strokeMiscountsQuery = connection.query(
     KANJIDICTableNames.strokeMiscount,
-    where: "kanji = ?",
+    where: 'kanji = ?',
     whereArgs: [kanji],
   );
 
@@ -121,24 +121,24 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
   //       filter JMdict_ReadingElement for kunyomi/onyomi, and then sort the main entry
   //       by JLPT, news frequency, etc.
 
-  await characters_query.then((value) => characters = value);
+  await charactersQuery.then((value) => characters = value);
 
   if (characters.isEmpty) {
     return null;
   }
 
   await Future.wait({
-    codepoints_query.then((value) => codepoints = value),
-    kunyomis_query.then((value) => kunyomis = value),
-    onyomis_query.then((value) => onyomis = value),
-    meanings_query.then((value) => meanings = value),
-    nanoris_query.then((value) => nanoris = value),
-    dictionary_references_query.then((value) => dictionary_references = value),
-    query_codes_query.then((value) => query_codes = value),
-    radicals_query.then((value) => radicals = value),
-    parts_query.then((value) => parts = value),
-    readings_query.then((value) => readings = value),
-    stroke_miscounts_query.then((value) => stroke_miscounts = value),
+    codepointsQuery.then((value) => codepoints = value),
+    kunyomisQuery.then((value) => kunyomis = value),
+    onyomisQuery.then((value) => onyomis = value),
+    meaningsQuery.then((value) => meanings = value),
+    nanorisQuery.then((value) => nanoris = value),
+    dictionaryReferencesQuery.then((value) => dictionaryReferences = value),
+    queryCodesQuery.then((value) => queryCodes = value),
+    radicalsQuery.then((value) => radicals = value),
+    partsQuery.then((value) => parts = value),
+    readingsQuery.then((value) => readings = value),
+    strokeMiscountsQuery.then((value) => strokeMiscounts = value),
     // variants_query.then((value) => variants = value),
   });
 
@@ -166,7 +166,7 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
       );
 
   // TODO: Add `SKIPMisclassification` to the entries
-  final queryCodes = query_codes
+  final queryCodes_ = queryCodes
       .groupListsBy((item) => item['type'] as String)
       .map(
         (key, value) =>
@@ -174,8 +174,8 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
       );
 
   // TODO: Add `volume` and `page` to the entries
-  final dictionaryReferences = {
-    for (final entry in dictionary_references)
+  final dictionaryReferences_ = {
+    for (final entry in dictionaryReferences)
       entry['type'] as String: entry['ref'] as String,
   };
 
@@ -207,11 +207,11 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
     },
     nanori: nanoris.map((item) => item['nanori'] as String).toList(),
     alternativeLanguageReadings: alternativeLanguageReadings,
-    strokeMiscounts: stroke_miscounts
+    strokeMiscounts: strokeMiscounts
         .map((item) => item['strokeCount'] as int)
         .toList(),
-    queryCodes: queryCodes,
-    dictionaryReferences: dictionaryReferences,
+    queryCodes: queryCodes_,
+    dictionaryReferences: dictionaryReferences_,
   );
 }
 

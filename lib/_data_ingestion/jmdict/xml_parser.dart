@@ -8,9 +8,9 @@ List<int?> getPriorityValues(XmlElement e, String prefix) {
   int? news, ichi, spec, gai, nf;
   for (final pri in e.findElements('${prefix}_pri')) {
     final txt = pri.innerText;
-    if (txt.startsWith('news'))
+    if (txt.startsWith('news')) {
       news = int.parse(txt.substring(4));
-    else if (txt.startsWith('ichi'))
+    } else if (txt.startsWith('ichi'))
       ichi = int.parse(txt.substring(4));
     else if (txt.startsWith('spec'))
       spec = int.parse(txt.substring(4));
@@ -80,7 +80,7 @@ List<Entry> parseJMDictData(XmlElement root) {
     final List<Sense> senses = [];
 
     for (final (kanjiNum, k_ele) in entry.findElements('k_ele').indexed) {
-      final ke_pri = getPriorityValues(k_ele, 'ke');
+      final kePri = getPriorityValues(k_ele, 'ke');
       kanjiEls.add(
         KanjiElement(
           orderNum: kanjiNum + 1,
@@ -89,17 +89,17 @@ List<Entry> parseJMDictData(XmlElement root) {
               .map((e) => e.innerText.substring(1, e.innerText.length - 1))
               .toList(),
           reading: k_ele.findElements('keb').first.innerText,
-          news: ke_pri[0],
-          ichi: ke_pri[1],
-          spec: ke_pri[2],
-          gai: ke_pri[3],
-          nf: ke_pri[4],
+          news: kePri[0],
+          ichi: kePri[1],
+          spec: kePri[2],
+          gai: kePri[3],
+          nf: kePri[4],
         ),
       );
     }
 
     for (final (orderNum, r_ele) in entry.findElements('r_ele').indexed) {
-      final re_pri = getPriorityValues(r_ele, 're');
+      final rePri = getPriorityValues(r_ele, 're');
       final readingDoesNotMatchKanji = r_ele
           .findElements('re_nokanji')
           .isNotEmpty;
@@ -116,11 +116,11 @@ List<Entry> parseJMDictData(XmlElement root) {
               .map((e) => e.innerText)
               .toList(),
           reading: r_ele.findElements('reb').first.innerText,
-          news: re_pri[0],
-          ichi: re_pri[1],
-          spec: re_pri[2],
-          gai: re_pri[3],
-          nf: re_pri[4],
+          news: rePri[0],
+          ichi: rePri[1],
+          spec: rePri[2],
+          gai: rePri[3],
+          nf: rePri[4],
         ),
       );
     }

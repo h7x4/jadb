@@ -1,5 +1,5 @@
-import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/search/word_search/word_search.dart';
+import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/util/text_filtering.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
@@ -37,7 +37,7 @@ String _filterFTSSensitiveCharacters(String word) {
       .replaceAll('(', '')
       .replaceAll(')', '')
       .replaceAll('^', '')
-      .replaceAll('\"', '');
+      .replaceAll('"', '');
 }
 
 (String, List<Object?>) _kanjiReadingTemplate(
@@ -65,27 +65,27 @@ String _filterFTSSensitiveCharacters(String word) {
         WITH
           fts_results AS (
             SELECT DISTINCT
-              "${tableName}"."entryId",
+              "$tableName"."entryId",
               100
               + (("${tableName}FTS"."reading" = ?) * 10000)
               + "JMdict_EntryScore"."score"
               AS "score"
             FROM "${tableName}FTS"
-            JOIN "${tableName}" USING ("elementId")
+            JOIN "$tableName" USING ("elementId")
             JOIN "JMdict_EntryScore" USING ("elementId")
             WHERE "${tableName}FTS"."reading" MATCH ? || '*'
               AND "JMdict_EntryScore"."type" = '${tableName == JMdictTableNames.kanjiElement ? 'k' : 'r'}'
           ),
           non_fts_results AS (
             SELECT DISTINCT
-              "${tableName}"."entryId",
+              "$tableName"."entryId",
               50
               + "JMdict_EntryScore"."score"
               AS "score"
-            FROM "${tableName}"
+            FROM "$tableName"
             JOIN "JMdict_EntryScore" USING ("elementId")
             WHERE "reading" LIKE '%' || ? || '%'
-              AND "${tableName}"."entryId" NOT IN (SELECT "entryId" FROM "fts_results")
+              AND "$tableName"."entryId" NOT IN (SELECT "entryId" FROM "fts_results")
               AND "JMdict_EntryScore"."type" = '${tableName == JMdictTableNames.kanjiElement ? 'k' : 'r'}'
           )
 
@@ -105,8 +105,8 @@ String _filterFTSSensitiveCharacters(String word) {
       _filterFTSSensitiveCharacters(word),
       _filterFTSSensitiveCharacters(word),
       _filterFTSSensitiveCharacters(word),
-      if (pageSize != null) pageSize,
-      if (offset != null) offset,
+      ?pageSize,
+      ?offset,
     ],
   );
 }
@@ -271,7 +271,6 @@ Future<List<ScoredEntryId>> fetchEntryIds(
     default:
       throw UnimplementedError('Search mode $searchMode is not implemented');
   }
-  ;
 
   return entryIds;
 }

@@ -1,6 +1,6 @@
-import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/objects.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/overrides.dart';
+import 'package:jadb/table_names/jmdict.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 Future<List<int>> _findReadingCandidates(JLPTRankedWord word, Database db) => db
@@ -84,7 +84,7 @@ Future<int?> findEntry(
       throw Exception(
         'Multiple override entries found for ${word.toString()}: $entryIds',
       );
-    } else if (overrideEntries.length == 0 &&
+    } else if (overrideEntries.isEmpty &&
         !word.readings.any(
           (reading) => TANOS_JLPT_OVERRIDES.containsKey((word.kanji, reading)),
         )) {

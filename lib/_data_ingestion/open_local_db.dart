@@ -22,15 +22,15 @@ Future<Database> openLocalDb({
   jadbPath = File(jadbPath).resolveSymbolicLinksSync();
 
   if (libsqlitePath == null) {
-    throw Exception("LIBSQLITE_PATH is not set");
+    throw Exception('LIBSQLITE_PATH is not set');
   }
 
   if (!File(libsqlitePath).existsSync()) {
-    throw Exception("LIBSQLITE_PATH does not exist: $libsqlitePath");
+    throw Exception('LIBSQLITE_PATH does not exist: $libsqlitePath');
   }
 
   if (!File(jadbPath).existsSync()) {
-    throw Exception("JADB_PATH does not exist: $jadbPath");
+    throw Exception('JADB_PATH does not exist: $jadbPath');
   }
 
   final db =
@@ -42,9 +42,9 @@ Future<Database> openLocalDb({
         options: OpenDatabaseOptions(
           onConfigure: (db) async {
             if (walMode) {
-              await db.execute("PRAGMA journal_mode = WAL");
+              await db.execute('PRAGMA journal_mode = WAL');
             }
-            await db.execute("PRAGMA foreign_keys = ON");
+            await db.execute('PRAGMA foreign_keys = ON');
           },
           readOnly: !readWrite,
         ),

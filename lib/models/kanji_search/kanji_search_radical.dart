@@ -26,7 +26,7 @@ class KanjiSearchRadical extends Equatable {
   });
 
   @override
-  List<Object> get props => [symbol, this.names, forms, meanings];
+  List<Object> get props => [symbol, names, forms, meanings];
 
   Map<String, dynamic> toJson() => {
     'symbol': symbol,

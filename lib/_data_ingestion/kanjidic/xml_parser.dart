@@ -10,9 +10,9 @@ List<Character> parseKANJIDICData(XmlElement root) {
     final codepoint = c.findElements('codepoint').firstOrNull;
     final radical = c.findElements('radical').firstOrNull;
     final misc = c.findElements('misc').first;
-    final dic_number = c.findElements('dic_number').firstOrNull;
-    final query_code = c.findElements('query_code').first;
-    final reading_meaning = c.findElements('reading_meaning').firstOrNull;
+    final dicNumber = c.findElements('dic_number').firstOrNull;
+    final queryCode = c.findElements('query_code').first;
+    final readingMeaning = c.findElements('reading_meaning').firstOrNull;
 
     // TODO: Group readings and meanings by their rmgroup parent node.
 
@@ -70,7 +70,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
             )
             .toList(),
         dictionaryReferences:
-            dic_number
+            dicNumber
                 ?.findElements('dic_ref')
                 .where((e) => e.getAttribute('dr_type') != 'moro')
                 .map(
@@ -83,7 +83,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .toList() ??
             [],
         dictionaryReferencesMoro:
-            dic_number
+            dicNumber
                 ?.findElements('dic_ref')
                 .where((e) => e.getAttribute('dr_type') == 'moro')
                 .map(
@@ -96,7 +96,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 )
                 .toList() ??
             [],
-        querycodes: query_code
+        querycodes: queryCode
             .findElements('q_code')
             .map(
               (e) => QueryCode(
@@ -108,7 +108,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
             )
             .toList(),
         readings:
-            reading_meaning
+            readingMeaning
                 ?.findAllElements('reading')
                 .where(
                   (e) =>
@@ -124,7 +124,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .toList() ??
             [],
         kunyomi:
-            reading_meaning
+            readingMeaning
                 ?.findAllElements('reading')
                 .where((e) => e.getAttribute('r_type') == 'ja_kun')
                 .map(
@@ -137,7 +137,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .toList() ??
             [],
         onyomi:
-            reading_meaning
+            readingMeaning
                 ?.findAllElements('reading')
                 .where((e) => e.getAttribute('r_type') == 'ja_on')
                 .map(
@@ -151,7 +151,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .toList() ??
             [],
         meanings:
-            reading_meaning
+            readingMeaning
                 ?.findAllElements('meaning')
                 .map(
                   (e) => Meaning(
@@ -163,7 +163,7 @@ List<Character> parseKANJIDICData(XmlElement root) {
                 .toList() ??
             [],
         nanori:
-            reading_meaning
+            readingMeaning
                 ?.findElements('nanori')
                 .map((e) => e.innerText)
                 .toList() ??

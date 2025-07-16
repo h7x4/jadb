@@ -1,17 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:args/command_runner.dart';
 import 'package:jadb/_data_ingestion/open_local_db.dart';
 import 'package:jadb/cli/args.dart';
 import 'package:jadb/search.dart';
-
-import 'package:args/command_runner.dart';
 import 'package:sqflite_common/sqflite.dart';
 
 class QueryWord extends Command {
-  final name = "query-word";
-  final description = "Query the database for word data";
-  final invocation = "jadb query-word [options] (<word> | <ID>)";
+  @override
+  final name = 'query-word';
+  @override
+  final description = 'Query the database for word data';
+  @override
+  final invocation = 'jadb query-word [options] (<word> | <ID>)';
 
   QueryWord() {
     addLibsqliteArg(argParser);
@@ -24,10 +26,11 @@ class QueryWord extends Command {
     argParser.addOption('pageSize', valueHelp: 'NUM', defaultsTo: '30');
   }
 
+  @override
   Future<void> run() async {
     if (argResults!.option('libsqlite') == null ||
         argResults!.option('jadb') == null) {
-      print("You need to provide both libsqlite and jadb paths.");
+      print('You need to provide both libsqlite and jadb paths.');
       print('');
       printUsage();
       exit(64);
@@ -45,7 +48,7 @@ class QueryWord extends Command {
       exit(64);
     }
 
-    final String searchWord = argResults!.rest.join(" ");
+    final String searchWord = argResults!.rest.join(' ');
     final int? maybeId = int.tryParse(searchWord);
 
     if (maybeId != null && maybeId >= 1000000) {
@@ -67,7 +70,7 @@ class QueryWord extends Command {
     time.stop();
 
     if (result == null) {
-      print("Invalid ID");
+      print('Invalid ID');
     } else {
       if (jsonOutput) {
         print(JsonEncoder.withIndent('  ').convert(result));
@@ -76,7 +79,7 @@ class QueryWord extends Command {
       }
     }
 
-    print("Query took ${time.elapsedMilliseconds}ms");
+    print('Query took ${time.elapsedMilliseconds}ms');
   }
 
   Future<void> _searchWord(
@@ -97,22 +100,22 @@ class QueryWord extends Command {
     time2.stop();
 
     if (result == null) {
-      print("Invalid search");
+      print('Invalid search');
     } else if (result.isEmpty) {
-      print("No matches");
+      print('No matches');
     } else {
       if (jsonOutput) {
         print(JsonEncoder.withIndent('  ').convert(result));
       } else {
         for (final e in result) {
           print(e.toString());
-          print("");
+          print('');
         }
       }
     }
 
-    print("Total count: ${count}");
-    print("Count query took ${time.elapsedMilliseconds}ms");
-    print("Query took ${time2.elapsedMilliseconds}ms");
+    print('Total count: $count');
+    print('Count query took ${time.elapsedMilliseconds}ms');
+    print('Query took ${time2.elapsedMilliseconds}ms');
   }
 }

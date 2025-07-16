@@ -245,6 +245,7 @@ class Character extends SQLWritable {
     this.nanori = const [],
   });
 
+  @override
   Map<String, Object?> get sqlValue => {
     'literal': literal,
     'grade': grade,

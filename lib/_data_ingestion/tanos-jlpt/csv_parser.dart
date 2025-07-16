@@ -14,7 +14,7 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
     final file = entry.value;
 
     if (!file.existsSync()) {
-      throw Exception("File $jlptLevel does not exist");
+      throw Exception('File $jlptLevel does not exist');
     }
 
     final rows = await file
@@ -25,7 +25,7 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
 
     for (final row in rows) {
       if (row.length != 3) {
-        throw Exception("Invalid line in $jlptLevel: $row");
+        throw Exception('Invalid line in $jlptLevel: $row');
       }
 
       final kanji = (row[0] as String).isEmpty
@@ -35,7 +35,7 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
                 .replaceAll(RegExp(r'（.*）'), '');
 
       final readings = (row[1] as String)
-          .split(RegExp('[・/、(:?\s+)]'))
+          .split(RegExp('[・/、(:?s+)]'))
           .map((e) => e.trim())
           .toList();
 
