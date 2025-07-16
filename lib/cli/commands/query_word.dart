@@ -19,7 +19,7 @@ class QueryWord extends Command {
 
     argParser.addFlag('json', abbr: 'j', help: 'Output results in JSON format');
 
-    argParser.addOption('page', abbr: 'p', valueHelp: 'NUM', defaultsTo: '1');
+    argParser.addOption('page', abbr: 'p', valueHelp: 'NUM', defaultsTo: '0');
 
     argParser.addOption('pageSize', valueHelp: 'NUM', defaultsTo: '30');
   }
