@@ -6,7 +6,7 @@ jobs:
   evals:
     runs-on: debian-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
 
     - name: Install sudo
       run: apt-get update && apt-get -y install sudo
