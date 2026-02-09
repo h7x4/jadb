@@ -109,10 +109,14 @@
       in !(lib.any (b: b) [
           (!(lib.cleanSourceFilter path type))
           (baseName == ".github" && type == "directory")
+          (baseName == ".gitea" && type == "directory")
+
           (baseName == "nix" && type == "directory")
           (baseName == ".envrc" && type == "regular")
           (baseName == "flake.lock" && type == "regular")
           (baseName == "flake.nix" && type == "regular")
+
+          (baseName == ".sqlfluff" && type == "regular")
         ])) ./.;
 
     in forAllSystems (system: pkgs: {
@@ -123,7 +127,7 @@
       '';
 
       jmdict = pkgs.callPackage ./nix/jmdict.nix {
-          inherit jmdict-src jmdict-with-examples-src edrdgMetadata;
+        inherit jmdict-src jmdict-with-examples-src edrdgMetadata;
       };
 
       radkfile =  pkgs.callPackage ./nix/radkfile.nix {
