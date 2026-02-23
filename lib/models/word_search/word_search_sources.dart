@@ -9,6 +9,8 @@ class WordSearchSources {
 
   const WordSearchSources({this.jmdict = true, this.jmnedict = false});
 
+  factory WordSearchSources.empty() => const WordSearchSources();
+
   Map<String, Object?> get sqlValue => {'jmdict': jmdict, 'jmnedict': jmnedict};
 
   Map<String, dynamic> toJson() => {'jmdict': jmdict, 'jmnedict': jmnedict};
