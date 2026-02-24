@@ -15,6 +15,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 enum SearchMode { Auto, English, Kanji, MixedKanji, Kana, MixedKana }
 
+/// Searches for an input string, returning a list of results with their details. Returns null if the input string is empty.
 Future<List<WordSearchResult>?> searchWordWithDbConnection(
   DatabaseExecutor connection,
   String word, {
@@ -54,6 +55,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
   return result;
 }
 
+/// Searches for an input string, returning the amount of results that the search would yield without pagination.
 Future<int?> searchWordCountWithDbConnection(
   DatabaseExecutor connection,
   String word, {
@@ -72,6 +74,7 @@ Future<int?> searchWordCountWithDbConnection(
   return entryIdCount;
 }
 
+/// Fetches a single word by its entry ID, returning null if not found.
 Future<WordSearchResult?> getWordByIdWithDbConnection(
   DatabaseExecutor connection,
   int id,
@@ -107,6 +110,7 @@ Future<WordSearchResult?> getWordByIdWithDbConnection(
   return result.firstOrNull;
 }
 
+/// Fetches multiple words by their entry IDs, returning a map from entry ID to result.
 Future<Map<int, WordSearchResult>> getWordsByIdsWithDbConnection(
   DatabaseExecutor connection,
   Set<int> ids,
