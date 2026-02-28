@@ -5,7 +5,7 @@ import 'setup_database_connection.dart';
 
 void main() {
   test('Filter kanji', () async {
-    final connection = await setup_database_connection();
+    final connection = await setupDatabaseConnection();
 
     final result = await connection.filterKanji([
       'a',

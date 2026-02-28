@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:jadb/_data_ingestion/open_local_db.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
-Future<Database> setup_database_connection() async {
+Future<Database> setupDatabaseConnection() async {
   final libSqlitePath = Platform.environment['LIBSQLITE_PATH'];
   final jadbPath = Platform.environment['JADB_PATH'];
 
