@@ -19,19 +19,18 @@ Future<Database> openLocalDb({
     throw Exception('JADB_PATH does not exist: $jadbPath');
   }
 
-  final db =
-      await createDatabaseFactoryFfi().openDatabase(
-        jadbPath,
-        options: OpenDatabaseOptions(
-          onConfigure: (db) async {
-            if (walMode) {
-              await db.execute('PRAGMA journal_mode = WAL');
-            }
-            await db.execute('PRAGMA foreign_keys = ON');
-          },
-          readOnly: !readWrite,
-        ),
-      );
+  final db = await createDatabaseFactoryFfi().openDatabase(
+    jadbPath,
+    options: OpenDatabaseOptions(
+      onConfigure: (db) async {
+        if (walMode) {
+          await db.execute('PRAGMA journal_mode = WAL');
+        }
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      readOnly: !readWrite,
+    ),
+  );
 
   if (verifyTablesExist) {
     await db.jadbVerifyTables();
