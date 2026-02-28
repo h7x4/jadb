@@ -15,15 +15,15 @@ SearchMode _determineSearchMode(String word) {
   final bool containsAscii = RegExp(r'[A-Za-z]').hasMatch(word);
 
   if (containsKanji && containsAscii) {
-    return SearchMode.MixedKanji;
+    return SearchMode.mixedKanji;
   } else if (containsKanji) {
-    return SearchMode.Kanji;
+    return SearchMode.kanji;
   } else if (containsAscii) {
-    return SearchMode.English;
+    return SearchMode.english;
   } else if (word.contains(hiraganaRegex) || word.contains(katakanaRegex)) {
-    return SearchMode.Kana;
+    return SearchMode.kana;
   } else {
-    return SearchMode.MixedKana;
+    return SearchMode.mixedKana;
   }
 }
 
@@ -246,7 +246,7 @@ Future<List<ScoredEntryId>> fetchEntryIds(
   int? pageSize,
   int? offset,
 ) async {
-  if (searchMode == SearchMode.Auto) {
+  if (searchMode == SearchMode.auto) {
     searchMode = _determineSearchMode(word);
   }
 
@@ -254,20 +254,20 @@ Future<List<ScoredEntryId>> fetchEntryIds(
 
   late final List<ScoredEntryId> entryIds;
   switch (searchMode) {
-    case SearchMode.Kanji:
+    case SearchMode.kanji:
       entryIds = await _queryKanji(connection, word, pageSize, offset);
       break;
 
-    case SearchMode.Kana:
+    case SearchMode.kana:
       entryIds = await _queryKana(connection, word, pageSize, offset);
       break;
 
-    case SearchMode.English:
+    case SearchMode.english:
       entryIds = await _queryEnglish(connection, word, pageSize, offset);
       break;
 
-    case SearchMode.MixedKana:
-    case SearchMode.MixedKanji:
+    case SearchMode.mixedKana:
+    case SearchMode.mixedKanji:
     default:
       throw UnimplementedError('Search mode $searchMode is not implemented');
   }
@@ -280,7 +280,7 @@ Future<int?> fetchEntryIdCount(
   String word,
   SearchMode searchMode,
 ) async {
-  if (searchMode == SearchMode.Auto) {
+  if (searchMode == SearchMode.auto) {
     searchMode = _determineSearchMode(word);
   }
 
@@ -289,20 +289,20 @@ Future<int?> fetchEntryIdCount(
   late final int? entryIdCount;
 
   switch (searchMode) {
-    case SearchMode.Kanji:
+    case SearchMode.kanji:
       entryIdCount = await _queryKanjiCount(connection, word);
       break;
 
-    case SearchMode.Kana:
+    case SearchMode.kana:
       entryIdCount = await _queryKanaCount(connection, word);
       break;
 
-    case SearchMode.English:
+    case SearchMode.english:
       entryIdCount = await _queryEnglishCount(connection, word);
       break;
 
-    case SearchMode.MixedKana:
-    case SearchMode.MixedKanji:
+    case SearchMode.mixedKana:
+    case SearchMode.mixedKanji:
     default:
       throw UnimplementedError('Search mode $searchMode is not implemented');
   }

@@ -107,7 +107,7 @@ class WordSearchResult {
   /// Infers which part(s) of this word search result matched the search keyword, and populates [matchSpans] accordingly.
   void inferMatchSpans(
     String searchword, {
-    SearchMode searchMode = SearchMode.Auto,
+    SearchMode searchMode = SearchMode.auto,
   }) {
     // TODO: handle wildcards like '?' and '*' when that becomes supported in the search.
     // TODO: If the searchMode is provided, we can use that to narrow down which part of the word search results to look at.
