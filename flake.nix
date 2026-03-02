@@ -80,8 +80,9 @@
         buildInputs = with pkgs; [
           dart
           gnumake
-          sqlite-interactive
+          lcov
           sqlite-analyzer
+          sqlite-interactive
           sqlite-web
           # sqlint
           sqlfluff
