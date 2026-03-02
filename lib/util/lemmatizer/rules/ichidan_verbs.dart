@@ -34,7 +34,7 @@ final LemmatizationRule ichidanVerbBase = LemmatizationRule.simple(
   pattern: 'る',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -43,7 +43,7 @@ final LemmatizationRule ichidanVerbNegative = LemmatizationRule.simple(
   pattern: 'ない',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 final LemmatizationRule ichidanVerbPast = LemmatizationRule.simple(
@@ -51,7 +51,7 @@ final LemmatizationRule ichidanVerbPast = LemmatizationRule.simple(
   pattern: 'た',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -60,7 +60,7 @@ final LemmatizationRule ichidanVerbTe = LemmatizationRule.simple(
   pattern: 'て',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -69,7 +69,7 @@ final LemmatizationRule ichidanVerbTeiru = LemmatizationRule.simple(
   pattern: 'ている',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -78,7 +78,7 @@ final LemmatizationRule ichidanVerbTeita = LemmatizationRule.simple(
   pattern: 'ていた',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -87,7 +87,7 @@ final LemmatizationRule ichidanVerbConditional = LemmatizationRule.simple(
   pattern: 'れば',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -96,7 +96,7 @@ final LemmatizationRule ichidanVerbVolitional = LemmatizationRule.simple(
   pattern: 'よう',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -105,7 +105,7 @@ final LemmatizationRule ichidanVerbPotential = LemmatizationRule.simple(
   pattern: 'られる',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -114,7 +114,7 @@ final LemmatizationRule ichidanVerbPassive = LemmatizationRule.simple(
   pattern: 'られる',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -123,7 +123,7 @@ final LemmatizationRule ichidanVerbCausative = LemmatizationRule.simple(
   pattern: 'させる',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -132,7 +132,7 @@ final LemmatizationRule ichidanVerbCausativePassive = LemmatizationRule.simple(
   pattern: 'させられる',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -141,7 +141,7 @@ final LemmatizationRule ichidanVerbImperative = LemmatizationRule.simple(
   pattern: 'れ',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -150,7 +150,7 @@ final LemmatizationRule ichidanVerbNegativePast = LemmatizationRule.simple(
   pattern: 'なかった',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -159,7 +159,7 @@ final LemmatizationRule ichidanVerbNegativeTe = LemmatizationRule.simple(
   pattern: 'なくて',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -169,7 +169,7 @@ final LemmatizationRule ichidanVerbNegativeConditional =
       pattern: 'なければ',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -179,7 +179,7 @@ final LemmatizationRule ichidanVerbNegativeConditionalVariant1 =
       pattern: 'なきゃ',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -189,7 +189,7 @@ final LemmatizationRule ichidanVerbNegativeConditionalVariant2 =
       pattern: 'なくちゃ',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -199,7 +199,7 @@ final LemmatizationRule ichidanVerbNegativeConditionalVariant3 =
       pattern: 'ないと',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -209,7 +209,7 @@ final LemmatizationRule ichidanVerbNegativeVolitional =
       pattern: 'なかろう',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -218,7 +218,7 @@ final LemmatizationRule ichidanVerbNegativePotential = LemmatizationRule.simple(
   pattern: 'られない',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -227,7 +227,7 @@ final LemmatizationRule ichidanVerbNegativePassive = LemmatizationRule.simple(
   pattern: 'られない',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -236,7 +236,7 @@ final LemmatizationRule ichidanVerbNegativeCausative = LemmatizationRule.simple(
   pattern: 'させない',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -246,7 +246,7 @@ final LemmatizationRule ichidanVerbNegativeCausativePassive =
       pattern: 'させられない',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -256,7 +256,7 @@ final LemmatizationRule ichidanVerbNegativeImperative =
       pattern: 'るな',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 
@@ -265,7 +265,7 @@ final LemmatizationRule ichidanVerbDesire = LemmatizationRule.simple(
   pattern: 'たい',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -274,7 +274,7 @@ final LemmatizationRule ichidanVerbNegativeDesire = LemmatizationRule.simple(
   pattern: 'たくない',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -283,7 +283,7 @@ final LemmatizationRule ichidanVerbPastDesire = LemmatizationRule.simple(
   pattern: 'たかった',
   replacement: 'る',
   lookAheadBehind: _lookBehinds,
-  validChildClasses: [WordClass.ichidanVerb],
+  validChildClasses: {WordClass.ichidanVerb},
   wordClass: WordClass.ichidanVerb,
 );
 
@@ -293,7 +293,7 @@ final LemmatizationRule ichidanVerbNegativePastDesire =
       pattern: 'たくなかった',
       replacement: 'る',
       lookAheadBehind: _lookBehinds,
-      validChildClasses: [WordClass.ichidanVerb],
+      validChildClasses: {WordClass.ichidanVerb},
       wordClass: WordClass.ichidanVerb,
     );
 

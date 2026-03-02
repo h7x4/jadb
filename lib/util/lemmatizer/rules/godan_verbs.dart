@@ -17,7 +17,7 @@ final LemmatizationRule godanVerbBase = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -37,7 +37,7 @@ final LemmatizationRule godanVerbNegative = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -53,7 +53,7 @@ final LemmatizationRule godanVerbPast = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -68,7 +68,7 @@ final LemmatizationRule godanVerbTe = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -83,7 +83,7 @@ final LemmatizationRule godanVerbTeiru = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -98,7 +98,7 @@ final LemmatizationRule godanVerbTeita = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -116,7 +116,7 @@ final LemmatizationRule godanVerbConditional = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -135,7 +135,7 @@ final LemmatizationRule godanVerbVolitional = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -153,7 +153,7 @@ final LemmatizationRule godanVerbPotential = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -171,7 +171,7 @@ final LemmatizationRule godanVerbPassive = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -189,7 +189,7 @@ final LemmatizationRule godanVerbCausative = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -207,7 +207,7 @@ final LemmatizationRule godanVerbCausativePassive = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -226,7 +226,7 @@ final LemmatizationRule godanVerbImperative = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -246,7 +246,7 @@ final LemmatizationRule godanVerbNegativePast = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -266,7 +266,7 @@ final LemmatizationRule godanVerbNegativeTe = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -286,7 +286,7 @@ final LemmatizationRule godanVerbNegativeConditional = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -305,7 +305,7 @@ final LemmatizationRule godanVerbNegativeVolitional = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -323,7 +323,7 @@ final LemmatizationRule godanVerbNegativePotential = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -341,7 +341,7 @@ final LemmatizationRule godanVerbNegativePassive = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -359,7 +359,7 @@ final LemmatizationRule godanVerbNegativeCausative = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -377,7 +377,7 @@ final LemmatizationRule godanVerbNegativeCausativePassive = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -397,7 +397,7 @@ final LemmatizationRule godanVerbNegativeImperative = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -416,7 +416,7 @@ final LemmatizationRule godanVerbDesire = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -436,7 +436,7 @@ final LemmatizationRule godanVerbNegativeDesire = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -455,7 +455,7 @@ final LemmatizationRule godanVerbPastDesire = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
@@ -475,7 +475,7 @@ final LemmatizationRule godanVerbNegativePastDesire = LemmatizationRule(
     },
     type: LemmatizationRuleType.suffix,
   ),
-  validChildClasses: [WordClass.godanVerb],
+  validChildClasses: {WordClass.godanVerb},
   wordClass: WordClass.godanVerb,
 );
 
