@@ -479,7 +479,7 @@ final LemmatizationRule godanVerbNegativePastDesire = LemmatizationRule(
   wordClass: WordClass.godanVerb,
 );
 
-final List<LemmatizationRule> godanVerbLemmatizationRules = [
+final List<LemmatizationRule> godanVerbLemmatizationRules = List.unmodifiable([
   godanVerbBase,
   godanVerbNegative,
   godanVerbPast,
@@ -506,4 +506,4 @@ final List<LemmatizationRule> godanVerbLemmatizationRules = [
   godanVerbNegativeDesire,
   godanVerbPastDesire,
   godanVerbNegativePastDesire,
-];
+]);

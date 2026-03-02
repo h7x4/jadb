@@ -65,7 +65,7 @@ final LemmatizationRule iAdjectiveContinuative = LemmatizationRule.simple(
   wordClass: WordClass.iAdjective,
 );
 
-final List<LemmatizationRule> iAdjectiveLemmatizationRules = [
+final List<LemmatizationRule> iAdjectiveLemmatizationRules = List.unmodifiable([
   iAdjectiveBase,
   iAdjectiveNegative,
   iAdjectivePast,
@@ -74,4 +74,4 @@ final List<LemmatizationRule> iAdjectiveLemmatizationRules = [
   iAdjectiveConditional,
   iAdjectiveVolitional,
   iAdjectiveContinuative,
-];
+]);
