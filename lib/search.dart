@@ -1,9 +1,11 @@
 import 'package:jadb/const_data/radicals.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
+import 'package:jadb/models/kanjivg/kanjivg_entry.dart';
 import 'package:jadb/models/verify_tables.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/search/filter_kanji.dart';
 import 'package:jadb/search/kanji_search.dart';
+import 'package:jadb/search/kanji_vg_search.dart';
 import 'package:jadb/search/radical_search.dart';
 import 'package:jadb/search/versions.dart';
 import 'package:jadb/search/word_search/word_search.dart';
@@ -23,6 +25,16 @@ extension JaDBConnection on DatabaseExecutor {
   Future<Map<String, KanjiSearchResult>> jadbGetManyKanji(
     Iterable<String> kanji,
   ) => searchManyKanjiWithDbConnection(this, kanji);
+
+  /// Search for a KanjiVG graph in the database.
+  Future<KanjiVGEntry?> jadbSearchKanjiVGGraph(
+    String kanji, {
+    bool includePathGroups = false,
+  }) => searchKanjiVGGraphWithDbConnection(
+    this,
+    kanji,
+    includePathGroups: includePathGroups,
+  );
 
   /// Filter a list of characters, and return the ones that are listed in the kanji dictionary.
   Future<List<String>> filterKanji(

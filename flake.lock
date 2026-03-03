@@ -35,6 +35,22 @@
         "url": "https://git.pvv.ntnu.no/Mugiten/datasources.git"
       }
     },
+    "kanjivg-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1778620714,
+        "narHash": "sha256-LwNcY5A6XPGI+DASZfmP7OeYe8IFesShhSrE7Go2ux8=",
+        "ref": "refs/heads/master",
+        "rev": "1957802840a6f059d1e27dcb5755722955cc7dbb",
+        "revCount": 2217,
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/mugiten/kanjivg.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/mugiten/kanjivg.git"
+      }
+    },
     "nix-sqlite": {
       "inputs": {
         "nixpkgs": [
@@ -75,6 +91,7 @@
     "root": {
       "inputs": {
         "datasources": "datasources",
+        "kanjivg-src": "kanjivg-src",
         "nixpkgs": "nixpkgs",
         "tamerye": "tamerye"
       }

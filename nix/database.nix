@@ -7,6 +7,7 @@
   radkfile,
   kanjidic2,
   tanos-jlpt,
+  kanjivg,
   sqlite,
   wal ? false,
 }:
@@ -39,6 +40,8 @@ stdenvNoCC.mkDerivation {
     TANOS_JLPT_VERSION = tanos-jlpt.version;
     TANOS_JLPT_DATE = tanos-jlpt.date;
     TANOS_JLPT_HASH = tanos-jlpt.hash;
+
+    KANJIVG_PATH = "${kanjivg}/kanji";
   };
 
   buildPhase = ''

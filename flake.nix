@@ -13,6 +13,11 @@
       url = "git+https://git.pvv.ntnu.no/Mugiten/datasources.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    kanjivg-src = {
+      url = "git+https://git.pvv.ntnu.no/mugiten/kanjivg.git";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -20,6 +25,7 @@
     nixpkgs,
     tamerye,
     datasources,
+    kanjivg-src,
   }: let
     inherit (nixpkgs) lib;
     systems = [
@@ -139,6 +145,7 @@
       database = pkgs.callPackage ./nix/database.nix {
         sqlite = pkgs.tamerye-sqlite-cli;
         inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
+        kanjivg = kanjivg-src;
         inherit (self.packages.${system}) database-tool;
         inherit src;
       };
@@ -146,6 +153,7 @@
       database-wal = pkgs.callPackage ./nix/database.nix {
         sqlite = pkgs.tamerye-sqlite-cli;
         inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
+        kanjivg = kanjivg-src;
         inherit (self.packages.${system}) database-tool;
         inherit src;
         wal = true;
