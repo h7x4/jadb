@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
 jobs:
-  evals:
+  build:
     runs-on: debian-latest
     steps:
     - uses: actions/checkout@v6
@@ -69,3 +69,6 @@ jobs:
         ssh-key: ${{ secrets.OYSTEIKT_GITEA_WEBDOCS_SSH_KEY }}
         host: microbel.pvv.ntnu.no
         known-hosts: "microbel.pvv.ntnu.no ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEq0yasKP0mH6PI6ypmuzPzMnbHELo9k+YB5yW534aKudKZS65YsHJKQ9vapOtmegrn5MQbCCgrshf+/XwZcjbM="
+
+    - name: Run benchmarks
+      run: nix develop .# --command dart run benchmark_harness:bench --flavor jit
