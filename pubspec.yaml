@@ -9,7 +9,7 @@ environment:
 dependencies:
   args: ^2.7.0
   collection: ^1.19.0
-  csv: ^7.1.0
+  csv: ^8.0.0
   equatable: ^2.0.0
   path: ^1.9.1
   sqflite_common: ^2.5.0
