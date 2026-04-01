@@ -81,6 +81,7 @@
           dart
           gnumake
           lcov
+          sqldiff
           sqlite-analyzer
           sqlite-interactive
           sqlite-web
