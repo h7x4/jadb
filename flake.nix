@@ -77,22 +77,28 @@
 
     devShells = forAllSystems (system: pkgs: {
       default = pkgs.mkShell {
-        buildInputs = with pkgs; [
+        packages = with pkgs; [
           dart
           gnumake
           lcov
           sqldiff
-          sqlite-analyzer
           sqlite-interactive
-          sqlite-web
-          # sqlint
-          sqlfluff
         ];
         env = {
           LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
           JADB_PATH = "result/jadb.sqlite";
           LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.sqlite ];
         };
+      };
+
+      sqlite-debugging = pkgs.mkShell {
+        packages = with pkgs; [
+          sqlite-interactive
+          sqlite-analyzer
+          sqlite-web
+          sqlint
+          sqlfluff
+        ];
       };
     });
 
