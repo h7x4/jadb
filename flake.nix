@@ -87,7 +87,7 @@
           gnumake
           lcov
           sqldiff
-          sqlite-interactive
+          sqlite-interactive-icu-ext
         ];
         env = {
           LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
@@ -98,7 +98,7 @@
 
       sqlite-debugging = pkgs.mkShell {
         packages = with pkgs; [
-          sqlite-sqlite-interactive
+          sqlite-interactive-icu-ext
           sqlite-analyzer
           sqlite-web
           sqlint
@@ -107,8 +107,8 @@
       };
     });
 
-    overlays.sqlite-icu-ext = final: prev: {
-      sqlite = prev.sqlite.overrideAttrs (prev': {
+    overlays.sqlite-icu-ext = final: prev: let
+      overrideArgs = prev': {
         configureFlags = prev'.configureFlags ++ [
           "--with-icu-config=${lib.getExe' prev.icu.dev "icu-config"}"
           "--enable-icu-collations"
@@ -117,7 +117,10 @@
         buildInputs = prev'.buildInputs ++ [
           prev.icu
         ];
-      });
+      };
+    in {
+      sqlite-icu-ext = prev.sqlite.overrideAttrs overrideArgs;
+      sqlite-interactive-icu-ext = prev.sqlite-interactive.overrideAttrs overrideArgs;
     };
 
     packages = let
@@ -153,7 +156,7 @@
         ln -s ${src} $out
       '';
 
-      inherit (pkgs) dart sqlite sqlite-interactive;
+      inherit (pkgs) sqlite-icu-ext sqlite-interactive-icu-ext;
 
       jmdict = pkgs.callPackage ./nix/jmdict.nix {
         inherit jmdict-src jmdict-with-examples-src edrdgMetadata;
@@ -169,17 +172,20 @@
 
       database-tool = pkgs.callPackage ./nix/database_tool.nix {
         inherit src;
+        sqlite = pkgs.sqlite-icu-ext;
       };
 
       database = pkgs.callPackage ./nix/database.nix {
         inherit (self.packages.${system}) database-tool jmdict radkfile kanjidic2;
         inherit src;
+        sqlite = pkgs.sqlite-icu-ext;
       };
 
       database-wal = pkgs.callPackage ./nix/database.nix {
         inherit (self.packages.${system}) database-tool jmdict radkfile kanjidic2;
         inherit src;
         wal = true;
+        sqlite = pkgs.sqlite-icu-ext;
       };
 
       docs = pkgs.callPackage ./nix/docs.nix {
