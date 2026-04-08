@@ -141,7 +141,6 @@ class XRef {
 
 class Sense extends SQLWritable {
   final int senseId;
-  final int orderNum;
   final List<XRefParts> antonyms;
   final List<String> dialects;
   final List<String> fields;
@@ -156,7 +155,6 @@ class Sense extends SQLWritable {
 
   const Sense({
     required this.senseId,
-    required this.orderNum,
     this.antonyms = const [],
     this.dialects = const [],
     this.fields = const [],
@@ -173,7 +171,6 @@ class Sense extends SQLWritable {
   @override
   Map<String, Object?> get sqlValue => {
     'senseId': senseId,
-    'orderNum': orderNum,
   };
 
   bool get isEmpty =>

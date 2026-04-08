@@ -8,10 +8,10 @@ import 'package:sqflite_common/sqlite_api.dart';
 /// A wrapper for the result of resolving an xref, which includes the resolved entry and a flag
 /// indicating whether the xref was ambiguous (i.e. could refer to multiple entries).
 class ResolvedXref {
-  Entry entry;
-  bool ambiguous;
+  final Entry entry;
+  final bool ambiguous;
 
-  ResolvedXref(this.entry, this.ambiguous);
+  const ResolvedXref(this.entry, this.ambiguous);
 }
 
 /// Resolves an xref (pair of kanji, optionally reading, and optionally sense number) to an a specific
@@ -228,7 +228,9 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
           'xrefEntryId': resolvedEntry.entry.entryId,
           'seeAlsoKanji': xref.kanjiRef,
           'seeAlsoReading': xref.readingRef,
-          'seeAlsoSense': xref.senseOrderNum,
+          'seeAlsoSense': xref.senseOrderNum != null
+              ? xref.senseOrderNum! - 1
+              : null,
           'ambiguous': resolvedEntry.ambiguous,
         });
       }
@@ -255,7 +257,9 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
           'xrefEntryId': resolvedEntry.entry.entryId,
           'antonymKanji': ant.kanjiRef,
           'antonymReading': ant.readingRef,
-          'antonymSense': ant.senseOrderNum,
+          'antonymSense': ant.senseOrderNum != null
+              ? ant.senseOrderNum! - 1
+              : null,
           'ambiguous': resolvedEntry.ambiguous,
         });
       }
