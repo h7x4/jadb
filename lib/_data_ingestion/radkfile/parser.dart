@@ -1,7 +1,7 @@
 import 'dart:io';
 
 Iterable<String> parseRADKFILEBlocks(File radkfile) {
-  final String content = File('data/tmp/RADKFILE').readAsStringSync();
+  final String content = radkfile.readAsStringSync();
 
   final Iterable<String> blocks = content
       .replaceAll(RegExp(r'^#.*$'), '')

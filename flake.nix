@@ -123,13 +123,13 @@
       };
 
       database = pkgs.callPackage ./nix/database.nix {
-        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2;
+        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
         inherit (self.packages.${system}) database-tool;
         inherit src;
       };
 
       database-wal = pkgs.callPackage ./nix/database.nix {
-        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2;
+        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
         inherit (self.packages.${system}) database-tool;
         inherit src;
         wal = true;

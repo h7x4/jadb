@@ -6,6 +6,7 @@
   jmdict,
   radkfile,
   kanjidic2,
+  tanos-jlpt,
   sqlite,
   wal ? false,
 }:
@@ -21,10 +22,11 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    mkdir -p data/tmp
-    ln -s "${jmdict}"/* data/tmp
-    ln -s "${radkfile}"/* data/tmp
-    ln -s "${kanjidic2}"/* data/tmp
+    mkdir -p data
+    ln -s '${jmdict}'/* data/
+    ln -s '${radkfile}'/* data/
+    ln -s '${kanjidic2}'/* data/
+    ln -s '${tanos-jlpt}' data/tanos-jlpt
 
     for migration in migrations/*.sql; do
       sqlite3 jadb.sqlite < "$migration"
