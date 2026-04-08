@@ -216,19 +216,43 @@ Future<List<Map<String, Object?>>> _sensepossQuery(
 Future<List<Map<String, Object?>>> _senserestrictedtokanjisQuery(
   DatabaseExecutor connection,
   List<int> senseIds,
-) => connection.query(
-  JMdictTableNames.senseRestrictedToKanji,
-  where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
-  whereArgs: senseIds,
+) => connection.rawQuery(
+  """
+      SELECT
+        "${JMdictTableNames.senseRestrictedToKanji}".senseId,
+        "${JMdictTableNames.senseRestrictedToKanji}".kanjiElementId,
+        "${JMdictTableNames.kanjiElement}".reading
+      FROM "${JMdictTableNames.senseRestrictedToKanji}"
+      JOIN "${JMdictTableNames.kanjiElement}"
+        ON "${JMdictTableNames.senseRestrictedToKanji}"."kanjiElementId" = "${JMdictTableNames.kanjiElement}"."elementId"
+      WHERE
+        "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
+      ORDER BY
+        "${JMdictTableNames.senseRestrictedToKanji}"."senseId",
+        "${JMdictTableNames.senseRestrictedToKanji}"."kanjiElementId"
+  """,
+  [...senseIds],
 );
 
 Future<List<Map<String, Object?>>> _senserestrictedtoreadingsQuery(
   DatabaseExecutor connection,
   List<int> senseIds,
-) => connection.query(
-  JMdictTableNames.senseRestrictedToReading,
-  where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
-  whereArgs: senseIds,
+) => connection.rawQuery(
+  """
+      SELECT
+        "${JMdictTableNames.senseRestrictedToReading}".senseId,
+        "${JMdictTableNames.senseRestrictedToReading}".readingElementId,
+        "${JMdictTableNames.readingElement}".reading
+      FROM "${JMdictTableNames.senseRestrictedToReading}"
+      JOIN "${JMdictTableNames.readingElement}"
+        ON "${JMdictTableNames.senseRestrictedToReading}"."readingElementId" = "${JMdictTableNames.readingElement}"."elementId"
+      WHERE
+        "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
+      ORDER BY
+        "${JMdictTableNames.senseRestrictedToReading}"."senseId",
+        "${JMdictTableNames.senseRestrictedToReading}"."readingElementId"
+  """,
+  [...senseIds],
 );
 
 Future<List<Map<String, Object?>>> _examplesentencesQuery(

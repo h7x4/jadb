@@ -148,13 +148,17 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
       for (final rk in s.restrictedToKanji) {
         b.insert(JMdictTableNames.senseRestrictedToKanji, {
           'senseId': s.senseId,
-          'kanji': rk,
+          'kanjiElementId': e.kanji
+              .firstWhere((k) => k.reading == rk)
+              .elementId,
         });
       }
       for (final rr in s.restrictedToReading) {
         b.insert(JMdictTableNames.senseRestrictedToReading, {
           'senseId': s.senseId,
-          'reading': rr,
+          'readingElementId': e.readings
+              .firstWhere((r) => r.reading == rr)
+              .elementId,
         });
       }
       for (final ls in s.languageSource) {

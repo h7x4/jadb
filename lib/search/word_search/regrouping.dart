@@ -318,7 +318,7 @@ List<WordSearchSense> _regroupSenses({
           .map((e) => e['reading'] as String)
           .toList(),
       restrictedToKanji: restrictedToKanjis
-          .map((e) => e['kanji'] as String)
+          .map((e) => e['reading'] as String)
           .toList(),
       fields: fields
           .map((e) => JMdictField.fromId(e['field'] as String))
