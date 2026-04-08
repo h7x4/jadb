@@ -1,13 +1,15 @@
 import 'package:jadb/_data_ingestion/sql_writable.dart';
 
 abstract class Element extends SQLWritable {
+  final int elementId;
   final String reading;
   final int? news;
   final int? ichi;
   final int? spec;
   final int? gai;
   final int? nf;
-  const Element({
+  Element({
+    required this.elementId,
     required this.reading,
     this.news,
     this.ichi,
@@ -18,6 +20,7 @@ abstract class Element extends SQLWritable {
 
   @override
   Map<String, Object?> get sqlValue => {
+    'elementId': elementId,
     'reading': reading,
     'news': news,
     'ichi': ichi,
@@ -28,12 +31,11 @@ abstract class Element extends SQLWritable {
 }
 
 class KanjiElement extends Element {
-  int orderNum;
   List<String> info;
 
   KanjiElement({
     this.info = const [],
-    required this.orderNum,
+    required super.elementId,
     required super.reading,
     super.news,
     super.ichi,
@@ -45,21 +47,19 @@ class KanjiElement extends Element {
   @override
   Map<String, Object?> get sqlValue => {
     ...super.sqlValue,
-    'orderNum': orderNum,
   };
 }
 
 class ReadingElement extends Element {
-  int orderNum;
   bool readingDoesNotMatchKanji;
   List<String> info;
   List<String> restrictions;
 
   ReadingElement({
-    required this.orderNum,
     required this.readingDoesNotMatchKanji,
     this.info = const [],
     this.restrictions = const [],
+    required super.elementId,
     required super.reading,
     super.news,
     super.ichi,
@@ -71,7 +71,6 @@ class ReadingElement extends Element {
   @override
   Map<String, Object?> get sqlValue => {
     ...super.sqlValue,
-    'orderNum': orderNum,
     'readingDoesNotMatchKanji': readingDoesNotMatchKanji,
   };
 }
