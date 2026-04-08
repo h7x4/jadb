@@ -77,7 +77,7 @@
           sqlite-interactive
           sqlite-analyzer
           sqlite-web
-          sqlint
+          # sqlint
           sqlfluff
         ];
       };

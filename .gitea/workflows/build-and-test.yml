@@ -44,7 +44,7 @@ jobs:
         compression: 0
 
     - name: Print database statistics
-      run: nix develop .# --command sqlite3_analyzer result/jadb.sqlite
+      run: nix develop .#sqlite-debugging --command sqlite3_analyzer result/jadb.sqlite
 
     # TODO: Defer failure of tests until after the coverage report is generated and uploaded.
     - name: Run tests
