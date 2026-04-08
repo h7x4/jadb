@@ -3,6 +3,7 @@
 This is the documentation for `jadb`. Since I'm currently the only one working on it, the documentation is more or less just notes to myself, to ensure I remember how and why I implemented certain features in a certain way a few months down the road. This is not a comprehensive and formal documentation for downstream use, neither for developers nor end-users.
 
 - [Word Search](./word-search.md)
+- [Database](./database.md)
 - [Lemmatizer](./lemmatizer.md)
 
 ## Project structure
