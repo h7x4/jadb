@@ -24,11 +24,7 @@ jobs:
           build-users-group =
 
     - name: Update database inputs
-      run: |
-        nix flake update jmdict-src
-        nix flake update jmdict-with-examples-src
-        nix flake update radkfile-src
-        nix flake update kanjidic2-src
+      run: nix flake update datasources
 
     - name: Build database
       run: nix build .#database -L
