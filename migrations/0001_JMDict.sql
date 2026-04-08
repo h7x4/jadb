@@ -53,14 +53,15 @@ CREATE TABLE "JMdict_Entry" (
 
 CREATE TABLE "JMdict_KanjiElement" (
   "elementId" INTEGER PRIMARY KEY,
-  "orderNum" INTEGER GENERATED ALWAYS AS ("elementId" % 100) VIRTUAL,
-  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("elementId" / 100) STORED,
+  "orderNum" INTEGER NOT NULL GENERATED ALWAYS AS ("elementId" % 100) VIRTUAL,
   "reading" TEXT NOT NULL,
   "news" INTEGER CHECK ("news" BETWEEN 1 AND 2),
   "ichi" INTEGER CHECK ("ichi" BETWEEN 1 AND 2),
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
+  FOREIGN KEY ("entryId") REFERENCES "JMdict_Entry"("entryId"),
   UNIQUE("entryId", "reading")
 ) WITHOUT ROWID;
 
@@ -76,8 +77,8 @@ CREATE TABLE "JMdict_KanjiElementInfo" (
 
 CREATE TABLE "JMdict_ReadingElement" (
   "elementId" INTEGER PRIMARY KEY,
-  "orderNum" INTEGER GENERATED ALWAYS AS ("elementId" % 100) VIRTUAL,
-  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("elementId" / 100) STORED,
+  "orderNum" INTEGER NOT NULL GENERATED ALWAYS AS ("elementId" % 100) VIRTUAL,
   "reading" TEXT NOT NULL,
   "readingDoesNotMatchKanji" BOOLEAN NOT NULL DEFAULT FALSE,
   "news" INTEGER CHECK ("news" BETWEEN 1 AND 2),
@@ -85,6 +86,7 @@ CREATE TABLE "JMdict_ReadingElement" (
   "spec" INTEGER CHECK ("spec" BETWEEN 1 AND 2),
   "gai" INTEGER CHECK ("gai" BETWEEN 1 AND 2),
   "nf" INTEGER CHECK ("nf" BETWEEN 1 AND 48),
+  FOREIGN KEY ("entryId") REFERENCES "JMdict_Entry"("entryId"),
   UNIQUE("entryId", "reading")
 ) WITHOUT ROWID;
 
@@ -106,25 +108,26 @@ CREATE TABLE "JMdict_ReadingElementInfo" (
 
 CREATE TABLE "JMdict_Sense" (
   "senseId" INTEGER PRIMARY KEY,
-  "orderNum" INTEGER GENERATED ALWAYS AS ("senseId" % 100) VIRTUAL,
-  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("senseId" / 100) STORED,
+  "orderNum" INTEGER NOT NULL GENERATED ALWAYS AS ("senseId" % 100) VIRTUAL,
+  FOREIGN KEY ("entryId") REFERENCES "JMdict_Entry"("entryId"),
   UNIQUE("entryId", "orderNum")
 );
 
 CREATE TABLE "JMdict_SenseRestrictedToKanji" (
-  "entryId" INTEGER NOT NULL,
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "kanji" TEXT NOT NULL,
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("senseId" / 100) VIRTUAL,
   FOREIGN KEY ("entryId", "kanji") REFERENCES "JMdict_KanjiElement"("entryId", "reading"),
-  PRIMARY KEY ("entryId", "senseId", "kanji")
+  PRIMARY KEY ("senseId", "kanji")
 ) WITHOUT ROWID;
 
 CREATE TABLE "JMdict_SenseRestrictedToReading" (
-  "entryId" INTEGER NOT NULL,
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
   "reading" TEXT NOT NULL,
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("senseId" / 100) VIRTUAL,
   FOREIGN KEY ("entryId", "reading") REFERENCES "JMdict_ReadingElement"("entryId", "reading"),
-  PRIMARY KEY ("entryId", "senseId", "reading")
+  PRIMARY KEY ("senseId", "reading")
 ) WITHOUT ROWID;
 
 -- In order to add xrefs, you will need to have added the entry to xref to.

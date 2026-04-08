@@ -1,9 +1,12 @@
 CREATE TABLE "JMdict_EntryScore" (
   "type" CHAR(1) NOT NULL CHECK ("type" IN ('r', 'k')),
-  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
   "elementId" INTEGER NOT NULL,
   "score" INTEGER NOT NULL DEFAULT 0,
   "common" BOOLEAN NOT NULL DEFAULT FALSE,
+
+  "entryId" INTEGER NOT NULL GENERATED ALWAYS AS ("elementId" / 100) STORED,
+
+  FOREIGN KEY ("entryId") REFERENCES "JMdict_Entry"("entryId"),
   PRIMARY KEY ("type", "elementId")
 ) WITHOUT ROWID;
 
@@ -97,12 +100,11 @@ AFTER INSERT ON "JMdict_ReadingElement"
 BEGIN
   INSERT INTO "JMdict_EntryScore" (
     "type",
-    "entryId",
     "elementId",
     "score",
     "common"
   )
-  SELECT "type", "entryId", "elementId", "score", "common"
+  SELECT "type", "elementId", "score", "common"
   FROM "JMdict_EntryScoreView_Reading"
   WHERE "elementId" = NEW."elementId";
 END;
@@ -134,12 +136,11 @@ AFTER INSERT ON "JMdict_KanjiElement"
 BEGIN
   INSERT INTO "JMdict_EntryScore" (
     "type",
-    "entryId",
     "elementId",
     "score",
     "common"
   )
-  SELECT "type", "entryId", "elementId", "score", "common"
+  SELECT "type", "elementId", "score", "common"
   FROM "JMdict_EntryScoreView_Kanji"
   WHERE "elementId" = NEW."elementId";
 END;
