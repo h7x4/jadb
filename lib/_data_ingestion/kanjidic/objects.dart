@@ -248,9 +248,6 @@ class Character extends SQLWritable {
   @override
   Map<String, Object?> get sqlValue => {
     'literal': literal,
-    'grade': grade,
     'strokeCount': strokeCount,
-    'frequency': frequency,
-    'jlpt': jlpt,
   };
 }
