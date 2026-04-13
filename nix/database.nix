@@ -19,13 +19,31 @@ stdenvNoCC.mkDerivation {
     sqlite
   ];
 
+  env = {
+    JMDICT_VERSION = jmdict.version;
+    JMDICT_DATE = jmdict.date;
+    JMDICT_HASH = jmdict.hash;
+
+    KANJIDIC_VERSION = kanjidic2.version;
+    KANJIDIC_DATE = kanjidic2.date;
+    KANJIDIC_HASH = kanjidic2.hash;
+
+    RADKFILE_VERSION = radkfile.version;
+    RADKFILE_DATE = radkfile.date;
+    RADKFILE_HASH = radkfile.hash;
+
+    TANOS_JLPT_VERSION = tanos-jlpt.version;
+    TANOS_JLPT_DATE = tanos-jlpt.date;
+    TANOS_JLPT_HASH = tanos-jlpt.hash;
+  };
+
   buildPhase = ''
     runHook preBuild
 
     mkdir -p data
     ln -s '${jmdict}'/* data/
-    ln -s '${radkfile}'/* data/
     ln -s '${kanjidic2}'/* data/
+    ln -s '${radkfile}'/* data/
     ln -s '${tanos-jlpt}' data/tanos-jlpt
 
     for migration in migrations/*.sql; do
