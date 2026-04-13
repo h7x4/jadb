@@ -4,23 +4,23 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../../test/search/setup_database_connection.dart';
 
-class WordSearchBenchmark extends AsyncBenchmarkBase {
+class JapaneseWordSearchBenchmark extends AsyncBenchmarkBase {
   Database? connection;
 
   static final List<String> searchTerms = [
-    'kana',
-    'kanji',
-    'kawaii',
-    'sushi',
-    'ramen',
+    '仮名',
+    '漢字',
+    'かわいい',
+    'すし',
+    'ラメン',
   ];
 
-  WordSearchBenchmark() : super('WordSearchBenchmark');
+  JapaneseWordSearchBenchmark() : super('JapaneseWordSearchBenchmark');
 
   static Future<void> main() async {
-    print('Running WordSearchBenchmark...');
-    await WordSearchBenchmark().report();
-    print('Finished WordSearchBenchmark');
+    print('Running JapaneseWordSearchBenchmark...');
+    await JapaneseWordSearchBenchmark().report();
+    print('Finished JapaneseWordSearchBenchmark');
   }
 
   @override
@@ -31,7 +31,11 @@ class WordSearchBenchmark extends AsyncBenchmarkBase {
   @override
   Future<void> run() async {
     for (final term in searchTerms) {
-      await connection!.jadbSearchWord(term);
+      final result = await connection!.jadbSearchWord(term);
+      assert(
+        result?.isNotEmpty ?? false,
+        'Expected search results for term "$term"',
+      );
     }
   }
 
