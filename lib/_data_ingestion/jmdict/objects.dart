@@ -108,7 +108,6 @@ class Glossary extends SQLWritable {
   Map<String, Object?> get sqlValue => {
     // 'language': language,
     'phrase': phrase,
-    'type': type,
   };
 }
 
