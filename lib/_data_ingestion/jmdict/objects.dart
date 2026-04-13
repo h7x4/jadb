@@ -106,7 +106,7 @@ class Glossary extends SQLWritable {
 
   @override
   Map<String, Object?> get sqlValue => {
-    'language': language,
+    // 'language': language,
     'phrase': phrase,
     'type': type,
   };
