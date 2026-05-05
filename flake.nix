@@ -107,20 +107,9 @@
       };
     });
 
-    overlays.sqlite-icu-ext = final: prev: let
-      overrideArgs = prev': {
-        configureFlags = prev'.configureFlags ++ [
-          "--with-icu-config=${lib.getExe' prev.icu.dev "icu-config"}"
-          "--enable-icu-collations"
-        ];
-
-        buildInputs = prev'.buildInputs ++ [
-          prev.icu
-        ];
-      };
-    in {
-      sqlite-icu-ext = prev.sqlite.overrideAttrs overrideArgs;
-      sqlite-interactive-icu-ext = prev.sqlite-interactive.overrideAttrs overrideArgs;
+    overlays.sqlite-icu-ext = final: prev: {
+      sqlite-icu-ext = prev.callPackage ./nix/sqlite.nix { };
+      sqlite-interactive-icu-ext = prev.callPackage ./nix/sqlite.nix { sqlite = prev.sqlite-interactive; };
     };
 
     packages = let
@@ -156,7 +145,9 @@
         ln -s ${src} $out
       '';
 
-      inherit (pkgs) sqlite-icu-ext sqlite-interactive-icu-ext;
+      sqlite = pkgs.callPackage ./nix/sqlite.nix { };
+
+      fts5-icu-tokenizer = pkgs.callPackage ./nix/fts5-icu-tokenizer/package.nix { };
 
       jmdict = pkgs.callPackage ./nix/jmdict.nix {
         inherit jmdict-src jmdict-with-examples-src edrdgMetadata;
