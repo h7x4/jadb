@@ -22,8 +22,8 @@ jobs:
           experimental-features = nix-command flakes
           build-users-group =
 
-    - name: Update database inputs
-      run: nix flake update datasources
+    # - name: Update database inputs
+    #   run: nix flake update datasources
 
     - name: Build database
       run: nix build .#database -L
