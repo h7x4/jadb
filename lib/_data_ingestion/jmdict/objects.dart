@@ -45,9 +45,7 @@ class KanjiElement extends Element {
   });
 
   @override
-  Map<String, Object?> get sqlValue => {
-    ...super.sqlValue,
-  };
+  Map<String, Object?> get sqlValue => {...super.sqlValue};
 }
 
 class ReadingElement extends Element {
@@ -129,6 +127,19 @@ class XRefParts {
     'readingRef': readingRef,
     'senseOrderNum': senseOrderNum,
   };
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+
+    return other is XRefParts &&
+        other.kanjiRef == kanjiRef &&
+        other.readingRef == readingRef &&
+        other.senseOrderNum == senseOrderNum;
+  }
+
+  @override
+  int get hashCode => Object.hash(kanjiRef, readingRef, senseOrderNum);
 }
 
 class XRef {
@@ -168,9 +179,7 @@ class Sense extends SQLWritable {
   });
 
   @override
-  Map<String, Object?> get sqlValue => {
-    'senseId': senseId,
-  };
+  Map<String, Object?> get sqlValue => {'senseId': senseId};
 
   bool get isEmpty =>
       antonyms.isEmpty &&

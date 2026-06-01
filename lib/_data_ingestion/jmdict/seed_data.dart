@@ -15,6 +15,12 @@ class ResolvedXref {
   const ResolvedXref(this.entry, this.ambiguous);
 }
 
+// A constant map of xref parts to jmdict id for unresolvable xrefs.
+final xrefExceptions = {
+  // NOTE: see https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&g=2870981.1~2369718 for details
+  XRefParts(kanjiRef: 'プレストレスト', readingRef: 'コンクリート'): 2472380,
+};
+
 /// Resolves an xref (pair of kanji, optionally reading, and optionally sense number) to an a specific
 /// JMdict entry, if possible.
 ///
@@ -28,6 +34,27 @@ ResolvedXref resolveXref(
   XRefParts xref,
 ) {
   late List<Entry> candidateEntries;
+
+  if (xrefExceptions.containsKey(xref)) {
+    final exceptionEntryId = xrefExceptions[xref]!;
+    // NOTE: this is slow, but we have few exceptions. Let's wait for JMdict XML-NG to be released so we can delete this :)
+    final exceptionEntry =
+        entriesByKanji.values
+            .expand((set) => set)
+            .firstWhereOrNull((entry) => entry.entryId == exceptionEntryId) ??
+        entriesByReading.values
+            .expand((set) => set)
+            .firstWhereOrNull((entry) => entry.entryId == exceptionEntryId);
+
+    if (exceptionEntry != null) {
+      return ResolvedXref(exceptionEntry, false);
+    } else {
+      throw Exception(
+        'Xref $xref matches an exception entry ID $exceptionEntryId, but that entry was not found among the candidates.',
+      );
+    }
+  }
+
   switch ((xref.kanjiRef, xref.readingRef)) {
     case (null, null):
       throw Exception('Xref $xref has no kanji or reading reference');
