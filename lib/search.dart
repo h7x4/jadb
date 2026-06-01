@@ -4,6 +4,7 @@ import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/search/filter_kanji.dart';
 import 'package:jadb/search/kanji_search.dart';
 import 'package:jadb/search/radical_search.dart';
+import 'package:jadb/search/versions.dart';
 import 'package:jadb/search/word_search/word_search.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
@@ -18,8 +19,9 @@ extension JaDBConnection on DatabaseExecutor {
       searchKanjiWithDbConnection(this, kanji);
 
   /// Search for a kanji in the database.
-  Future<Map<String, KanjiSearchResult>> jadbGetManyKanji(Iterable<String> kanji) =>
-      searchManyKanjiWithDbConnection(this, kanji);
+  Future<Map<String, KanjiSearchResult>> jadbGetManyKanji(
+    Iterable<String> kanji,
+  ) => searchManyKanjiWithDbConnection(this, kanji);
 
   /// Filter a list of characters, and return the ones that are listed in the kanji dictionary.
   Future<List<String>> filterKanji(
@@ -68,4 +70,8 @@ extension JaDBConnection on DatabaseExecutor {
   /// of the radicals, and return those.
   Future<List<String>> jadbSearchKanjiByRadicals(List<String> radicals) =>
       searchKanjiByRadicalsWithDbConnection(this, radicals);
+
+  /// Retrieve the version information for all datasources in the database.
+  Future<DatasourceVersions> jadbGetDatasourceVersions() =>
+      getDatasourceVersions(this);
 }
