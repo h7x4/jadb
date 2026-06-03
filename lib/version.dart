@@ -1,1 +1,1 @@
-const int jadbSchemaVersion = 1;
+const int jadbSchemaVersion = 2;

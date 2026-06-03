@@ -1,6 +1,10 @@
 {
   src,
   buildDartApplication,
+  sqlite,
+
+  callPackage,
+  path,
 }:
 buildDartApplication {
   pname = "jadb-database-tool";
@@ -31,6 +35,10 @@ buildDartApplication {
   '';
 
   autoPubspecLock = ../pubspec.lock;
+
+  customSourceBuilders.sqlite3 = callPackage "${path}/pkgs/development/compilers/dart/package-source-builders/sqlite3/default.nix" {
+    inherit sqlite;
+  };
 
   meta.mainProgram = "jadb";
 }
