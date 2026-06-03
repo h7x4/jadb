@@ -33,6 +33,7 @@ class WordSearchMatchSpan {
   Map<String, Object?> toJson() => {
     'spanType': spanType.toString().split('.').last,
     'index': index,
+    'subIndex': subIndex,
     'start': start,
     'end': end,
   };
@@ -43,12 +44,13 @@ class WordSearchMatchSpan {
           (e) => e.toString().split('.').last == json['spanType'],
         ),
         index: json['index'] as int,
+        subIndex: json['subIndex'] as int? ?? 0,
         start: json['start'] as int,
         end: json['end'] as int,
       );
 
   @override
-  int get hashCode => Object.hash(spanType, index, start, end);
+  int get hashCode => Object.hash(spanType, index, subIndex, start, end);
 
   @override
   bool operator ==(Object other) {
@@ -56,6 +58,7 @@ class WordSearchMatchSpan {
     return other is WordSearchMatchSpan &&
         other.spanType == spanType &&
         other.index == index &&
+        other.subIndex == subIndex &&
         other.start == start &&
         other.end == end;
   }

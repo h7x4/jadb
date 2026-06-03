@@ -16,6 +16,8 @@ class WordSearchXrefEntry {
   final bool ambiguous;
 
   /// The result of the cross-reference, may or may not be included in the query.
+  ///
+  /// Be careful not to introduce circular references when using this field.
   final WordSearchResult? xrefResult;
 
   const WordSearchXrefEntry({
@@ -40,6 +42,10 @@ class WordSearchXrefEntry {
         ambiguous: json['ambiguous'] as bool,
         baseWord: json['baseWord'] as String,
         furigana: json['furigana'] as String?,
-        xrefResult: null,
+        xrefResult: json['xrefResult'] != null
+            ? WordSearchResult.fromJson(
+                Map<String, dynamic>.from(json['xrefResult'] as Map),
+              )
+            : null,
       );
 }

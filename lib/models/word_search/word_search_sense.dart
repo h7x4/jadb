@@ -81,7 +81,7 @@ class WordSearchSense {
     'dialects': dialects.map((e) => e.toJson()).toList(),
     'misc': misc.map((e) => e.toJson()).toList(),
     'info': info,
-    'languageSource': languageSource,
+    'languageSource': languageSource.map((e) => e.toJson()).toList(),
   };
 
   factory WordSearchSense.fromJson(Map<String, dynamic> json) =>
