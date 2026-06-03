@@ -1,3 +1,4 @@
+import 'package:jadb/const_data/radicals.dart';
 import 'package:jadb/models/kanji_search/kanji_search_result.dart';
 import 'package:jadb/models/verify_tables.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
@@ -63,13 +64,15 @@ extension JaDBConnection on DatabaseExecutor {
   /// of the radicals, find their other radicals, and return those.
   /// This is used to figure out which remaining combinations of radicals
   /// the user can search for without getting zero results.
-  Future<List<String>> jadbSearchRemainingRadicals(List<String> radicals) =>
-      searchRemainingRadicalsWithDbConnection(this, radicals);
+  Future<List<RadkfileRadical>> jadbSearchRemainingRadicals(
+    List<RadkfileRadical> radicals,
+  ) => searchRemainingRadicalsWithDbConnection(this, radicals);
 
   /// Given a list of radicals, search which kanji contains all
   /// of the radicals, and return those.
-  Future<List<String>> jadbSearchKanjiByRadicals(List<String> radicals) =>
-      searchKanjiByRadicalsWithDbConnection(this, radicals);
+  Future<List<String>> jadbSearchKanjiByRadicals(
+    List<RadkfileRadical> radicals,
+  ) => searchKanjiByRadicalsWithDbConnection(this, radicals);
 
   /// Retrieve the version information for all datasources in the database.
   Future<DatasourceVersions> jadbGetDatasourceVersions() =>

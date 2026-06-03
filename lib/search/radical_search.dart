@@ -1,3 +1,4 @@
+import 'package:jadb/const_data/radicals.dart';
 import 'package:jadb/table_names/radkfile.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
@@ -7,9 +8,9 @@ import 'package:sqflite_common/sqlite_api.dart';
 ///
 /// This can be used to limit the choices of additional radicals provided to a user,
 /// so that any choice they make will still yield at least one kanji.
-Future<List<String>> searchRemainingRadicalsWithDbConnection(
+Future<List<RadkfileRadical>> searchRemainingRadicalsWithDbConnection(
   DatabaseExecutor connection,
-  List<String> radicals,
+  List<RadkfileRadical> radicals,
 ) async {
   final distinctRadicals = radicals.toSet();
 
@@ -25,11 +26,14 @@ Future<List<String>> searchRemainingRadicalsWithDbConnection(
         HAVING COUNT(DISTINCT "radical") = ?
       )
     ''',
-    [...distinctRadicals, distinctRadicals.length],
+    [...distinctRadicals.map((r) => r.formalVariant), distinctRadicals.length],
   );
 
   final remainingRadicals = queryResult
       .map((row) => row['radical'] as String)
+      // TODO: maybe we should do some runtime checking here, just to throw a sensible error
+      //       if something goes horribly wrong?
+      .map((r) => radicalsByFormalVariant[r]!)
       .toList();
 
   return remainingRadicals;
@@ -38,7 +42,7 @@ Future<List<String>> searchRemainingRadicalsWithDbConnection(
 /// Returns a list of kanji that contain all of the input radicals.
 Future<List<String>> searchKanjiByRadicalsWithDbConnection(
   DatabaseExecutor connection,
-  List<String> radicals,
+  List<RadkfileRadical> radicals,
 ) async {
   final distinctRadicals = radicals.toSet();
 
@@ -50,7 +54,7 @@ Future<List<String>> searchKanjiByRadicalsWithDbConnection(
       GROUP BY "kanji"
       HAVING COUNT(DISTINCT "radical") = ?
     ''',
-    [...distinctRadicals, distinctRadicals.length],
+    [...distinctRadicals.map((r) => r.formalVariant), distinctRadicals.length],
   );
 
   final kanji = queryResult.map((row) => row['kanji'] as String).toList();

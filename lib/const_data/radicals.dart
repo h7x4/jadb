@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 class RadkfileRadical {
   /// The formal variant of the radical
   ///
@@ -301,4 +303,8 @@ const Map<int, List<RadkfileRadical>> radicals = {
     RadkfileRadical(formalVariant: '齊', strokeCount: 14),
   ],
   17: [RadkfileRadical(formalVariant: '龠', strokeCount: 17)],
+};
+
+final Map<String, RadkfileRadical> radicalsByFormalVariant = {
+  for (final r in radicals.values.flattened) r.formalVariant: r,
 };
