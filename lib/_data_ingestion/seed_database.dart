@@ -23,8 +23,13 @@ Future<void> seedData(Database db) async {
 }
 
 Future<void> parseAndSeedDataFromJMdict(Database db) async {
+  final jmdictPath = Platform.environment['JMDICT_PATH'] ?? 'data/JMdict.xml';
+  if (!File(jmdictPath).existsSync()) {
+    throw Exception('JMdict file not found at $jmdictPath');
+  }
+
   print('[JMdict] Reading file content...');
-  final String rawXML = File('data/JMdict.xml').readAsStringSync();
+  final String rawXML = File(jmdictPath).readAsStringSync();
 
   print('[JMdict] Parsing XML tags...');
   final XmlElement root = XmlDocument.parse(rawXML).getElement('JMdict')!;
@@ -37,8 +42,14 @@ Future<void> parseAndSeedDataFromJMdict(Database db) async {
 }
 
 Future<void> parseAndSeedDataFromKANJIDIC(Database db) async {
+  final kanjidicPath =
+      Platform.environment['KANJIDIC_PATH'] ?? 'data/kanjidic2.xml';
+  if (!File(kanjidicPath).existsSync()) {
+    throw Exception('KANJIDIC file not found at $kanjidicPath');
+  }
+
   print('[KANJIDIC2] Reading file...');
-  final String rawXML = File('data/kanjidic2.xml').readAsStringSync();
+  final String rawXML = File(kanjidicPath).readAsStringSync();
 
   print('[KANJIDIC2] Parsing XML...');
   final XmlElement root = XmlDocument.parse(rawXML).getElement('kanjidic2')!;
@@ -51,8 +62,13 @@ Future<void> parseAndSeedDataFromKANJIDIC(Database db) async {
 }
 
 Future<void> parseAndSeedDataFromRADKFILE(Database db) async {
+  final radkfilePath = Platform.environment['RADKFILE_PATH'] ?? 'data/RADKFILE';
+  if (!File(radkfilePath).existsSync()) {
+    throw Exception('RADKFILE not found at $radkfilePath');
+  }
+
   print('[RADKFILE] Reading file...');
-  final File raw = File('data/RADKFILE');
+  final File raw = File(radkfilePath);
 
   print('[RADKFILE] Parsing content...');
   final blocks = parseRADKFILEBlocks(raw);
@@ -62,13 +78,19 @@ Future<void> parseAndSeedDataFromRADKFILE(Database db) async {
 }
 
 Future<void> parseAndSeedDataFromTanosJLPT(Database db) async {
+  final tanosJlptPath =
+      Platform.environment['TANOS_JLPT_PATH'] ?? 'data/tanos-jlpt';
+  if (!Directory(tanosJlptPath).existsSync()) {
+    throw Exception('TANOS-JLPT directory not found at $tanosJlptPath');
+  }
+
   print('[TANOS-JLPT] Reading files...');
   final Map<String, File> files = {
-    'N1': File('data/tanos-jlpt/n1.csv'),
-    'N2': File('data/tanos-jlpt/n2.csv'),
-    'N3': File('data/tanos-jlpt/n3.csv'),
-    'N4': File('data/tanos-jlpt/n4.csv'),
-    'N5': File('data/tanos-jlpt/n5.csv'),
+    'N1': File('$tanosJlptPath/n1.csv'),
+    'N2': File('$tanosJlptPath/n2.csv'),
+    'N3': File('$tanosJlptPath/n3.csv'),
+    'N4': File('$tanosJlptPath/n4.csv'),
+    'N5': File('$tanosJlptPath/n5.csv'),
   };
 
   print('[TANOS-JLPT] Parsing content...');

@@ -42,12 +42,18 @@ class CreateTanosJlptMappings extends Command {
 
     final useOverrides = argResults!.flag('overrides');
 
+    final tanosJlptPath =
+        Platform.environment['TANOS_JLPT_PATH'] ?? 'data/tanos-jlpt';
+    if (!Directory(tanosJlptPath).existsSync()) {
+      throw Exception('TANOS-JLPT directory not found at $tanosJlptPath');
+    }
+
     final Map<String, File> files = {
-      'N1': File('data/tanos-jlpt/n1.csv'),
-      'N2': File('data/tanos-jlpt/n2.csv'),
-      'N3': File('data/tanos-jlpt/n3.csv'),
-      'N4': File('data/tanos-jlpt/n4.csv'),
-      'N5': File('data/tanos-jlpt/n5.csv'),
+      'N1': File('$tanosJlptPath/n1.csv'),
+      'N2': File('$tanosJlptPath/n2.csv'),
+      'N3': File('$tanosJlptPath/n3.csv'),
+      'N4': File('$tanosJlptPath/n4.csv'),
+      'N5': File('$tanosJlptPath/n5.csv'),
     };
 
     final rankedWords = await parseJLPTRankedWords(files);
