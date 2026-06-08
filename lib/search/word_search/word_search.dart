@@ -96,6 +96,24 @@ Future<int?> searchWordCountWithDbConnection(
   return entryIdCount;
 }
 
+Future<Set<int>> filterWordIdsWithDbConnection(
+  DatabaseExecutor connection,
+  Iterable<int> ids,
+) async {
+  if (ids.isEmpty) {
+    return {};
+  }
+
+  final Set<int> filteredIds = await connection
+      .rawQuery(
+        'SELECT "entryId" FROM "${JMdictTableNames.entry}" WHERE "entryId" IN (${ids.map((_) => '?').join(',')})',
+        ids.toList(),
+      )
+      .then((rows) => rows.map((row) => row['entryId'] as int).toSet());
+
+  return filteredIds;
+}
+
 /// Fetches a single word by its entry ID, returning null if not found.
 Future<WordSearchResult?> getWordByIdWithDbConnection(
   DatabaseExecutor connection,

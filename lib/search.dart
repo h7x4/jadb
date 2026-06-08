@@ -44,7 +44,11 @@ extension JaDBConnection on DatabaseExecutor {
     pageSize: pageSize,
   );
 
-  ///
+  /// Filter a list of word IDs, and return the ones that are listed in the word dictionary.
+  Future<Set<int>> jadbFilterWordIds(Iterable<int> ids) =>
+      filterWordIdsWithDbConnection(this, ids);
+
+  /// Get a word by its ID. Returns null if no result is found for the given ID.
   Future<WordSearchResult?> jadbGetWordById(int id) =>
       getWordByIdWithDbConnection(this, id);
 
