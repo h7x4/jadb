@@ -41,7 +41,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
   int page = 0,
   int? pageSize,
 }) async {
-  if (word.isEmpty) {
+  if (word.trim().isEmpty) {
     return null;
   }
 

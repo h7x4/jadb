@@ -246,11 +246,14 @@ Future<List<ScoredEntryId>> fetchEntryIds(
   int? pageSize,
   int? offset,
 ) async {
+  assert(
+    word.trim().isNotEmpty,
+    'Word should not be empty when fetching entry IDs',
+  );
+
   if (searchMode == SearchMode.auto) {
     searchMode = _determineSearchMode(word);
   }
-
-  assert(word.isNotEmpty, 'Word should not be empty when fetching entry IDs');
 
   late final List<ScoredEntryId> entryIds;
   switch (searchMode) {

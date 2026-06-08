@@ -4,6 +4,22 @@ import 'package:test/test.dart';
 import 'setup_database_connection.dart';
 
 void main() {
+  test('Search empty string - auto', () async {
+    final connection = await setupDatabaseConnection();
+    final result = await connection.jadbSearchWord('');
+    expect(result, isNull);
+  });
+
+  test('Search whitespace - auto', () async {
+    final connection = await setupDatabaseConnection();
+    final result1 = await connection.jadbSearchWord('   ');
+    expect(result1, isNull);
+    final result2 = await connection.jadbSearchWord('\t');
+    expect(result2, isNull);
+    final result3 = await connection.jadbSearchWord('\n');
+    expect(result3, isNull);
+  });
+
   test('Search a word  - english - auto', () async {
     final connection = await setupDatabaseConnection();
     final result = await connection.jadbSearchWord('kana');
