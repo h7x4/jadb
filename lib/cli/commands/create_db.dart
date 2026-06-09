@@ -44,6 +44,7 @@ class CreateDb extends Command {
         })
         .catchError((error) {
           print('Error creating database: $error');
+          print(error.stackTrace);
           failed = true;
         })
         .whenComplete(() {
