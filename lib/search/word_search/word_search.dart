@@ -38,6 +38,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
   DatabaseExecutor connection,
   String word, {
   SearchMode searchMode = SearchMode.auto,
+  bool kanaIndependent = true,
   int page = 0,
   int? pageSize,
 }) async {
@@ -50,6 +51,7 @@ Future<List<WordSearchResult>?> searchWordWithDbConnection(
     connection,
     word,
     searchMode,
+    kanaIndependent,
     pageSize,
     offset,
   );
