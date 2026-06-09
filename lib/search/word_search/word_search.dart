@@ -84,6 +84,7 @@ Future<int?> searchWordCountWithDbConnection(
   DatabaseExecutor connection,
   String word, {
   SearchMode searchMode = SearchMode.auto,
+  bool fuzzyKana = true,
 }) async {
   if (word.isEmpty) {
     return null;
@@ -93,6 +94,7 @@ Future<int?> searchWordCountWithDbConnection(
     connection,
     word,
     searchMode,
+    fuzzyKana,
   );
 
   return entryIdCount;

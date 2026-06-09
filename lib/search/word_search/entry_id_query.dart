@@ -74,10 +74,9 @@ String _filterFTSSensitiveCharacters(String word) {
               + (("$tableName"."orderNum" = 0) * 20)
               + COALESCE("JMdict_EntryScore"."score", 0)
               AS "score"
-            FROM "${tableName}FTS"
-            JOIN "$tableName" USING ("elementId")
+            ${fuzzyKana ? 'FROM "${tableName}FTS" JOIN "$tableName" USING ("elementId")' : 'FROM "$tableName"'}
             LEFT JOIN "JMdict_EntryScore" USING ("elementId")
-            WHERE "${tableName}FTS"."reading" MATCH ${fuzzyKana ? 'normalize_jp(?1)' : '?1'} || '*'
+            ${fuzzyKana ? 'WHERE "${tableName}FTS"."reading" MATCH normalize_jp(?1) || \'*\'' : 'WHERE "$tableName"."reading" LIKE \'?1\' || \'%\''}
           ),
           non_fts_results AS (
             SELECT DISTINCT
@@ -135,10 +134,15 @@ Future<List<ScoredEntryId>> _queryKanji(
       );
 }
 
-Future<int> _queryKanjiCount(DatabaseExecutor connection, String word) {
+Future<int> _queryKanjiCount(
+  DatabaseExecutor connection,
+  String word,
+  bool fuzzyKana,
+) {
   final (query, args) = _kanjiReadingTemplate(
     JMdictTableNames.kanjiElement,
     word,
+    fuzzyKana: fuzzyKana,
     countOnly: true,
   );
   return connection
@@ -172,10 +176,15 @@ Future<List<ScoredEntryId>> _queryKana(
       );
 }
 
-Future<int> _queryKanaCount(DatabaseExecutor connection, String word) {
+Future<int> _queryKanaCount(
+  DatabaseExecutor connection,
+  String word,
+  bool fuzzyKana,
+) {
   final (query, args) = _kanjiReadingTemplate(
     JMdictTableNames.readingElement,
     word,
+    fuzzyKana: fuzzyKana,
     countOnly: true,
   );
   return connection
@@ -297,6 +306,7 @@ Future<int?> fetchEntryIdCount(
   DatabaseExecutor connection,
   String word,
   SearchMode searchMode,
+  bool fuzzyKana,
 ) async {
   if (searchMode == SearchMode.auto) {
     searchMode = _determineSearchMode(word);
@@ -308,11 +318,11 @@ Future<int?> fetchEntryIdCount(
 
   switch (searchMode) {
     case SearchMode.kanji:
-      entryIdCount = await _queryKanjiCount(connection, word);
+      entryIdCount = await _queryKanjiCount(connection, word, fuzzyKana);
       break;
 
     case SearchMode.kana:
-      entryIdCount = await _queryKanaCount(connection, word);
+      entryIdCount = await _queryKanaCount(connection, word, fuzzyKana);
       break;
 
     case SearchMode.english:

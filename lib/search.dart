@@ -34,12 +34,14 @@ extension JaDBConnection on DatabaseExecutor {
   Future<List<WordSearchResult>?> jadbSearchWord(
     String word, {
     SearchMode searchMode = SearchMode.auto,
+    fuzzyKana = true,
     int page = 0,
     int? pageSize,
   }) => searchWordWithDbConnection(
     this,
     word,
     searchMode: searchMode,
+    fuzzyKana: fuzzyKana,
     page: page,
     pageSize: pageSize,
   );
@@ -62,7 +64,13 @@ extension JaDBConnection on DatabaseExecutor {
   Future<int?> jadbSearchWordCount(
     String word, {
     SearchMode searchMode = SearchMode.auto,
-  }) => searchWordCountWithDbConnection(this, word, searchMode: searchMode);
+    bool fuzzyKana = true,
+  }) => searchWordCountWithDbConnection(
+    this,
+    word,
+    searchMode: searchMode,
+    fuzzyKana: fuzzyKana,
+  );
 
   /// Given a list of radicals, search which kanji contains all
   /// of the radicals, find their other radicals, and return those.
