@@ -31,7 +31,7 @@ class JapaneseWordSearchBenchmark extends AsyncBenchmarkBase {
   @override
   Future<void> run() async {
     for (final term in searchTerms) {
-      final result = await connection!.jadbSearchWord(term);
+      final result = await connection!.jadbSearchWord(term, fuzzyKana: false);
       assert(
         result?.isNotEmpty ?? false,
         'Expected search results for term "$term"',
