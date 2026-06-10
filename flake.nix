@@ -87,6 +87,7 @@
           sqlfluff
         ];
         env = {
+          LD_LIBRARY_PATH = "${pkgs.sqlite.out}/lib";
           LIBSQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
           JADB_PATH = "result/jadb.sqlite";
         };
