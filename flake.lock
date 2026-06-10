@@ -22,11 +22,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1780401831,
-        "narHash": "sha256-oWH+k4/OGw2Nk8Yo7i5bm486dq0EcxrNXduHCc2H4PA=",
+        "lastModified": 1781006603,
+        "narHash": "sha256-3Ug2qTpQT2Tcj0ai02kmRV3Ipy0YG39mGJpcMo2Jcs4=",
         "ref": "refs/heads/main",
-        "rev": "d6ae11ef34a2ce0bceadb1a89785d92474fcdd6c",
-        "revCount": 31,
+        "rev": "7718750756fc198822be2c3b034a70d3d3f31f16",
+        "revCount": 33,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Mugiten/datasources.git"
       },
@@ -104,11 +104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1780888890,
-        "narHash": "sha256-MUQPFiskEENaJ2N82TRIqpKlHXGXJJkPfKH6W788oQo=",
+        "lastModified": 1780975129,
+        "narHash": "sha256-428T1pLXnbVeUgZx2wWEkbvl3ZORjras34ANZ3ACp5A=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "7d5f8d75fc195a236b46633d7679139698aeb35f",
+        "rev": "fe64e6b409dc513274d2941f8da13bbd0fdcf44e",
         "type": "github"
       },
       "original": {
@@ -127,11 +127,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1780969606,
-        "narHash": "sha256-NuZKL9igkDCnvQwF6U2llK6ajpmGkWfPsamRORi8jYc=",
+        "lastModified": 1781059814,
+        "narHash": "sha256-rUZHtddRp/roiyi+FAgMsKESF7bqW5wUNvD9R3OE600=",
         "ref": "main",
-        "rev": "99788794312472b46a5c65eabb45969adb14e9ce",
-        "revCount": 36,
+        "rev": "903f990fddf77992ac0abb688f8c245e1aaeac38",
+        "revCount": 38,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Mugiten/tamerye.git"
       },
