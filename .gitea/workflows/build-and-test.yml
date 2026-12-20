@@ -56,7 +56,7 @@ jobs:
           nix develop .# --command genhtml "${GENHTML_ARGS[@]}" coverage/lcov.info
 
     - name: Upload coverage report
-      uses: https://git.pvv.ntnu.no/Projects/rsync-action@v2
+      uses: https://git.pvv.ntnu.no/Projects/rsync-action@v3
       with:
         source: ./coverage
         target: jadb/${{ gitea.ref_name }}/
