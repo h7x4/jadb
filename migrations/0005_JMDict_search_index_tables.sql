@@ -43,10 +43,13 @@ SELECT
   + (("gai" IS 1) * 10)
   + (("gai" IS 2) * 5)
   -- + (("orderNum" IS 0) * 20)
-  - (substr(COALESCE("JMdict_JLPTTag"."jlptLevel", 'N0'), 2) * -5)
+  + COALESCE((
+    SELECT MAX(substr("jlptLevel", 2)) * 5
+    FROM "JMdict_JLPTTag"
+    WHERE "JMdict_JLPTTag"."entryId" = "JMdict_ReadingElement"."entryId"
+  ), 0)
   AS "score"
-FROM "JMdict_ReadingElement"
-LEFT JOIN "JMdict_JLPTTag" USING ("entryId");
+FROM "JMdict_ReadingElement";
 
 CREATE VIEW "JMdict_EntryScoreView_Kanji" AS
 SELECT
@@ -74,10 +77,13 @@ SELECT
   + (("gai" IS 1) * 10)
   + (("gai" IS 2) * 5)
   -- + (("orderNum" IS 0) * 20)
-  - (substr(COALESCE("JMdict_JLPTTag"."jlptLevel", 'N0'), 2) * -5)
+  + COALESCE((
+    SELECT MAX(substr("jlptLevel", 2)) * 5
+    FROM "JMdict_JLPTTag"
+    WHERE "JMdict_JLPTTag"."entryId" = "JMdict_KanjiElement"."entryId"
+  ), 0)
   AS "score"
-FROM "JMdict_KanjiElement"
-LEFT JOIN "JMdict_JLPTTag" USING ("entryId");
+FROM "JMdict_KanjiElement";
 
 CREATE VIEW "JMdict_EntryScoreView" AS
 SELECT *
@@ -170,28 +176,38 @@ END;
 CREATE TRIGGER "JMdict_EntryScore_Insert_JMdict_JLPTTag"
 AFTER INSERT ON "JMdict_JLPTTag"
 BEGIN
-  UPDATE "JMdict_EntryScore"
-  SET
-    "score" = "JMdict_EntryScoreView"."score",
-    "common" = "JMdict_EntryScoreView"."common"
+  INSERT INTO "JMdict_EntryScore" (
+    "elementId",
+    "score",
+    "common"
+  )
+  SELECT "elementId", "score", "common"
   FROM "JMdict_EntryScoreView"
-  WHERE "JMdict_EntryScoreView"."entryId" = NEW."entryId"
-    AND "JMdict_EntryScore"."entryId" = NEW."entryId"
-    AND "JMdict_EntryScoreView"."elementId" = "JMdict_EntryScore"."elementId";
+  WHERE "entryId" = NEW."entryId"
+    AND "score" > 0
+  ON CONFLICT ("elementId") DO UPDATE
+  SET
+    "score" = excluded."score",
+    "common" = excluded."common";
 END;
 
 CREATE TRIGGER "JMdict_EntryScore_Update_JMdict_JLPTTag"
 AFTER UPDATE OF "jlptLevel"
 ON "JMdict_JLPTTag"
 BEGIN
-  UPDATE "JMdict_EntryScore"
-  SET
-    "score" = "JMdict_EntryScoreView"."score",
-    "common" = "JMdict_EntryScoreView"."common"
+  INSERT INTO "JMdict_EntryScore" (
+    "elementId",
+    "score",
+    "common"
+  )
+  SELECT "elementId", "score", "common"
   FROM "JMdict_EntryScoreView"
-  WHERE "JMdict_EntryScoreView"."entryId" = NEW."entryId"
-    AND "JMdict_EntryScore"."entryId" = NEW."entryId"
-    AND "JMdict_EntryScoreView"."elementId" = "JMdict_EntryScore"."elementId";
+  WHERE "entryId" = NEW."entryId"
+    AND "score" > 0
+  ON CONFLICT ("elementId") DO UPDATE
+  SET
+    "score" = excluded."score",
+    "common" = excluded."common";
 END;
 
 CREATE TRIGGER "JMdict_EntryScore_Delete_JMdict_JLPTTag"
@@ -207,6 +223,6 @@ BEGIN
     AND "JMdict_EntryScoreView"."elementId" = "JMdict_EntryScore"."elementId";
 
   DELETE FROM "JMdict_EntryScore"
-  WHERE "elementId" = OLD."elementId"
+  WHERE "entryId" = OLD."entryId"
     AND "score" <= 0;
 END;
