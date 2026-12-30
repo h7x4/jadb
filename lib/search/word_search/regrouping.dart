@@ -77,9 +77,11 @@ List<WordSearchResult> regroupWordSearchResults({
       senseRestrictedToKanjis: linearWordQueryData.senseRestrictedToKanjis,
       senseRestrictedToReadings: linearWordQueryData.senseRestrictedToReadings,
       senseSeeAlsos: linearWordQueryData.senseSeeAlsos,
+      senseSynonyms: linearWordQueryData.senseSynonyms,
       exampleSentences: linearWordQueryData.exampleSentences,
       senseSeeAlsosXrefData: linearWordQueryData.senseSeeAlsoData,
       senseAntonymsXrefData: linearWordQueryData.senseAntonymData,
+      senseSynonymsXrefData: linearWordQueryData.senseSynonymData,
     );
 
     results.add(
@@ -195,6 +197,31 @@ GroupedWordResult _regroupWords({
   );
 }
 
+List<WordSearchXrefEntry> _regroupXrefs(
+  List<Map<String, Object?>> xrefs,
+  LinearWordQueryData? xrefData,
+) {
+  final xrefResults = xrefData != null
+      ? regroupWordSearchResults(
+          entryIds: xrefs
+              .map((e) => ScoredEntryId(e['xrefEntryId'] as int, 0))
+              .toList(),
+          linearWordQueryData: xrefData,
+        )
+      : null;
+
+  return [
+    for (final (i, xref) in xrefs.indexed)
+      WordSearchXrefEntry(
+        entryId: xref['xrefEntryId'] as int,
+        baseWord: xref['base'] as String,
+        furigana: xref['furigana'] as String?,
+        senseIndex: xref['xrefSense'] as int?,
+        xrefResult: xrefResults?[i],
+      ),
+  ];
+}
+
 List<WordSearchSense> _regroupSenses({
   required List<Map<String, Object?>> senses,
   required List<Map<String, Object?>> senseAntonyms,
@@ -208,9 +235,11 @@ List<WordSearchSense> _regroupSenses({
   required List<Map<String, Object?>> senseRestrictedToKanjis,
   required List<Map<String, Object?>> senseRestrictedToReadings,
   required List<Map<String, Object?>> senseSeeAlsos,
+  required List<Map<String, Object?>> senseSynonyms,
   required List<Map<String, Object?>> exampleSentences,
   required LinearWordQueryData? senseSeeAlsosXrefData,
   required LinearWordQueryData? senseAntonymsXrefData,
+  required LinearWordQueryData? senseSynonymsXrefData,
 }) {
   final groupedSenseAntonyms = senseAntonyms.groupListsBy(
     (element) => element['senseId'] as int,
@@ -244,6 +273,9 @@ List<WordSearchSense> _regroupSenses({
   final groupedSenseSeeAlsos = senseSeeAlsos.groupListsBy(
     (element) => element['senseId'] as int,
   );
+  final groupedSenseSynonyms = senseSynonyms.groupListsBy(
+    (element) => element['senseId'] as int,
+  );
 
   final List<WordSearchSense> result = [];
   for (final sense in senses) {
@@ -261,59 +293,16 @@ List<WordSearchSense> _regroupSenses({
     final restrictedToReadings =
         groupedSenseRestrictedToReadings[senseId] ?? [];
     final seeAlsos = groupedSenseSeeAlsos[senseId] ?? [];
-
-    final List<WordSearchResult> seeAlsosWordResults =
-        senseSeeAlsosXrefData != null
-        ? regroupWordSearchResults(
-            entryIds: seeAlsos
-                .map((e) => ScoredEntryId(e['xrefEntryId'] as int, 0))
-                .toList(),
-            linearWordQueryData: senseSeeAlsosXrefData,
-          )
-        : [];
-    final List<WordSearchResult> antonymsWordResults =
-        senseAntonymsXrefData != null
-        ? regroupWordSearchResults(
-            entryIds: antonyms
-                .map((e) => ScoredEntryId(e['xrefEntryId'] as int, 0))
-                .toList(),
-            linearWordQueryData: senseAntonymsXrefData,
-          )
-        : [];
+    final synonyms = groupedSenseSynonyms[senseId] ?? [];
 
     final resultSense = WordSearchSense(
       englishDefinitions: glossaries.map((e) => e['phrase'] as String).toList(),
       partsOfSpeech: pos
           .map((e) => JMdictPOS.fromId(e['pos'] as String))
           .toList(),
-      seeAlso: seeAlsos.asMap().entries.map<WordSearchXrefEntry>((mapEntry) {
-        final i = mapEntry.key;
-        final e = mapEntry.value;
-
-        return WordSearchXrefEntry(
-          entryId: e['xrefEntryId'] as int,
-          baseWord: e['base'] as String,
-          furigana: e['furigana'] as String?,
-          ambiguous: e['ambiguous'] == 1,
-          xrefResult: seeAlsosWordResults.isNotEmpty
-              ? seeAlsosWordResults[i]
-              : null,
-        );
-      }).toList(),
-      antonyms: antonyms.asMap().entries.map<WordSearchXrefEntry>((mapEntry) {
-        final i = mapEntry.key;
-        final e = mapEntry.value;
-
-        return WordSearchXrefEntry(
-          entryId: e['xrefEntryId'] as int,
-          baseWord: e['base'] as String,
-          furigana: e['furigana'] as String?,
-          ambiguous: e['ambiguous'] == 1,
-          xrefResult: antonymsWordResults.isNotEmpty
-              ? antonymsWordResults[i]
-              : null,
-        );
-      }).toList(),
+      seeAlso: _regroupXrefs(seeAlsos, senseSeeAlsosXrefData),
+      antonyms: _regroupXrefs(antonyms, senseAntonymsXrefData),
+      synonyms: _regroupXrefs(synonyms, senseSynonymsXrefData),
       restrictedToReading: restrictedToReadings
           .map((e) => e['reading'] as String)
           .toList(),

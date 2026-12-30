@@ -19,6 +19,7 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> senseRestrictedToKanjis;
   final List<Map<String, Object?>> senseRestrictedToReadings;
   final List<Map<String, Object?>> senseSeeAlsos;
+  final List<Map<String, Object?>> senseSynonyms;
   final List<Map<String, Object?>> exampleSentences;
   final List<Map<String, Object?>> readingElementInfos;
   final List<Map<String, Object?>> readingElementRestrictions;
@@ -26,6 +27,7 @@ class LinearWordQueryData {
 
   final LinearWordQueryData? senseAntonymData;
   final LinearWordQueryData? senseSeeAlsoData;
+  final LinearWordQueryData? senseSynonymData;
 
   const LinearWordQueryData({
     required this.senses,
@@ -44,12 +46,14 @@ class LinearWordQueryData {
     required this.senseRestrictedToKanjis,
     required this.senseRestrictedToReadings,
     required this.senseSeeAlsos,
+    required this.senseSynonyms,
     required this.exampleSentences,
     required this.readingElementInfos,
     required this.readingElementRestrictions,
     required this.kanjiElementInfos,
     required this.senseAntonymData,
     required this.senseSeeAlsoData,
+    required this.senseSynonymData,
   });
 }
 
@@ -102,50 +106,29 @@ Future<List<Map<String, Object?>>> _commonentriesQuery(
 
 // Sense queries
 
-Future<List<Map<String, Object?>>> _senseantonymsQuery(
+Future<List<Map<String, Object?>>> _sensexrefsQuery(
   DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.rawQuery(
+  List<int> senseIds, {
+  required String table,
+  required String xrefSenseColumn,
+}) => connection.rawQuery(
   """
       SELECT
-        "${JMdictTableNames.senseAntonyms}".senseId,
-        "${JMdictTableNames.senseAntonyms}".ambiguous,
-        "${JMdictTableNames.senseAntonyms}".xrefEntryId,
+        "$table"."senseId",
+        "$table"."xrefEntryId",
+        "$table"."$xrefSenseColumn" AS "xrefSense",
         "JMdict_BaseAndFurigana"."base",
         "JMdict_BaseAndFurigana"."furigana"
-      FROM "${JMdictTableNames.senseAntonyms}"
+      FROM "$table"
       JOIN "JMdict_BaseAndFurigana"
-        ON "${JMdictTableNames.senseAntonyms}"."xrefEntryId" = "JMdict_BaseAndFurigana"."entryId"
+        ON "$table"."xrefEntryId" = "JMdict_BaseAndFurigana"."entryId"
       WHERE
         "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
         AND "JMdict_BaseAndFurigana"."isFirst"
       ORDER BY
-        "${JMdictTableNames.senseAntonyms}"."senseId",
-        "${JMdictTableNames.senseAntonyms}"."xrefEntryId"
-  """,
-  [...senseIds],
-);
-
-Future<List<Map<String, Object?>>> _senseseealsosQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.rawQuery(
-  """
-      SELECT
-        "${JMdictTableNames.senseSeeAlso}"."senseId",
-        "${JMdictTableNames.senseSeeAlso}"."ambiguous",
-        "${JMdictTableNames.senseSeeAlso}"."xrefEntryId",
-        "JMdict_BaseAndFurigana"."base",
-        "JMdict_BaseAndFurigana"."furigana"
-      FROM "${JMdictTableNames.senseSeeAlso}"
-      JOIN "JMdict_BaseAndFurigana"
-        ON "${JMdictTableNames.senseSeeAlso}"."xrefEntryId" = "JMdict_BaseAndFurigana"."entryId"
-      WHERE
-        "senseId" IN (${List.filled(senseIds.length, '?').join(',')})
-        AND "JMdict_BaseAndFurigana"."isFirst"
-      ORDER BY
-        "${JMdictTableNames.senseSeeAlso}"."senseId",
-        "${JMdictTableNames.senseSeeAlso}"."xrefEntryId"
+        "$table"."senseId",
+        "$table"."xrefEntryId",
+        "$table"."$xrefSenseColumn"
   """,
   [...senseIds],
 );
@@ -295,15 +278,14 @@ Future<List<Map<String, Object?>>> _kanjielementinfosQuery(
 
 // Xref queries
 
-Future<LinearWordQueryData?> _senseantonymdataQuery(
+Future<LinearWordQueryData> _xrefdataQuery(
   DatabaseExecutor connection,
-  List<int> entryIds,
-) => fetchLinearWordQueryData(connection, entryIds, fetchXrefData: false);
-
-Future<LinearWordQueryData?> _senseseealsodataQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => fetchLinearWordQueryData(connection, entryIds, fetchXrefData: false);
+  List<Map<String, Object?>> xrefs,
+) => fetchLinearWordQueryData(
+  connection,
+  xrefs.map((xref) => xref['xrefEntryId'] as int).toList(),
+  fetchXrefData: false,
+);
 
 // Full query
 
@@ -348,6 +330,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
   late final List<Map<String, Object?>> senseRestrictedToKanjis;
   late final List<Map<String, Object?>> senseRestrictedToReadings;
   late final List<Map<String, Object?>> senseSeeAlsos;
+  late final List<Map<String, Object?>> senseSynonyms;
   late final List<Map<String, Object?>> exampleSentences;
 
   final readingIds = readingElements
@@ -365,18 +348,29 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
 
   // Xref data queries
   await Future.wait([
-    _senseantonymsQuery(
+    _sensexrefsQuery(
       connection,
       senseIds,
+      table: JMdictTableNames.senseAntonyms,
+      xrefSenseColumn: 'antonymSense',
     ).then((value) => senseAntonyms = value),
-    _senseseealsosQuery(
+    _sensexrefsQuery(
       connection,
       senseIds,
+      table: JMdictTableNames.senseSeeAlso,
+      xrefSenseColumn: 'seeAlsoSense',
     ).then((value) => senseSeeAlsos = value),
+    _sensexrefsQuery(
+      connection,
+      senseIds,
+      table: JMdictTableNames.senseSynonyms,
+      xrefSenseColumn: 'synonymSense',
+    ).then((value) => senseSynonyms = value),
   ]);
 
   LinearWordQueryData? senseAntonymData;
   LinearWordQueryData? senseSeeAlsoData;
+  LinearWordQueryData? senseSynonymData;
 
   await Future.wait([
     _sensedialectsQuery(
@@ -424,16 +418,22 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     ).then((value) => kanjiElementInfos = value),
 
     if (fetchXrefData)
-      _senseantonymdataQuery(
+      _xrefdataQuery(
         connection,
-        senseAntonyms.map((antonym) => antonym['xrefEntryId'] as int).toList(),
+        senseAntonyms,
       ).then((value) => senseAntonymData = value),
 
     if (fetchXrefData)
-      _senseseealsodataQuery(
+      _xrefdataQuery(
         connection,
-        senseSeeAlsos.map((seeAlso) => seeAlso['xrefEntryId'] as int).toList(),
+        senseSeeAlsos,
       ).then((value) => senseSeeAlsoData = value),
+
+    if (fetchXrefData)
+      _xrefdataQuery(
+        connection,
+        senseSynonyms,
+      ).then((value) => senseSynonymData = value),
   ]);
 
   return LinearWordQueryData(
@@ -453,11 +453,13 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     senseRestrictedToKanjis: senseRestrictedToKanjis,
     senseRestrictedToReadings: senseRestrictedToReadings,
     senseSeeAlsos: senseSeeAlsos,
+    senseSynonyms: senseSynonyms,
     exampleSentences: exampleSentences,
     readingElementInfos: readingElementInfos,
     readingElementRestrictions: readingElementRestrictions,
     kanjiElementInfos: kanjiElementInfos,
     senseAntonymData: senseAntonymData,
     senseSeeAlsoData: senseSeeAlsoData,
+    senseSynonymData: senseSynonymData,
   );
 }

@@ -70,7 +70,6 @@ WordSearchSense _buildSense() => WordSearchSense(
   seeAlso: [
     WordSearchXrefEntry(
       entryId: 300,
-      ambiguous: false,
       baseWord: '仮名遣い',
       furigana: 'かなづかい',
       xrefResult: _buildNestedXrefResult(),
@@ -79,9 +78,17 @@ WordSearchSense _buildSense() => WordSearchSense(
   antonyms: const [
     WordSearchXrefEntry(
       entryId: 301,
-      ambiguous: true,
       baseWord: '漢字',
       furigana: 'かんじ',
+      senseIndex: 1,
+      xrefResult: null,
+    ),
+  ],
+  synonyms: const [
+    WordSearchXrefEntry(
+      entryId: 302,
+      baseWord: '仮字',
+      furigana: 'かな',
       xrefResult: null,
     ),
   ],
@@ -228,7 +235,6 @@ void main() {
   test('WordSearchXrefEntry JSON serialization roundtrip', () {
     final entry = WordSearchXrefEntry(
       entryId: 300,
-      ambiguous: false,
       baseWord: '仮名遣い',
       furigana: 'かなづかい',
       xrefResult: _buildNestedXrefResult(),

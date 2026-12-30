@@ -11,9 +11,9 @@ class WordSearchXrefEntry {
   /// The furigana of the cross-referenced entry, if any.
   final String? furigana;
 
-  /// Whether the entryId was ambiguous during the creation of the
-  /// database (and hence might be incorrect).
-  final bool ambiguous;
+  /// The index of the specific sense being cross-referenced, if any.
+  /// If null, the cross-reference concerns the entire entry.
+  final int? senseIndex;
 
   /// The result of the cross-reference, may or may not be included in the query.
   ///
@@ -22,26 +22,26 @@ class WordSearchXrefEntry {
 
   const WordSearchXrefEntry({
     required this.entryId,
-    required this.ambiguous,
     required this.baseWord,
     required this.furigana,
+    this.senseIndex,
     required this.xrefResult,
   });
 
   Map<String, dynamic> toJson() => {
     'entryId': entryId,
-    'ambiguous': ambiguous,
     'baseWord': baseWord,
     'furigana': furigana,
+    'senseIndex': senseIndex,
     'xrefResult': xrefResult?.toJson(),
   };
 
   factory WordSearchXrefEntry.fromJson(Map<String, dynamic> json) =>
       WordSearchXrefEntry(
         entryId: json['entryId'] as int,
-        ambiguous: json['ambiguous'] as bool,
         baseWord: json['baseWord'] as String,
         furigana: json['furigana'] as String?,
+        senseIndex: json['senseIndex'] as int?,
         xrefResult: json['xrefResult'] != null
             ? WordSearchResult.fromJson(
                 Map<String, dynamic>.from(json['xrefResult'] as Map),

@@ -12,11 +12,14 @@ class WordSearchSense {
   /// Type of word (Noun, Verb, etc.).
   final List<JMdictPOS> partsOfSpeech;
 
-  /// Relevant words (might include synonyms).
+  /// Relevant words.
   final List<WordSearchXrefEntry> seeAlso;
 
   /// Words with opposite meaning.
   final List<WordSearchXrefEntry> antonyms;
+
+  /// Words with the same meaning.
+  final List<WordSearchXrefEntry> synonyms;
 
   /// Restrictions on which of the readings of the parent entry this sense applies to.
   final List<String> restrictedToReading;
@@ -48,6 +51,7 @@ class WordSearchSense {
     required this.partsOfSpeech,
     required this.seeAlso,
     required this.antonyms,
+    required this.synonyms,
     required this.restrictedToReading,
     required this.restrictedToKanji,
     required this.fields,
@@ -62,6 +66,7 @@ class WordSearchSense {
       partsOfSpeech.isEmpty &&
       seeAlso.isEmpty &&
       antonyms.isEmpty &&
+      synonyms.isEmpty &&
       restrictedToReading.isEmpty &&
       restrictedToKanji.isEmpty &&
       fields.isEmpty &&
@@ -75,6 +80,7 @@ class WordSearchSense {
     'partsOfSpeech': partsOfSpeech.map((e) => e.toJson()).toList(),
     'seeAlso': seeAlso.map((e) => e.toJson()).toList(),
     'antonyms': antonyms.map((e) => e.toJson()).toList(),
+    'synonyms': synonyms.map((e) => e.toJson()).toList(),
     'restrictedToReading': restrictedToReading,
     'restrictedToKanji': restrictedToKanji,
     'fields': fields.map((e) => e.toJson()).toList(),
@@ -94,6 +100,9 @@ class WordSearchSense {
             .map((e) => WordSearchXrefEntry.fromJson(e))
             .toList(),
         antonyms: (json['antonyms'] as List)
+            .map((e) => WordSearchXrefEntry.fromJson(e))
+            .toList(),
+        synonyms: (json['synonyms'] as List)
             .map((e) => WordSearchXrefEntry.fromJson(e))
             .toList(),
         restrictedToReading: List<String>.from(json['restrictedToReading']),

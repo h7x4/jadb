@@ -109,49 +109,18 @@ class Glossary extends SQLWritable {
   };
 }
 
-final kanaRegex = RegExp(
-  r'^[\p{Script=Katakana}\p{Script=Hiragana}ー]+$',
-  unicode: true,
-);
+class XRef {
+  final int entryId;
 
-class XRefParts {
-  final String? kanjiRef;
-  final String? readingRef;
+  /// 1-indexed
   final int? senseOrderNum;
 
-  const XRefParts({this.kanjiRef, this.readingRef, this.senseOrderNum})
-    : assert(kanjiRef != null || readingRef != null);
-
-  Map<String, Object?> toJson() => {
-    'kanjiRef': kanjiRef,
-    'readingRef': readingRef,
-    'senseOrderNum': senseOrderNum,
-  };
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is XRefParts &&
-        other.kanjiRef == kanjiRef &&
-        other.readingRef == readingRef &&
-        other.senseOrderNum == senseOrderNum;
-  }
-
-  @override
-  int get hashCode => Object.hash(kanjiRef, readingRef, senseOrderNum);
-}
-
-class XRef {
-  final String entryId;
-  final String reading;
-
-  const XRef({required this.entryId, required this.reading});
+  const XRef({required this.entryId, this.senseOrderNum});
 }
 
 class Sense extends SQLWritable {
   final int senseId;
-  final List<XRefParts> antonyms;
+  final List<XRef> antonyms;
   final List<String> dialects;
   final List<String> fields;
   final List<String> info;
@@ -161,7 +130,8 @@ class Sense extends SQLWritable {
   final List<String> pos;
   final List<String> restrictedToKanji;
   final List<String> restrictedToReading;
-  final List<XRefParts> seeAlso;
+  final List<XRef> seeAlso;
+  final List<XRef> synonyms;
 
   const Sense({
     required this.senseId,
@@ -176,6 +146,7 @@ class Sense extends SQLWritable {
     this.restrictedToKanji = const [],
     this.restrictedToReading = const [],
     this.seeAlso = const [],
+    this.synonyms = const [],
   });
 
   @override
@@ -192,7 +163,8 @@ class Sense extends SQLWritable {
       pos.isEmpty &&
       restrictedToKanji.isEmpty &&
       restrictedToReading.isEmpty &&
-      seeAlso.isEmpty;
+      seeAlso.isEmpty &&
+      synonyms.isEmpty;
 }
 
 class Entry extends SQLWritable {

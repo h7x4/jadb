@@ -23,49 +23,18 @@ List<int?> getPriorityValues(XmlElement e, String prefix) {
   return [news, ichi, spec, gai, nf];
 }
 
-// source: www.edrdg.org/jmwsgi/edhelp.py?sid=#syn_xref
-XRefParts parseXrefParts(String s) {
-  final parts = s.split('・');
-  late final XRefParts result;
-  switch (parts.length) {
-    case 1:
-      result = parts[0].contains(kanaRegex)
-          ? XRefParts(readingRef: parts[0])
-          : XRefParts(kanjiRef: parts[0]);
-      break;
-
-    case 2:
-      if (int.tryParse(parts[1]) != null) {
-        if (parts[0].contains(kanaRegex)) {
-          result = XRefParts(
-            readingRef: parts[0],
-            senseOrderNum: int.parse(parts[1]),
-          );
-        } else {
-          result = XRefParts(
-            kanjiRef: parts[0],
-            senseOrderNum: int.parse(parts[1]),
-          );
-        }
-      } else {
-        result = XRefParts(kanjiRef: parts[0], readingRef: parts[1]);
-      }
-      break;
-
-    case 3:
-      result = XRefParts(
-        kanjiRef: parts[0],
-        readingRef: parts[1],
-        senseOrderNum: int.parse(parts[2]),
-      );
-      break;
-
-    default:
-      result = XRefParts();
-      break;
+XRef parseXref(XmlElement e) {
+  final dict = e.getAttribute('dict');
+  if (dict != null) {
+    throw FormatException('Xref into unsupported dictionary "$dict": $e');
   }
 
-  return result;
+  final senseOrderNum = e.getAttribute('sno');
+
+  return XRef(
+    entryId: int.parse(e.getAttribute('seq')!),
+    senseOrderNum: senseOrderNum != null ? int.parse(senseOrderNum) : null,
+  );
 }
 
 List<Entry> parseJMDictData(XmlElement root) {
@@ -145,6 +114,15 @@ List<Entry> parseJMDictData(XmlElement root) {
       );
       final senseId = entryId * 100 + orderNum;
 
+      final Map<String, List<XRef>> xrefs = {};
+      for (final xref in sense.findElements('xref')) {
+        final type = xref.getAttribute('type')!;
+        if (!const {'see', 'ant', 'syn'}.contains(type)) {
+          throw FormatException('Unknown xref type "$type" in sense $senseId');
+        }
+        xrefs.putIfAbsent(type, () => []).add(parseXref(xref));
+      }
+
       final result = Sense(
         senseId: senseId,
         restrictedToKanji: sense
@@ -189,14 +167,9 @@ List<Entry> parseJMDictData(XmlElement root) {
               ),
             )
             .toList(),
-        antonyms: sense
-            .findElements('ant')
-            .map((e) => parseXrefParts(e.innerText))
-            .toList(),
-        seeAlso: sense
-            .findElements('xref')
-            .map((e) => parseXrefParts(e.innerText))
-            .toList(),
+        antonyms: xrefs['ant'] ?? const [],
+        seeAlso: xrefs['see'] ?? const [],
+        synonyms: xrefs['syn'] ?? const [],
       );
 
       if (result.isEmpty) {

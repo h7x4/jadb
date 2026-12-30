@@ -131,20 +131,10 @@ CREATE TABLE "JMdict_SenseRestrictedToReading" (
 -- In order to add xrefs, you will need to have added the entry to xref to.
 -- These should be added in a second pass of the dictionary file.
 
--- In this version of JMdict, the xrefs can be ambiguous.
--- There has been rumours of a nonambiguous version possibly arriving in the future
--- (https://www.edrdg.org/jmdict_edict_list/2019/msg00360.html)
--- but for time being, this need to be modeled as a one to many relationship.
-
--- These two things also concern "SenseAntonym"
-
 CREATE TABLE "JMdict_SenseSeeAlso" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
-  "xrefEntryId" INTEGER NOT NULL,
+  "xrefEntryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
   "seeAlsoSense" INTEGER,
-  -- For some entries, the cross reference is ambiguous. This means that while the ingestion
-  -- has determined some xrefEntryId, it is not guaranteed to be the correct one.
-  "ambiguous" BOOLEAN NOT NULL DEFAULT FALSE,
 
   "seeAlsoSenseKey" INTEGER GENERATED ALWAYS AS (
     CASE
@@ -160,11 +150,8 @@ CREATE TABLE "JMdict_SenseSeeAlso" (
 
 CREATE TABLE "JMdict_SenseAntonym" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
-  "xrefEntryId" INTEGER NOT NULL,
+  "xrefEntryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
   "antonymSense" INTEGER,
-  -- For some entries, the cross reference is ambiguous. This means that while the ingestion
-  -- has determined some xrefEntryId, it is not guaranteed to be the correct one.
-  "ambiguous" BOOLEAN NOT NULL DEFAULT FALSE,
 
   "antonymSenseKey" INTEGER GENERATED ALWAYS AS (
     CASE
@@ -178,10 +165,28 @@ CREATE TABLE "JMdict_SenseAntonym" (
   PRIMARY KEY ("senseId", "xrefEntryId", "antonymSense")
 );
 
+CREATE TABLE "JMdict_SenseSynonym" (
+  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
+  "xrefEntryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "synonymSense" INTEGER,
+
+  "synonymSenseKey" INTEGER GENERATED ALWAYS AS (
+    CASE
+      WHEN "synonymSense" IS NOT NULL THEN ("xrefEntryId" * 100) + "synonymSense"
+      ELSE NULL
+    END
+  ) VIRTUAL,
+
+  FOREIGN KEY ("synonymSenseKey") REFERENCES "JMdict_Sense"("senseId"),
+
+  PRIMARY KEY ("senseId", "xrefEntryId", "synonymSense")
+);
+
 -- These cross references are going to be mostly accessed from a sense
 -- This will speed up the join.
 CREATE INDEX "JMdict_SenseSeeAlso_bySenseId" ON "JMdict_SenseSeeAlso"("senseId");
 CREATE INDEX "JMdict_SenseAntonym_bySenseId" ON "JMdict_SenseAntonym"("senseId");
+CREATE INDEX "JMdict_SenseSynonym_bySenseId" ON "JMdict_SenseSynonym"("senseId");
 
 CREATE TABLE "JMdict_SensePOS" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),

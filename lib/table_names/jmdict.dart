@@ -20,6 +20,7 @@ abstract class JMdictTableNames {
   static const String senseRestrictedToReading =
       'JMdict_SenseRestrictedToReading';
   static const String senseSeeAlso = 'JMdict_SenseSeeAlso';
+  static const String senseSynonyms = 'JMdict_SenseSynonym';
 
   static Set<String> get allTables => {
     version,
@@ -42,5 +43,6 @@ abstract class JMdictTableNames {
     senseRestrictedToKanji,
     senseRestrictedToReading,
     senseSeeAlso,
+    senseSynonyms,
   };
 }
