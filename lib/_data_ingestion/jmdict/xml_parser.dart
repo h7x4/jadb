@@ -137,6 +137,10 @@ List<Entry> parseJMDictData(XmlElement root) {
             .findElements('pos')
             .map((e) => e.innerText.substring(1, e.innerText.length - 1))
             .toList(),
+        fields: sense
+            .findElements('field')
+            .map((e) => e.innerText.substring(1, e.innerText.length - 1))
+            .toList(),
         misc: sense
             .findElements('misc')
             .map((e) => e.innerText.substring(1, e.innerText.length - 1))
