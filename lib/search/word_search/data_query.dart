@@ -59,66 +59,45 @@ class LinearWordQueryData {
   });
 }
 
-Future<List<Map<String, Object?>>> _sensesQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _sensesQuery(Batch batch, List<int> entryIds) => batch.query(
   JMdictTableNames.sense,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
 );
 
-Future<List<Map<String, Object?>>> _readingelementsQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _readingelementsQuery(Batch batch, List<int> entryIds) => batch.query(
   JMdictTableNames.readingElement,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
   orderBy: 'elementId',
 );
 
-Future<List<Map<String, Object?>>> _kanjielementsQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _kanjielementsQuery(Batch batch, List<int> entryIds) => batch.query(
   JMdictTableNames.kanjiElement,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
   orderBy: 'elementId',
 );
 
-Future<List<Map<String, Object?>>> _jlpttagsQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _jlpttagsQuery(Batch batch, List<int> entryIds) => batch.query(
   TanosJLPTTableNames.jlptTag,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
 );
 
-Future<List<Map<String, Object?>>> _commonentriesQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _commonentriesQuery(Batch batch, List<int> entryIds) => batch.query(
   'JMdict_EntryCommon',
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
 );
 
-Future<List<Map<String, Object?>>> _entryinfosQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _entryinfosQuery(Batch batch, List<int> entryIds) => batch.query(
   JMdictTableNames.entryInfo,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
 );
 
-Future<List<Map<String, Object?>>> _entrylanguagesourcesQuery(
-  DatabaseExecutor connection,
-  List<int> entryIds,
-) => connection.query(
+void _entrylanguagesourcesQuery(Batch batch, List<int> entryIds) => batch.query(
   JMdictTableNames.entryLanguageSource,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
@@ -126,12 +105,12 @@ Future<List<Map<String, Object?>>> _entrylanguagesourcesQuery(
 
 // Sense queries
 
-Future<List<Map<String, Object?>>> _sensexrefsQuery(
-  DatabaseExecutor connection,
+void _sensexrefsQuery(
+  Batch batch,
   List<int> senseIds, {
   required String table,
   required String xrefSenseColumn,
-}) => connection.rawQuery(
+}) => batch.rawQuery(
   """
       SELECT
         "$table"."senseId",
@@ -153,66 +132,46 @@ Future<List<Map<String, Object?>>> _sensexrefsQuery(
   [...senseIds],
 );
 
-Future<List<Map<String, Object?>>> _sensedialectsQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _sensedialectsQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.senseDialect,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
 
-Future<List<Map<String, Object?>>> _sensefieldsQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _sensefieldsQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.senseField,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
 
-Future<List<Map<String, Object?>>> _senseglossariesQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _senseglossariesQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.senseGlossary,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
   orderBy: 'senseId, orderNum',
 );
 
-Future<List<Map<String, Object?>>> _senseinfosQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _senseinfosQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.senseInfo,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
 
-Future<List<Map<String, Object?>>> _sensemiscsQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _sensemiscsQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.senseMisc,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
 
-Future<List<Map<String, Object?>>> _sensepossQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _sensepossQuery(Batch batch, List<int> senseIds) => batch.query(
   JMdictTableNames.sensePOS,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
 
-Future<List<Map<String, Object?>>> _senserestrictedtokanjisQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.rawQuery(
-  """
+void _senserestrictedtokanjisQuery(Batch batch, List<int> senseIds) =>
+    batch.rawQuery(
+      """
       SELECT
         "${JMdictTableNames.senseRestrictedToKanji}".senseId,
         "${JMdictTableNames.senseRestrictedToKanji}".kanjiElementId,
@@ -226,14 +185,12 @@ Future<List<Map<String, Object?>>> _senserestrictedtokanjisQuery(
         "${JMdictTableNames.senseRestrictedToKanji}"."senseId",
         "${JMdictTableNames.senseRestrictedToKanji}"."kanjiElementId"
   """,
-  [...senseIds],
-);
+      [...senseIds],
+    );
 
-Future<List<Map<String, Object?>>> _senserestrictedtoreadingsQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.rawQuery(
-  """
+void _senserestrictedtoreadingsQuery(Batch batch, List<int> senseIds) =>
+    batch.rawQuery(
+      """
       SELECT
         "${JMdictTableNames.senseRestrictedToReading}".senseId,
         "${JMdictTableNames.senseRestrictedToReading}".readingElementId,
@@ -247,13 +204,10 @@ Future<List<Map<String, Object?>>> _senserestrictedtoreadingsQuery(
         "${JMdictTableNames.senseRestrictedToReading}"."senseId",
         "${JMdictTableNames.senseRestrictedToReading}"."readingElementId"
   """,
-  [...senseIds],
-);
+      [...senseIds],
+    );
 
-Future<List<Map<String, Object?>>> _examplesentencesQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
+void _examplesentencesQuery(Batch batch, List<int> senseIds) => batch.query(
   'JMdict_ExampleSentence',
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
@@ -261,28 +215,23 @@ Future<List<Map<String, Object?>>> _examplesentencesQuery(
 
 // Reading/kanji elements queries
 
-Future<List<Map<String, Object?>>> _readingelementinfosQuery(
-  DatabaseExecutor connection,
-  List<int> readingIds,
-) => connection.query(
-  JMdictTableNames.readingInfo,
-  where: '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
-  whereArgs: readingIds,
-);
+void _readingelementinfosQuery(Batch batch, List<int> readingIds) =>
+    batch.query(
+      JMdictTableNames.readingInfo,
+      where:
+          '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
+      whereArgs: readingIds,
+    );
 
-Future<List<Map<String, Object?>>> _readingelementrestrictionsQuery(
-  DatabaseExecutor connection,
-  List<int> readingIds,
-) => connection.query(
-  JMdictTableNames.readingRestriction,
-  where: '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
-  whereArgs: readingIds,
-);
+void _readingelementrestrictionsQuery(Batch batch, List<int> readingIds) =>
+    batch.query(
+      JMdictTableNames.readingRestriction,
+      where:
+          '(elementId) IN (${List.filled(readingIds.length, '?').join(',')})',
+      whereArgs: readingIds,
+    );
 
-Future<List<Map<String, Object?>>> _kanjielementinfosQuery(
-  DatabaseExecutor connection,
-  List<int> kanjiIds,
-) => connection.query(
+void _kanjielementinfosQuery(Batch batch, List<int> kanjiIds) => batch.query(
   JMdictTableNames.kanjiInfo,
   where: '(elementId) IN (${List.filled(kanjiIds.length, '?').join(',')})',
   whereArgs: kanjiIds,
@@ -303,55 +252,40 @@ Future<LinearWordQueryData?> _xrefdataQuery(
 
 // Full query
 
+Future<List<List<Map<String, Object?>>>> _runBatch(
+  DatabaseExecutor connection,
+  void Function(Batch batch) addQueries,
+) async {
+  final batch = connection.batch();
+  addQueries(batch);
+  final results = await batch.apply();
+  return results.cast<List<Map<String, Object?>>>();
+}
+
 Future<LinearWordQueryData> fetchLinearWordQueryData(
   DatabaseExecutor connection,
   List<int> entryIds, {
   bool fetchXrefData = true,
 }) async {
-  late final List<Map<String, Object?>> senses;
-  late final List<Map<String, Object?>> readingElements;
-  late final List<Map<String, Object?>> kanjiElements;
-  late final List<Map<String, Object?>> jlptTags;
-  late final List<Map<String, Object?>> commonEntries;
-  late final List<Map<String, Object?>> entryInfos;
-  late final List<Map<String, Object?>> entryLanguageSources;
-
-  await Future.wait([
-    _sensesQuery(connection, entryIds).then((value) => senses = value),
-    _readingelementsQuery(
-      connection,
-      entryIds,
-    ).then((value) => readingElements = value),
-    _kanjielementsQuery(
-      connection,
-      entryIds,
-    ).then((value) => kanjiElements = value),
-    _jlpttagsQuery(connection, entryIds).then((value) => jlptTags = value),
-    _commonentriesQuery(
-      connection,
-      entryIds,
-    ).then((value) => commonEntries = value),
-    _entryinfosQuery(connection, entryIds).then((value) => entryInfos = value),
-    _entrylanguagesourcesQuery(
-      connection,
-      entryIds,
-    ).then((value) => entryLanguageSources = value),
-  ]);
+  final [
+    senses,
+    readingElements,
+    kanjiElements,
+    jlptTags,
+    commonEntries,
+    entryInfos,
+    entryLanguageSources,
+  ] = await _runBatch(connection, (batch) {
+    _sensesQuery(batch, entryIds);
+    _readingelementsQuery(batch, entryIds);
+    _kanjielementsQuery(batch, entryIds);
+    _jlpttagsQuery(batch, entryIds);
+    _commonentriesQuery(batch, entryIds);
+    _entryinfosQuery(batch, entryIds);
+    _entrylanguagesourcesQuery(batch, entryIds);
+  });
 
   final senseIds = senses.map((sense) => sense['senseId'] as int).toList();
-
-  late final List<Map<String, Object?>> senseAntonyms;
-  late final List<Map<String, Object?>> senseDialects;
-  late final List<Map<String, Object?>> senseFields;
-  late final List<Map<String, Object?>> senseGlossaries;
-  late final List<Map<String, Object?>> senseInfos;
-  late final List<Map<String, Object?>> senseMiscs;
-  late final List<Map<String, Object?>> sensePOSs;
-  late final List<Map<String, Object?>> senseRestrictedToKanjis;
-  late final List<Map<String, Object?>> senseRestrictedToReadings;
-  late final List<Map<String, Object?>> senseSeeAlsos;
-  late final List<Map<String, Object?>> senseSynonyms;
-  late final List<Map<String, Object?>> exampleSentences;
 
   final readingIds = readingElements
       .map((element) => element['elementId'] as int)
@@ -361,96 +295,62 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       .map((element) => element['elementId'] as int)
       .toList();
 
-  late final List<Map<String, Object?>> readingElementInfos;
-  late final List<Map<String, Object?>> readingElementRestrictions;
-
-  late final List<Map<String, Object?>> kanjiElementInfos;
-
-  // Xref data queries
-  await Future.wait([
+  final [
+    senseAntonyms,
+    senseSeeAlsos,
+    senseSynonyms,
+    senseDialects,
+    senseFields,
+    senseGlossaries,
+    senseInfos,
+    senseMiscs,
+    sensePOSs,
+    senseRestrictedToKanjis,
+    senseRestrictedToReadings,
+    exampleSentences,
+    readingElementInfos,
+    readingElementRestrictions,
+    kanjiElementInfos,
+  ] = await _runBatch(connection, (batch) {
     _sensexrefsQuery(
-      connection,
+      batch,
       senseIds,
       table: JMdictTableNames.senseAntonyms,
       xrefSenseColumn: 'antonymSense',
-    ).then((value) => senseAntonyms = value),
+    );
     _sensexrefsQuery(
-      connection,
+      batch,
       senseIds,
       table: JMdictTableNames.senseSeeAlso,
       xrefSenseColumn: 'seeAlsoSense',
-    ).then((value) => senseSeeAlsos = value),
+    );
     _sensexrefsQuery(
-      connection,
+      batch,
       senseIds,
       table: JMdictTableNames.senseSynonyms,
       xrefSenseColumn: 'synonymSense',
-    ).then((value) => senseSynonyms = value),
-  ]);
+    );
+    _sensedialectsQuery(batch, senseIds);
+    _sensefieldsQuery(batch, senseIds);
+    _senseglossariesQuery(batch, senseIds);
+    _senseinfosQuery(batch, senseIds);
+    _sensemiscsQuery(batch, senseIds);
+    _sensepossQuery(batch, senseIds);
+    _senserestrictedtokanjisQuery(batch, senseIds);
+    _senserestrictedtoreadingsQuery(batch, senseIds);
+    _examplesentencesQuery(batch, senseIds);
+    _readingelementinfosQuery(batch, readingIds);
+    _readingelementrestrictionsQuery(batch, readingIds);
+    _kanjielementinfosQuery(batch, kanjiIds);
+  });
 
-  LinearWordQueryData? senseAntonymData;
-  LinearWordQueryData? senseSeeAlsoData;
-  LinearWordQueryData? senseSynonymData;
-
-  await Future.wait([
-    _sensedialectsQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseDialects = value),
-    _sensefieldsQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseFields = value),
-    _senseglossariesQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseGlossaries = value),
-    _senseinfosQuery(connection, senseIds).then((value) => senseInfos = value),
-    _sensemiscsQuery(connection, senseIds).then((value) => senseMiscs = value),
-    _sensepossQuery(connection, senseIds).then((value) => sensePOSs = value),
-    _senserestrictedtokanjisQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseRestrictedToKanjis = value),
-    _senserestrictedtoreadingsQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseRestrictedToReadings = value),
-    _examplesentencesQuery(
-      connection,
-      senseIds,
-    ).then((value) => exampleSentences = value),
-    _readingelementinfosQuery(
-      connection,
-      readingIds,
-    ).then((value) => readingElementInfos = value),
-    _readingelementrestrictionsQuery(
-      connection,
-      readingIds,
-    ).then((value) => readingElementRestrictions = value),
-    _kanjielementinfosQuery(
-      connection,
-      kanjiIds,
-    ).then((value) => kanjiElementInfos = value),
-
-    if (fetchXrefData)
-      _xrefdataQuery(
-        connection,
-        senseAntonyms,
-      ).then((value) => senseAntonymData = value),
-
-    if (fetchXrefData)
-      _xrefdataQuery(
-        connection,
-        senseSeeAlsos,
-      ).then((value) => senseSeeAlsoData = value),
-
-    if (fetchXrefData)
-      _xrefdataQuery(
-        connection,
-        senseSynonyms,
-      ).then((value) => senseSynonymData = value),
-  ]);
+  final [senseAntonymData, senseSeeAlsoData, senseSynonymData] = fetchXrefData
+      ? await Future.wait([
+          _xrefdataQuery(connection, senseAntonyms),
+          _xrefdataQuery(connection, senseSeeAlsos),
+          _xrefdataQuery(connection, senseSynonyms),
+        ])
+      : const <LinearWordQueryData?>[null, null, null];
 
   return LinearWordQueryData(
     senses: senses,
