@@ -238,6 +238,7 @@ CREATE TABLE "JMdict_SenseDialect" (
 
 CREATE TABLE "JMdict_SenseGlossary" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
+  "orderNum" INTEGER NOT NULL,
   "phrase" TEXT NOT NULL,
   -- "language" CHAR(3) NOT NULL DEFAULT "eng",
   -- PRIMARY KEY ("senseId", "language", "phrase")

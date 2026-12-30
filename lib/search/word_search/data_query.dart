@@ -178,6 +178,7 @@ Future<List<Map<String, Object?>>> _senseglossariesQuery(
   JMdictTableNames.senseGlossary,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
+  orderBy: 'senseId, orderNum',
 );
 
 Future<List<Map<String, Object?>>> _senseinfosQuery(

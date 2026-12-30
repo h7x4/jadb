@@ -111,10 +111,10 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
               .elementId,
         });
       }
-      for (final g in s.glossary) {
+      for (final (orderNum, g) in s.glossary.indexed) {
         b.insert(
           JMdictTableNames.senseGlossary,
-          g.sqlValue..addAll({'senseId': s.senseId}),
+          g.sqlValue..addAll({'senseId': s.senseId, 'orderNum': orderNum}),
         );
 
         if (g.type != null) {
