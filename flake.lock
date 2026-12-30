@@ -22,11 +22,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1781006603,
-        "narHash": "sha256-3Ug2qTpQT2Tcj0ai02kmRV3Ipy0YG39mGJpcMo2Jcs4=",
+        "lastModified": 1798593815,
+        "narHash": "sha256-uUhkjZTVtapsJhQospoHR6nMTPRHFryXqwifbjUBB8M=",
         "ref": "refs/heads/main",
-        "rev": "7718750756fc198822be2c3b034a70d3d3f31f16",
-        "revCount": 33,
+        "rev": "3e4a3362e1afa9af8edf9a5192f6bceca30ca7cd",
+        "revCount": 90,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Mugiten/datasources.git"
       },
