@@ -147,25 +147,22 @@ GroupedWordResult _regroupWords({
       .where((element) => element['entryId'] == entryId)
       .toList();
 
-  final readingElementRestrictions_ = readingElementRestrictions
-      .where((element) => element['entryId'] == entryId)
-      .toList();
-
   for (final readingElement in readingElements_) {
-    if (readingElement['doesNotMatchKanji'] == 1 || kanjiElements_.isEmpty) {
+    if (readingElement['readingDoesNotMatchKanji'] == 1 ||
+        kanjiElements_.isEmpty) {
       final ruby = WordSearchRuby(base: readingElement['reading'] as String);
       rubys.add(ruby);
 
       continue;
     }
 
+    final restrictions = readingElementRestrictions
+        .where((element) => element['elementId'] == readingElement['elementId'])
+        .toList();
+
     for (final kanjiElement in kanjiElements_) {
       final kanji = kanjiElement['reading'] as String;
       final reading = readingElement['reading'] as String;
-
-      final restrictions = readingElementRestrictions_
-          .where((element) => element['reading'] == reading)
-          .toList();
 
       if (restrictions.isNotEmpty &&
           !restrictions.any((element) => element['restriction'] == kanji)) {
@@ -190,11 +187,16 @@ GroupedWordResult _regroupWords({
   };
 
   final readingElementInfos_ = readingElementInfos
-      .where((element) => element['entryId'] == entryId)
+      .where(
+        (element) =>
+            readingElementIdsToReading.containsKey(element['elementId']),
+      )
       .toList();
 
   final kanjiElementInfos_ = kanjiElementInfos
-      .where((element) => element['entryId'] == entryId)
+      .where(
+        (element) => kanjiElementIdsToReading.containsKey(element['elementId']),
+      )
       .toList();
 
   return GroupedWordResult(
