@@ -61,50 +61,46 @@ String _filterFTSSensitiveCharacters(String word) {
     'Offset should only be used with pageSize set',
   );
 
+  final args = [_filterFTSSensitiveCharacters(word), ?pageSize, ?offset];
+
+  final matches =
+      '''
+        FROM "$tableName"
+        LEFT JOIN "JMdict_EntryScore" USING ("elementId", "entryId")
+        WHERE "elementId" IN (
+          SELECT "rowid"
+          FROM "${tableName}FTS"
+          WHERE "reading" MATCH '"' || split_chars(normalize_jp(?1)) || '"'
+        )
+        ${fuzzyKana ? '' : '''AND "reading" LIKE '%' || ?1 || '%' '''}
+      ''';
+
+  if (countOnly) {
+    return ('SELECT COUNT(DISTINCT "entryId") AS "count" $matches', args);
+  }
+
   return (
     '''
-        WITH
-          fts_results AS (
-            SELECT DISTINCT
-              "$tableName"."entryId",
-              100
-              + (("$tableName"."reading" = ?1) * 100000)
-              ${fuzzyKana ? '+ (("${tableName}FTS"."reading" = normalize_jp(?1)) * 10000)' : ''}
-              + (("$tableName"."reading" LIKE ?1 || '%') * 20)
-              + (("$tableName"."orderNum" = 0) * 20)
-              + COALESCE("JMdict_EntryScore"."score", 0)
-              AS "score"
-            ${fuzzyKana ? 'FROM "${tableName}FTS" JOIN "$tableName" USING ("elementId")' : 'FROM "$tableName"'}
-            LEFT JOIN "JMdict_EntryScore" USING ("elementId")
-            ${fuzzyKana ? 'WHERE "${tableName}FTS"."reading" MATCH normalize_jp(?1) || \'*\'' : 'WHERE "$tableName"."reading" LIKE ?1 || \'%\''}
-          ),
-          non_fts_results AS (
-            SELECT DISTINCT
-              "$tableName"."entryId",
-              50
-              + (("$tableName"."reading" LIKE '%' || ?1 || '%') * 20)
-              + (("$tableName"."orderNum" = 0) * 20)
-              + COALESCE("JMdict_EntryScore"."score", 0)
-              AS "score"
-            FROM "$tableName"
-            LEFT JOIN "JMdict_EntryScore" USING ("elementId")
-            WHERE "$tableName"."reading" LIKE '%' || ${fuzzyKana ? 'normalize_jp(?1)' : '?1'} || '%'
-              AND "$tableName"."entryId" NOT IN (SELECT "entryId" FROM "fts_results")
-          )
-
-        SELECT ${countOnly ? 'COUNT(DISTINCT "entryId") AS count' : '"entryId", MAX("score") AS "score"'}
-        FROM (
-          SELECT * FROM "fts_results"
-          UNION
-          SELECT * FROM "non_fts_results"
-        )
-        ${!countOnly ? 'GROUP BY "entryId"' : ''}
-        ${!countOnly ? 'ORDER BY "score" DESC, "entryId" ASC' : ''}
-        ${pageSize != null ? 'LIMIT ?' : ''}
-        ${offset != null ? 'OFFSET ?' : ''}
-      '''
-        .trim(),
-    [_filterFTSSensitiveCharacters(word), ?pageSize, ?offset],
+      SELECT
+        "entryId",
+        MAX(
+          CASE
+            WHEN "reading" = ?1 THEN 100000
+            WHEN normalize_jp("reading") = normalize_jp(?1) THEN 10000
+            WHEN normalize_jp("reading") LIKE normalize_jp(?1) || '%' THEN 50
+            ELSE 0
+          END
+          + ("reading" LIKE '%' || ?1 || '%') * 20
+          + ("orderNum" = 0) * 20
+          + COALESCE("score", 0)
+        ) AS "score"
+      $matches
+      GROUP BY "entryId"
+      ORDER BY "score" DESC, "entryId" ASC
+      ${pageSize != null ? 'LIMIT ?' : ''}
+      ${offset != null ? 'OFFSET ?' : ''}
+    ''',
+    args,
   );
 }
 
