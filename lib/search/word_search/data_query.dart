@@ -9,12 +9,12 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> jlptTags;
   final List<Map<String, Object?>> commonEntries;
   final List<Map<String, Object?>> entryInfos;
+  final List<Map<String, Object?>> entryLanguageSources;
   final List<Map<String, Object?>> senseAntonyms;
   final List<Map<String, Object?>> senseDialects;
   final List<Map<String, Object?>> senseFields;
   final List<Map<String, Object?>> senseGlossaries;
   final List<Map<String, Object?>> senseInfos;
-  final List<Map<String, Object?>> senseLanguageSources;
   final List<Map<String, Object?>> senseMiscs;
   final List<Map<String, Object?>> sensePOSs;
   final List<Map<String, Object?>> senseRestrictedToKanjis;
@@ -37,12 +37,12 @@ class LinearWordQueryData {
     required this.jlptTags,
     required this.commonEntries,
     required this.entryInfos,
+    required this.entryLanguageSources,
     required this.senseAntonyms,
     required this.senseDialects,
     required this.senseFields,
     required this.senseGlossaries,
     required this.senseInfos,
-    required this.senseLanguageSources,
     required this.senseMiscs,
     required this.sensePOSs,
     required this.senseRestrictedToKanjis,
@@ -115,6 +115,15 @@ Future<List<Map<String, Object?>>> _entryinfosQuery(
   whereArgs: entryIds,
 );
 
+Future<List<Map<String, Object?>>> _entrylanguagesourcesQuery(
+  DatabaseExecutor connection,
+  List<int> entryIds,
+) => connection.query(
+  JMdictTableNames.entryLanguageSource,
+  where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
+  whereArgs: entryIds,
+);
+
 // Sense queries
 
 Future<List<Map<String, Object?>>> _sensexrefsQuery(
@@ -176,15 +185,6 @@ Future<List<Map<String, Object?>>> _senseinfosQuery(
   List<int> senseIds,
 ) => connection.query(
   JMdictTableNames.senseInfo,
-  where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
-  whereArgs: senseIds,
-);
-
-Future<List<Map<String, Object?>>> _senselanguagesourcesQuery(
-  DatabaseExecutor connection,
-  List<int> senseIds,
-) => connection.query(
-  JMdictTableNames.senseLanguageSource,
   where: 'senseId IN (${List.filled(senseIds.length, '?').join(',')})',
   whereArgs: senseIds,
 );
@@ -311,6 +311,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
   late final List<Map<String, Object?>> jlptTags;
   late final List<Map<String, Object?>> commonEntries;
   late final List<Map<String, Object?>> entryInfos;
+  late final List<Map<String, Object?>> entryLanguageSources;
 
   await Future.wait([
     _sensesQuery(connection, entryIds).then((value) => senses = value),
@@ -328,6 +329,10 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       entryIds,
     ).then((value) => commonEntries = value),
     _entryinfosQuery(connection, entryIds).then((value) => entryInfos = value),
+    _entrylanguagesourcesQuery(
+      connection,
+      entryIds,
+    ).then((value) => entryLanguageSources = value),
   ]);
 
   final senseIds = senses.map((sense) => sense['senseId'] as int).toList();
@@ -337,7 +342,6 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
   late final List<Map<String, Object?>> senseFields;
   late final List<Map<String, Object?>> senseGlossaries;
   late final List<Map<String, Object?>> senseInfos;
-  late final List<Map<String, Object?>> senseLanguageSources;
   late final List<Map<String, Object?>> senseMiscs;
   late final List<Map<String, Object?>> sensePOSs;
   late final List<Map<String, Object?>> senseRestrictedToKanjis;
@@ -399,10 +403,6 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       senseIds,
     ).then((value) => senseGlossaries = value),
     _senseinfosQuery(connection, senseIds).then((value) => senseInfos = value),
-    _senselanguagesourcesQuery(
-      connection,
-      senseIds,
-    ).then((value) => senseLanguageSources = value),
     _sensemiscsQuery(connection, senseIds).then((value) => senseMiscs = value),
     _sensepossQuery(connection, senseIds).then((value) => sensePOSs = value),
     _senserestrictedtokanjisQuery(
@@ -456,12 +456,12 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     jlptTags: jlptTags,
     commonEntries: commonEntries,
     entryInfos: entryInfos,
+    entryLanguageSources: entryLanguageSources,
     senseAntonyms: senseAntonyms,
     senseDialects: senseDialects,
     senseFields: senseFields,
     senseGlossaries: senseGlossaries,
     senseInfos: senseInfos,
-    senseLanguageSources: senseLanguageSources,
     senseMiscs: senseMiscs,
     sensePOSs: sensePOSs,
     senseRestrictedToKanjis: senseRestrictedToKanjis,

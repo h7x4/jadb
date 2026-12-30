@@ -146,17 +146,6 @@ List<Entry> parseJMDictData(XmlElement root) {
             .map((e) => e.innerText.substring(1, e.innerText.length - 1))
             .toList(),
         info: sense.findElements('s_inf').map((e) => e.innerText).toList(),
-        languageSource: sense
-            .findElements('lsource')
-            .map(
-              (e) => LanguageSource(
-                language: e.getAttribute('xml:lang') ?? 'eng',
-                phrase: e.innerText.isNotEmpty ? e.innerText : null,
-                fullyDescribesSense: e.getAttribute('ls_type') == 'part',
-                constructedFromSmallerWords: e.getAttribute('ls_wasei') == 'y',
-              ),
-            )
-            .toList(),
         glossary: sense
             .findElements('gloss')
             .map(
@@ -188,6 +177,17 @@ List<Entry> parseJMDictData(XmlElement root) {
         entryId: entryId,
         kanji: kanjiEls,
         readings: readingEls,
+        languageSource: entry
+            .findElements('lsource')
+            .map(
+              (e) => LanguageSource(
+                language: e.getAttribute('xml:lang') ?? 'eng',
+                phrase: e.innerText.isNotEmpty ? e.innerText : null,
+                fullyDescribesSense: e.getAttribute('ls_type') != 'part',
+                constructedFromSmallerWords: e.getAttribute('ls_wasei') == 'y',
+              ),
+            )
+            .toList(),
         info: entry.findElements('info').map((e) => e.innerText).toList(),
         senses: senses,
       ),

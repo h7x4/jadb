@@ -2,7 +2,6 @@ import 'package:jadb/models/jmdict/jmdict_dialect.dart';
 import 'package:jadb/models/jmdict/jmdict_field.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_pos.dart';
-import 'package:jadb/models/word_search/word_search_sense_language_source.dart';
 import 'package:jadb/models/word_search/word_search_xref_entry.dart';
 
 class WordSearchSense {
@@ -39,11 +38,6 @@ class WordSearchSense {
   /// Extra information about the sense.
   final List<String> info;
 
-  // TODO: there is a lot more info to collect in the languageSource data
-
-  /// Information about the the origin of the word, if loaned from another language.
-  final List<WordSearchSenseLanguageSource> languageSource;
-
   // TODO: add example sentences
 
   const WordSearchSense({
@@ -58,7 +52,6 @@ class WordSearchSense {
     required this.dialects,
     required this.misc,
     required this.info,
-    required this.languageSource,
   });
 
   bool get isEmpty =>
@@ -72,8 +65,7 @@ class WordSearchSense {
       fields.isEmpty &&
       dialects.isEmpty &&
       misc.isEmpty &&
-      info.isEmpty &&
-      languageSource.isEmpty;
+      info.isEmpty;
 
   Map<String, dynamic> toJson() => {
     'englishDefinitions': englishDefinitions,
@@ -87,7 +79,6 @@ class WordSearchSense {
     'dialects': dialects.map((e) => e.toJson()).toList(),
     'misc': misc.map((e) => e.toJson()).toList(),
     'info': info,
-    'languageSource': languageSource.map((e) => e.toJson()).toList(),
   };
 
   factory WordSearchSense.fromJson(Map<String, dynamic> json) =>
@@ -117,8 +108,5 @@ class WordSearchSense {
             .map((e) => JMdictMisc.fromJson(e))
             .toList(),
         info: List<String>.from(json['info']),
-        languageSource: (json['languageSource'] as List)
-            .map((e) => WordSearchSenseLanguageSource.fromJson(e))
-            .toList(),
       );
 }

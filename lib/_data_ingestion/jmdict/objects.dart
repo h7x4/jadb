@@ -124,7 +124,6 @@ class Sense extends SQLWritable {
   final List<String> dialects;
   final List<String> fields;
   final List<String> info;
-  final List<LanguageSource> languageSource;
   final List<Glossary> glossary;
   final List<String> misc;
   final List<String> pos;
@@ -139,7 +138,6 @@ class Sense extends SQLWritable {
     this.dialects = const [],
     this.fields = const [],
     this.info = const [],
-    this.languageSource = const [],
     this.glossary = const [],
     this.misc = const [],
     this.pos = const [],
@@ -157,7 +155,6 @@ class Sense extends SQLWritable {
       dialects.isEmpty &&
       fields.isEmpty &&
       info.isEmpty &&
-      languageSource.isEmpty &&
       glossary.isEmpty &&
       misc.isEmpty &&
       pos.isEmpty &&
@@ -171,6 +168,7 @@ class Entry extends SQLWritable {
   final int entryId;
   final List<KanjiElement> kanji;
   final List<ReadingElement> readings;
+  final List<LanguageSource> languageSource;
   final List<String> info;
   final List<Sense> senses;
 
@@ -178,6 +176,7 @@ class Entry extends SQLWritable {
     required this.entryId,
     required this.kanji,
     required this.readings,
+    this.languageSource = const [],
     this.info = const [],
     required this.senses,
   });

@@ -6,10 +6,10 @@ import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_pos.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_language_source.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
 import 'package:jadb/models/word_search/word_search_sense.dart';
-import 'package:jadb/models/word_search/word_search_sense_language_source.dart';
 import 'package:jadb/models/word_search/word_search_sources.dart';
 import 'package:jadb/models/word_search/word_search_xref_entry.dart';
 import 'package:jadb/search/word_search/data_query.dart';
@@ -71,7 +71,6 @@ List<WordSearchResult> regroupWordSearchResults({
       senseFields: linearWordQueryData.senseFields,
       senseGlossaries: linearWordQueryData.senseGlossaries,
       senseInfos: linearWordQueryData.senseInfos,
-      senseLanguageSources: linearWordQueryData.senseLanguageSources,
       senseMiscs: linearWordQueryData.senseMiscs,
       sensePOSs: linearWordQueryData.sensePOSs,
       senseRestrictedToKanjis: linearWordQueryData.senseRestrictedToKanjis,
@@ -93,6 +92,18 @@ List<WordSearchResult> regroupWordSearchResults({
         kanjiInfo: entryReadingElementsGrouped.kanjiInfos,
         readingInfo: entryReadingElementsGrouped.readingInfos,
         senses: entrySensesGrouped,
+        languageSource: linearWordQueryData.entryLanguageSources
+            .where((element) => element['entryId'] == scoredEntryId.entryId)
+            .map(
+              (e) => WordSearchLanguageSource(
+                language: e['language'] as String,
+                phrase: e['phrase'] as String?,
+                fullyDescribesSense: e['fullyDescribesSense'] == 1,
+                constructedFromSmallerWords:
+                    e['constructedFromSmallerWords'] == 1,
+              ),
+            )
+            .toList(),
         info: linearWordQueryData.entryInfos
             .where((element) => element['entryId'] == scoredEntryId.entryId)
             .map((e) => e['info'] as String)
@@ -233,7 +244,6 @@ List<WordSearchSense> _regroupSenses({
   required List<Map<String, Object?>> senseFields,
   required List<Map<String, Object?>> senseGlossaries,
   required List<Map<String, Object?>> senseInfos,
-  required List<Map<String, Object?>> senseLanguageSources,
   required List<Map<String, Object?>> senseMiscs,
   required List<Map<String, Object?>> sensePOSs,
   required List<Map<String, Object?>> senseRestrictedToKanjis,
@@ -258,9 +268,6 @@ List<WordSearchSense> _regroupSenses({
     (element) => element['senseId'] as int,
   );
   final groupedSenseInfos = senseInfos.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseLanguageSources = senseLanguageSources.groupListsBy(
     (element) => element['senseId'] as int,
   );
   final groupedSenseMiscs = senseMiscs.groupListsBy(
@@ -290,7 +297,6 @@ List<WordSearchSense> _regroupSenses({
     final fields = groupedSenseFields[senseId] ?? [];
     final glossaries = groupedSenseGlossaries[senseId] ?? [];
     final infos = groupedSenseInfos[senseId] ?? [];
-    final languageSources = groupedSenseLanguageSources[senseId] ?? [];
     final miscs = groupedSenseMiscs[senseId] ?? [];
     final pos = groupedSensePOSs[senseId] ?? [];
     final restrictedToKanjis = groupedSenseRestrictedToKanjis[senseId] ?? [];
@@ -321,17 +327,6 @@ List<WordSearchSense> _regroupSenses({
           .toList(),
       misc: miscs.map((e) => JMdictMisc.fromId(e['misc'] as String)).toList(),
       info: infos.map((e) => e['info'] as String).toList(),
-      languageSource: languageSources
-          .map(
-            (e) => WordSearchSenseLanguageSource(
-              language: e['language'] as String,
-              phrase: e['phrase'] as String?,
-              fullyDescribesSense: e['fullyDescribesSense'] == 1,
-              constructedFromSmallerWords:
-                  e['constructedFromSmallerWords'] == 1,
-            ),
-          )
-          .toList(),
     );
 
     result.add(resultSense);

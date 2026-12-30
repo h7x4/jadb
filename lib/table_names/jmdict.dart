@@ -2,6 +2,7 @@ abstract class JMdictTableNames {
   static const String version = 'JMdict_Version';
   static const String entry = 'JMdict_Entry';
   static const String entryInfo = 'JMdict_EntryInfo';
+  static const String entryLanguageSource = 'JMdict_EntryLanguageSource';
   static const String kanjiElement = 'JMdict_KanjiElement';
   static const String kanjiInfo = 'JMdict_KanjiElementInfo';
   static const String readingElement = 'JMdict_ReadingElement';
@@ -16,7 +17,6 @@ abstract class JMdictTableNames {
   static const String senseInfo = 'JMdict_SenseInfo';
   static const String senseMisc = 'JMdict_SenseMisc';
   static const String sensePOS = 'JMdict_SensePOS';
-  static const String senseLanguageSource = 'JMdict_SenseLanguageSource';
   static const String senseRestrictedToKanji = 'JMdict_SenseRestrictedToKanji';
   static const String senseRestrictedToReading =
       'JMdict_SenseRestrictedToReading';
@@ -27,6 +27,7 @@ abstract class JMdictTableNames {
     version,
     entry,
     entryInfo,
+    entryLanguageSource,
     kanjiElement,
     kanjiInfo,
     readingElement,
@@ -41,7 +42,6 @@ abstract class JMdictTableNames {
     senseInfo,
     senseMisc,
     sensePOS,
-    senseLanguageSource,
     senseRestrictedToKanji,
     senseRestrictedToReading,
     senseSeeAlso,

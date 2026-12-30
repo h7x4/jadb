@@ -49,6 +49,15 @@ CREATE TABLE "JMdict_Entry" (
   "entryId" INTEGER PRIMARY KEY
 );
 
+CREATE TABLE "JMdict_EntryLanguageSource" (
+  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "language" CHAR(3) NOT NULL DEFAULT "eng",
+  "phrase" TEXT,
+  "fullyDescribesSense" BOOLEAN NOT NULL DEFAULT TRUE,
+  "constructedFromSmallerWords" BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE("entryId", "language", "phrase")
+);
+
 CREATE TABLE "JMdict_EntryInfo" (
   "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
   "info" TEXT NOT NULL,
@@ -215,15 +224,6 @@ CREATE TABLE "JMdict_SenseMisc" (
   "misc" TEXT NOT NULL REFERENCES "JMdict_InfoMisc"("id"),
   PRIMARY KEY ("senseId", "misc")
 ) WITHOUT ROWID;
-
-CREATE TABLE "JMdict_SenseLanguageSource" (
-  "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
-  "language" CHAR(3) NOT NULL DEFAULT "eng",
-  "phrase" TEXT,
-  "fullyDescribesSense" BOOLEAN NOT NULL DEFAULT TRUE,
-  "constructedFromSmallerWords" BOOLEAN NOT NULL DEFAULT FALSE,
-  UNIQUE("senseId", "language", "phrase")
-);
 
 CREATE TABLE "JMdict_SenseDialect" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
