@@ -290,14 +290,16 @@ Future<List<Map<String, Object?>>> _kanjielementinfosQuery(
 
 // Xref queries
 
-Future<LinearWordQueryData> _xrefdataQuery(
+Future<LinearWordQueryData?> _xrefdataQuery(
   DatabaseExecutor connection,
   List<Map<String, Object?>> xrefs,
-) => fetchLinearWordQueryData(
-  connection,
-  xrefs.map((xref) => xref['xrefEntryId'] as int).toList(),
-  fetchXrefData: false,
-);
+) async => xrefs.isEmpty
+    ? null
+    : fetchLinearWordQueryData(
+        connection,
+        xrefs.map((xref) => xref['xrefEntryId'] as int).toList(),
+        fetchXrefData: false,
+      );
 
 // Full query
 
