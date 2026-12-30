@@ -7,11 +7,11 @@ import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_pos.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_language_source.dart';
 import 'package:jadb/models/word_search/word_search_match_span.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
 import 'package:jadb/models/word_search/word_search_sense.dart';
-import 'package:jadb/models/word_search/word_search_sense_language_source.dart';
 import 'package:jadb/models/word_search/word_search_sources.dart';
 import 'package:jadb/models/word_search/word_search_xref_entry.dart';
 import 'package:test/test.dart';
@@ -60,6 +60,8 @@ WordSearchResult _buildNestedXrefResult() => WordSearchResult(
   kanjiInfo: const {},
   readingInfo: const {},
   senses: const [],
+  languageSource: const [],
+  info: const [],
   jlptLevel: JlptLevel.none,
   sources: const WordSearchSources(jmdict: true, jmnedict: false),
 );
@@ -98,14 +100,6 @@ WordSearchSense _buildSense() => WordSearchSense(
   dialects: [JMdictDialect.kansai],
   misc: [JMdictMisc.onlyKana, JMdictMisc.rare],
   info: ['Typically written using kana alone.'],
-  languageSource: const [
-    WordSearchSenseLanguageSource(
-      language: 'por',
-      phrase: 'canoa',
-      fullyDescribesSense: false,
-      constructedFromSmallerWords: true,
-    ),
-  ],
 );
 
 WordSearchResult _buildWordSearchResult({
@@ -121,6 +115,15 @@ WordSearchResult _buildWordSearchResult({
   kanjiInfo: {'仮名': JMdictKanjiInfo.rK, '仮': JMdictKanjiInfo.ateji},
   readingInfo: {'かな': JMdictReadingInfo.gikun, 'カナ': JMdictReadingInfo.rk},
   senses: [_buildSense()],
+  languageSource: const [
+    WordSearchLanguageSource(
+      language: 'por',
+      phrase: 'canoa',
+      fullyDescribesSense: false,
+      constructedFromSmallerWords: true,
+    ),
+  ],
+  info: ['Derived from 仮名.'],
   jlptLevel: JlptLevel.n5,
   sources: const WordSearchSources(jmdict: true, jmnedict: true),
   matchSpans: matchSpans,
@@ -206,15 +209,15 @@ void main() {
     expect(restored.toJson(), equals(ruby.toJson()));
   });
 
-  test('WordSearchSenseLanguageSource JSON serialization roundtrip', () {
-    const source = WordSearchSenseLanguageSource(
+  test('WordSearchLanguageSource JSON serialization roundtrip', () {
+    const source = WordSearchLanguageSource(
       language: 'por',
       phrase: 'canoa',
       fullyDescribesSense: false,
       constructedFromSmallerWords: true,
     );
 
-    final restored = WordSearchSenseLanguageSource.fromJson(
+    final restored = WordSearchLanguageSource.fromJson(
       _roundTripMap(source.toJson()),
     );
 

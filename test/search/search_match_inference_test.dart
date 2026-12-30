@@ -17,6 +17,8 @@ void main() {
       readingInfo: {},
       japanese: [WordSearchRuby(base: '仮名')],
       senses: [],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -42,6 +44,8 @@ void main() {
       readingInfo: {},
       japanese: [WordSearchRuby(base: '仮名')],
       senses: [],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -67,6 +71,8 @@ void main() {
       readingInfo: {},
       japanese: [WordSearchRuby(base: 'ありがとう')],
       senses: [],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -92,6 +98,8 @@ void main() {
       readingInfo: {},
       japanese: [WordSearchRuby(base: '仮名', furigana: 'かな')],
       senses: [],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -123,7 +131,6 @@ void main() {
           englishDefinitions: ['kana'],
           fields: [],
           info: [],
-          languageSource: [],
           misc: [],
           partsOfSpeech: [],
           restrictedToKanji: [],
@@ -132,6 +139,8 @@ void main() {
           synonyms: [],
         ),
       ],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -163,7 +172,6 @@ void main() {
           englishDefinitions: ['kana', 'the kana'],
           fields: [],
           info: [],
-          languageSource: [],
           misc: [],
           partsOfSpeech: [],
           restrictedToKanji: [],
@@ -172,6 +180,8 @@ void main() {
           synonyms: [],
         ),
       ],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -210,7 +220,6 @@ void main() {
           englishDefinitions: ['kana'],
           fields: [],
           info: [],
-          languageSource: [],
           misc: [],
           partsOfSpeech: [],
           restrictedToKanji: [],
@@ -219,6 +228,8 @@ void main() {
           synonyms: [],
         ),
       ],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
@@ -237,6 +248,8 @@ void main() {
       readingInfo: {},
       japanese: [WordSearchRuby(base: 'ああ')],
       senses: [],
+      languageSource: [],
+      info: [],
       sources: WordSearchSources.empty(),
     );
 
