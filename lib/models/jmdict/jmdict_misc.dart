@@ -41,7 +41,7 @@ enum JMdictMisc {
   object(id: 'obj', description: 'object'),
   obsolete(id: 'obs', description: 'obsolete term'),
   onomatopoeic(id: 'on-mim', description: 'onomatopoeic or mimetic word'),
-  organizationName(id: 'organization', description: 'organization name'),
+  organizationName(id: 'org', description: 'organization name'),
   other(id: 'oth', description: 'other'),
   personName(id: 'person', description: 'full name of a particular person'),
   placeName(id: 'place', description: 'place name'),

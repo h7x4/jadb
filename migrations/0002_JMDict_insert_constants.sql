@@ -156,7 +156,7 @@ INSERT INTO "JMdict_InfoMisc"("id", "description") VALUES
   ('obj', 'object'),
   ('obs', 'obsolete term'),
   ('on-mim', 'onomatopoeic or mimetic word'),
-  ('organization', 'organization name'),
+  ('org', 'organization name'),
   ('oth', 'other'),
   ('person', 'full name of a particular person'),
   ('place', 'place name'),
