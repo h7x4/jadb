@@ -1,6 +1,7 @@
 CREATE TABLE "XREF__KANJIDIC_Radical__RADKFILE"(
   "radicalId" INTEGER NOT NULL CHECK ("radicalId" BETWEEN 1 AND 214),
-  "radicalSymbol" CHAR(1) UNIQUE NOT NULL REFERENCES "RADKFILE"("radical"),
+  -- NOTE: These are Kangxi radicals, cannot be 1-1 mapped to RADKFILE
+  "radicalSymbol" CHAR(1) UNIQUE NOT NULL,
   PRIMARY KEY ("radicalId", "radicalSymbol")
 ) WITHOUT ROWID;
 
