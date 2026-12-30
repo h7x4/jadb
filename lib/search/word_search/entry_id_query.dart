@@ -37,7 +37,8 @@ String _filterFTSSensitiveCharacters(String word) {
       .replaceAll('(', '')
       .replaceAll(')', '')
       .replaceAll('^', '')
-      .replaceAll('"', '');
+      .replaceAll('"', '')
+      .replaceAll('＂', '');
 }
 
 (String, List<Object?>) _kanjiReadingTemplate(
