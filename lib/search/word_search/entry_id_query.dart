@@ -76,7 +76,7 @@ String _filterFTSSensitiveCharacters(String word) {
               AS "score"
             ${fuzzyKana ? 'FROM "${tableName}FTS" JOIN "$tableName" USING ("elementId")' : 'FROM "$tableName"'}
             LEFT JOIN "JMdict_EntryScore" USING ("elementId")
-            ${fuzzyKana ? 'WHERE "${tableName}FTS"."reading" MATCH normalize_jp(?1) || \'*\'' : 'WHERE "$tableName"."reading" LIKE \'?1\' || \'%\''}
+            ${fuzzyKana ? 'WHERE "${tableName}FTS"."reading" MATCH normalize_jp(?1) || \'*\'' : 'WHERE "$tableName"."reading" LIKE ?1 || \'%\''}
           ),
           non_fts_results AS (
             SELECT DISTINCT
