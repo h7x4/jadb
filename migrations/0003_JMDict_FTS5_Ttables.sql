@@ -61,3 +61,37 @@ BEGIN
   INSERT INTO "JMdict_ReadingElementFTS"("JMdict_ReadingElementFTS", "rowid", "reading")
   VALUES ('delete', OLD."elementId", split_chars(normalize_jp(OLD."reading")));
 END;
+
+-- Every gloss is a separate row, with `senseId * 100 + orderNum` as its rowid.
+
+CREATE VIRTUAL TABLE "JMdict_SenseGlossaryFTS" USING FTS5(
+  "phrase",
+  content = '',
+  columnsize = 0,
+  tokenize = "unicode61 remove_diacritics 2 tokenchars '+#'"
+);
+
+CREATE TRIGGER "JMdict_SenseGlossary_InsertFTS"
+AFTER INSERT ON "JMdict_SenseGlossary"
+BEGIN
+  INSERT INTO "JMdict_SenseGlossaryFTS"("rowid", "phrase")
+  VALUES (NEW."senseId" * 100 + NEW."orderNum", NEW."phrase");
+END;
+
+CREATE TRIGGER "JMdict_SenseGlossary_UpdateFTS"
+AFTER UPDATE OF "senseId", "orderNum", "phrase"
+ON "JMdict_SenseGlossary"
+BEGIN
+  INSERT INTO "JMdict_SenseGlossaryFTS"("JMdict_SenseGlossaryFTS", "rowid", "phrase")
+  VALUES ('delete', OLD."senseId" * 100 + OLD."orderNum", OLD."phrase");
+
+  INSERT INTO "JMdict_SenseGlossaryFTS"("rowid", "phrase")
+  VALUES (NEW."senseId" * 100 + NEW."orderNum", NEW."phrase");
+END;
+
+CREATE TRIGGER "JMdict_SenseGlossary_DeleteFTS"
+AFTER DELETE ON "JMdict_SenseGlossary"
+BEGIN
+  INSERT INTO "JMdict_SenseGlossaryFTS"("JMdict_SenseGlossaryFTS", "rowid", "phrase")
+  VALUES ('delete', OLD."senseId" * 100 + OLD."orderNum", OLD."phrase");
+END;

@@ -61,15 +61,19 @@ String _filterFTSSensitiveCharacters(String word) {
     'Offset should only be used with pageSize set',
   );
 
+  final ftsTableName = tableName == JMdictTableNames.kanjiElement
+      ? JMdictTableNames.kanjiElementFTS
+      : JMdictTableNames.readingElementFTS;
+
   final args = [_filterFTSSensitiveCharacters(word), ?pageSize, ?offset];
 
   final matches =
       '''
         FROM "$tableName"
-        LEFT JOIN "JMdict_EntryScore" USING ("elementId", "entryId")
+        LEFT JOIN "${JMdictTableNames.entryScore}" USING ("elementId", "entryId")
         WHERE "elementId" IN (
           SELECT "rowid"
-          FROM "${tableName}FTS"
+          FROM "$ftsTableName"
           WHERE "reading" MATCH '"' || split_chars(normalize_jp(?1)) || '"'
         )
         ${fuzzyKana ? '' : '''AND "reading" LIKE '%' || ?1 || '%' '''}
@@ -188,6 +192,8 @@ Future<int> _queryKanaCount(
       .then((result) => result.firstOrNull?['count'] as int? ?? 0);
 }
 
+String _englishFTSPhrase(String word) => '"${word.replaceAll('"', '""')}" *';
+
 Future<List<ScoredEntryId>> _queryEnglish(
   DatabaseExecutor connection,
   String word,
@@ -203,26 +209,31 @@ Future<List<ScoredEntryId>> _queryEnglish(
 
   final result = await connection.rawQuery(
     '''
-    SELECT
-      "${JMdictTableNames.sense}"."entryId",
-      COALESCE(MAX("JMdict_EntryScore"."score"), 0)
-      + (("${JMdictTableNames.senseGlossary}"."phrase" = ?1 AND "${JMdictTableNames.sense}"."orderNum" = 0) * 50)
-      + (("${JMdictTableNames.senseGlossary}"."phrase" = ?1 AND "${JMdictTableNames.sense}"."orderNum" = 1) * 30)
-      + (("${JMdictTableNames.senseGlossary}"."phrase" = ?1 AND "${JMdictTableNames.sense}"."orderNum" > 1) * 20)
-      as "score"
-    FROM "${JMdictTableNames.senseGlossary}"
-    JOIN "${JMdictTableNames.sense}" USING ("senseId")
-    LEFT JOIN "JMdict_EntryScore" USING ("entryId")
-    WHERE "${JMdictTableNames.senseGlossary}"."phrase" LIKE ?2
-    GROUP BY "${JMdictTableNames.sense}"."entryId"
-    ORDER BY
-      "score" DESC,
-      "${JMdictTableNames.sense}"."entryId" ASC
-    ${pageSize != null ? 'LIMIT ?3' : ''}
-    ${offset != null ? 'OFFSET ?4' : ''}
-  '''
-        .trim(),
-    [word, '%${word.replaceAll('%', '')}%', ?pageSize, ?offset],
+      SELECT
+        "entryId",
+        MAX(
+          CASE
+            WHEN "phrase" <> ?1 THEN 0
+            WHEN "${JMdictTableNames.sense}"."orderNum" = 0 THEN 50
+            WHEN "${JMdictTableNames.sense}"."orderNum" = 1 THEN 30
+            ELSE 20
+          END
+          + COALESCE("score", 0)
+        ) AS "score"
+      FROM "${JMdictTableNames.senseGlossary}"
+      JOIN "${JMdictTableNames.sense}" USING ("senseId")
+      LEFT JOIN "${JMdictTableNames.entryScore}" USING ("entryId")
+      WHERE ("senseId", "${JMdictTableNames.senseGlossary}"."orderNum") IN (
+        SELECT "rowid" / 100, "rowid" % 100
+        FROM "${JMdictTableNames.senseGlossaryFTS}"
+        WHERE "phrase" MATCH ?2
+      )
+      GROUP BY "entryId"
+      ORDER BY "score" DESC, "entryId" ASC
+      ${pageSize != null ? 'LIMIT ?' : ''}
+      ${offset != null ? 'OFFSET ?' : ''}
+    ''',
+    [word, _englishFTSPhrase(word), ?pageSize, ?offset],
   );
 
   return result
@@ -233,14 +244,11 @@ Future<List<ScoredEntryId>> _queryEnglish(
 Future<int> _queryEnglishCount(DatabaseExecutor connection, String word) async {
   final result = await connection.rawQuery(
     '''
-      SELECT
-        COUNT(DISTINCT "${JMdictTableNames.sense}"."entryId") AS "count"
-      FROM "${JMdictTableNames.senseGlossary}"
-      JOIN "${JMdictTableNames.sense}" USING ("senseId")
-      WHERE "${JMdictTableNames.senseGlossary}"."phrase" LIKE ?
-    '''
-        .trim(),
-    ['%$word%'],
+      SELECT COUNT(DISTINCT "rowid" / 10000) AS "count"
+      FROM "${JMdictTableNames.senseGlossaryFTS}"
+      WHERE "phrase" MATCH ?
+    ''',
+    [_englishFTSPhrase(word)],
   );
 
   return result.first['count'] as int;
