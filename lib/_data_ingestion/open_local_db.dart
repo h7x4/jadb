@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:jadb/search.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+/// Opens a local copy of the database.
+///
+/// [readWrite] is meant for building the database, trades crash safety for write speed.
 Future<Database> openLocalDb({
   String? libsqlitePath,
   String? jadbPath,
   bool readWrite = false,
   bool verifyTablesExist = true,
-  bool walMode = false,
 }) async {
   jadbPath ??= Platform.environment['JADB_PATH'];
   jadbPath ??= Directory.current.uri.resolve('jadb.sqlite').path;
@@ -23,8 +25,9 @@ Future<Database> openLocalDb({
     jadbPath,
     options: OpenDatabaseOptions(
       onConfigure: (db) async {
-        if (walMode) {
-          await db.execute('PRAGMA journal_mode = WAL');
+        if (readWrite) {
+          await db.execute('PRAGMA synchronous = OFF');
+          await db.execute('PRAGMA journal_mode = OFF');
         }
         await db.execute('PRAGMA foreign_keys = ON');
       },
