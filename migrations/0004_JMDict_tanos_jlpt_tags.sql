@@ -19,5 +19,4 @@ CREATE TABLE "JMdict_JLPTTag" (
   PRIMARY KEY ("entryId", "jlptLevel")
 ) WITHOUT ROWID;
 
-CREATE INDEX "JMdict_JLPTTag_byEntryId" ON "JMdict_JLPTTag"("entryId");
 CREATE INDEX "JMdict_JLPTTag_byJlptLevel" ON "JMdict_JLPTTag"("jlptLevel");

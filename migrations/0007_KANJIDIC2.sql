@@ -41,8 +41,6 @@ CREATE TABLE "KANJIDIC_Codepoint" (
   PRIMARY KEY ("kanji", "type")
 ) WITHOUT ROWID;
 
-CREATE INDEX "KANJIDIC_Codepoint_byCharacter" ON "KANJIDIC_Codepoint"("kanji");
-
 CREATE TABLE "KANJIDIC_Radical" (
   "kanji" CHAR(1) NOT NULL PRIMARY KEY REFERENCES "KANJIDIC_Character"("literal"),
   "radicalId" INTEGER NOT NULL CHECK ("radicalId" BETWEEN 1 AND 214)
@@ -60,8 +58,6 @@ CREATE TABLE "KANJIDIC_RadicalName" (
   "name" TEXT NOT NULL,
   PRIMARY KEY("radicalId", "name")
 ) WITHOUT ROWID;
-
-CREATE INDEX "KANJIDIC_RadicalName_byRadicalId" ON "KANJIDIC_RadicalName"("radicalId");
 
 CREATE TABLE "KANJIDIC_StrokeMiscount" (
   "kanji" CHAR(1) NOT NULL REFERENCES "KANJIDIC_Character"("literal"),
@@ -128,9 +124,6 @@ CREATE TABLE "_KANJIDIC_DictionaryReference_Moro" (
   "page" INTEGER
 ) WITHOUT ROWID;
 
-CREATE INDEX "KANJIDIC_DictionaryReference_byPart1" ON "_KANJIDIC_DictionaryReference_Part1"("kanji", "ref", "type");
-CREATE INDEX "KANJIDIC_DictionaryReference_byMoro" ON "_KANJIDIC_DictionaryReference_Moro"("kanji", "ref", "volume", "page");
-
 CREATE VIEW "KANJIDIC_DictionaryReference" AS
 SELECT "kanji", "ref", "type", NULL AS "volume", NULL AS "page" FROM "_KANJIDIC_DictionaryReference_Part1"
 UNION
@@ -163,7 +156,6 @@ CREATE TABLE "KANJIDIC_Kunyomi" (
   PRIMARY KEY ("kanji", "yomi")
 ) WITHOUT ROWID;
 
-CREATE INDEX "KANJIDIC_Kunyomi_byKanji_byOrderNum" ON "KANJIDIC_Kunyomi"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Kunyomi_byYomi" ON "KANJIDIC_Kunyomi"("yomi");
 
 CREATE TABLE "KANJIDIC_Onyomi" (
@@ -176,7 +168,6 @@ CREATE TABLE "KANJIDIC_Onyomi" (
   PRIMARY KEY ("kanji", "yomi")
 ) WITHOUT ROWID;
 
-CREATE INDEX "KANJIDIC_Onyomi_byKanji_byOrderNum" ON "KANJIDIC_Onyomi"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Onyomi_byYomi" ON "KANJIDIC_Onyomi"("yomi");
 
 CREATE TABLE "KANJIDIC_Meaning" (
@@ -188,7 +179,6 @@ CREATE TABLE "KANJIDIC_Meaning" (
   PRIMARY KEY ("kanji", "language", "meaning")
 ) WITHOUT ROWID;
 
-CREATE INDEX "KANJIDIC_Meaning_byKanji_byOrderNum" ON "KANJIDIC_Meaning"("kanji", "orderNum");
 CREATE INDEX "KANJIDIC_Meaning_byMeaning" ON "KANJIDIC_Meaning"("meaning");
 
 CREATE TABLE "KANJIDIC_Nanori" (

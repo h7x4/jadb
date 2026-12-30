@@ -12,10 +12,7 @@ CREATE TABLE "JMdict_EntryScore" (
   FOREIGN KEY ("entryId") REFERENCES "JMdict_Entry"("entryId")
 ) WITHOUT ROWID;
 
-CREATE INDEX "JMdict_EntryScore_byElementId_byScore" ON "JMdict_EntryScore"("elementId", "score");
-CREATE INDEX "JMdict_EntryScore_byScore" ON "JMdict_EntryScore"("score");
-
-CREATE INDEX "JMdict_EntryScore_byCommon" ON "JMdict_EntryScore"("common") WHERE "common" = TRUE;
+CREATE INDEX "JMdict_EntryScore_byEntryId_byScore_byCommon" ON "JMdict_EntryScore"("entryId", "score", "common");
 
 -- NOTE: these views are deduplicated in order not to perform an unnecessary
 --       UNION on every trigger

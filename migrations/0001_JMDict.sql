@@ -83,7 +83,6 @@ CREATE TABLE "JMdict_KanjiElement" (
 ) WITHOUT ROWID;
 
 CREATE INDEX "JMdict_KanjiElement_byReading" ON "JMdict_KanjiElement"("reading");
-CREATE INDEX "JMdict_KanjiElement_byNormalizedReading" ON "JMdict_KanjiElement"(normalize_jp("reading"));
 
 CREATE TABLE "JMdict_KanjiElementInfo" (
   "elementId" INTEGER NOT NULL REFERENCES "JMdict_KanjiElement"("elementId"),
@@ -109,7 +108,6 @@ CREATE TABLE "JMdict_ReadingElement" (
 ) WITHOUT ROWID;
 
 CREATE INDEX "JMdict_ReadingElement_byReading" ON "JMdict_ReadingElement"("reading");
-CREATE INDEX "JMdict_ReadingElement_byNormalizedReading" ON "JMdict_ReadingElement"(normalize_jp("reading"));
 
 CREATE TABLE "JMdict_ReadingElementRestriction" (
   "elementId" INTEGER NOT NULL REFERENCES "JMdict_ReadingElement"("elementId"),
@@ -198,12 +196,6 @@ CREATE TABLE "JMdict_SenseSynonym" (
 
   PRIMARY KEY ("senseId", "xrefEntryId", "synonymSense")
 );
-
--- These cross references are going to be mostly accessed from a sense
--- This will speed up the join.
-CREATE INDEX "JMdict_SenseSeeAlso_bySenseId" ON "JMdict_SenseSeeAlso"("senseId");
-CREATE INDEX "JMdict_SenseAntonym_bySenseId" ON "JMdict_SenseAntonym"("senseId");
-CREATE INDEX "JMdict_SenseSynonym_bySenseId" ON "JMdict_SenseSynonym"("senseId");
 
 CREATE TABLE "JMdict_SensePOS" (
   "senseId" INTEGER NOT NULL REFERENCES "JMdict_Sense"("senseId"),
