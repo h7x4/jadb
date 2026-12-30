@@ -93,6 +93,10 @@ List<WordSearchResult> regroupWordSearchResults({
         kanjiInfo: entryReadingElementsGrouped.kanjiInfos,
         readingInfo: entryReadingElementsGrouped.readingInfos,
         senses: entrySensesGrouped,
+        info: linearWordQueryData.entryInfos
+            .where((element) => element['entryId'] == scoredEntryId.entryId)
+            .map((e) => e['info'] as String)
+            .toList(),
         jlptLevel: jlptLevel,
         sources: const WordSearchSources(jmdict: true, jmnedict: false),
       ),

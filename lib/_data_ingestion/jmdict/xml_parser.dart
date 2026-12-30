@@ -188,6 +188,7 @@ List<Entry> parseJMDictData(XmlElement root) {
         entryId: entryId,
         kanji: kanjiEls,
         readings: readingEls,
+        info: entry.findElements('info').map((e) => e.innerText).toList(),
         senses: senses,
       ),
     );

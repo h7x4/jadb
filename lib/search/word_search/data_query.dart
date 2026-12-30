@@ -8,6 +8,7 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> kanjiElements;
   final List<Map<String, Object?>> jlptTags;
   final List<Map<String, Object?>> commonEntries;
+  final List<Map<String, Object?>> entryInfos;
   final List<Map<String, Object?>> senseAntonyms;
   final List<Map<String, Object?>> senseDialects;
   final List<Map<String, Object?>> senseFields;
@@ -35,6 +36,7 @@ class LinearWordQueryData {
     required this.kanjiElements,
     required this.jlptTags,
     required this.commonEntries,
+    required this.entryInfos,
     required this.senseAntonyms,
     required this.senseDialects,
     required this.senseFields,
@@ -100,6 +102,15 @@ Future<List<Map<String, Object?>>> _commonentriesQuery(
   List<int> entryIds,
 ) => connection.query(
   'JMdict_EntryCommon',
+  where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
+  whereArgs: entryIds,
+);
+
+Future<List<Map<String, Object?>>> _entryinfosQuery(
+  DatabaseExecutor connection,
+  List<int> entryIds,
+) => connection.query(
+  JMdictTableNames.entryInfo,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
 );
@@ -299,6 +310,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
   late final List<Map<String, Object?>> kanjiElements;
   late final List<Map<String, Object?>> jlptTags;
   late final List<Map<String, Object?>> commonEntries;
+  late final List<Map<String, Object?>> entryInfos;
 
   await Future.wait([
     _sensesQuery(connection, entryIds).then((value) => senses = value),
@@ -315,6 +327,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
       connection,
       entryIds,
     ).then((value) => commonEntries = value),
+    _entryinfosQuery(connection, entryIds).then((value) => entryInfos = value),
   ]);
 
   final senseIds = senses.map((sense) => sense['senseId'] as int).toList();
@@ -442,6 +455,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     kanjiElements: kanjiElements,
     jlptTags: jlptTags,
     commonEntries: commonEntries,
+    entryInfos: entryInfos,
     senseAntonyms: senseAntonyms,
     senseDialects: senseDialects,
     senseFields: senseFields,

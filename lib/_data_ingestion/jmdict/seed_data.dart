@@ -26,6 +26,10 @@ Future<void> seedJMDictData(List<Entry> entries, Database db) async {
   for (final e in entries) {
     b.insert(JMdictTableNames.entry, e.sqlValue);
 
+    for (final i in e.info) {
+      b.insert(JMdictTableNames.entryInfo, {'entryId': e.entryId, 'info': i});
+    }
+
     for (final k in e.kanji) {
       b.insert(JMdictTableNames.kanjiElement, k.sqlValue);
 

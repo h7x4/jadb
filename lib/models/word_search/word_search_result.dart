@@ -32,6 +32,9 @@ class WordSearchResult {
   /// The meanings of the word, including parts of speech and other information.
   final List<WordSearchSense> senses;
 
+  /// Extra notes about the entry
+  final List<String> info;
+
   /// The JLPT level of the word.
   final JlptLevel jlptLevel;
 
@@ -90,6 +93,7 @@ class WordSearchResult {
     required this.kanjiInfo,
     required this.readingInfo,
     required this.senses,
+    required this.info,
     required this.jlptLevel,
     required this.sources,
     this.matchSpans,
@@ -105,6 +109,7 @@ class WordSearchResult {
       (key, value) => MapEntry(key, value.toJson()),
     ),
     'senses': senses.map((e) => e.toJson()).toList(),
+    'info': info,
     'jlptLevel': jlptLevel.toJson(),
     'sources': sources.toJson(),
   };
@@ -126,6 +131,7 @@ class WordSearchResult {
         senses: (json['senses'] as List<dynamic>)
             .map((e) => WordSearchSense.fromJson(e))
             .toList(),
+        info: List<String>.from(json['info']),
         jlptLevel: JlptLevel.fromJson(json['jlptLevel'] as Object?),
         sources: WordSearchSources.fromJson(json['sources']),
       );
@@ -138,6 +144,7 @@ class WordSearchResult {
     kanjiInfo: {},
     readingInfo: {},
     senses: [],
+    info: [],
     jlptLevel: JlptLevel.none,
     sources: WordSearchSources.empty(),
   );

@@ -171,12 +171,14 @@ class Entry extends SQLWritable {
   final int entryId;
   final List<KanjiElement> kanji;
   final List<ReadingElement> readings;
+  final List<String> info;
   final List<Sense> senses;
 
   const Entry({
     required this.entryId,
     required this.kanji,
     required this.readings,
+    this.info = const [],
     required this.senses,
   });
 

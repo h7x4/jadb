@@ -49,6 +49,14 @@ CREATE TABLE "JMdict_Entry" (
   "entryId" INTEGER PRIMARY KEY
 );
 
+CREATE TABLE "JMdict_EntryInfo" (
+  "entryId" INTEGER NOT NULL REFERENCES "JMdict_Entry"("entryId"),
+  "info" TEXT NOT NULL,
+  -- NOTE: "note" is the only type in use so far.
+  -- "type" TEXT NOT NULL,
+  PRIMARY KEY ("entryId", "info")
+) WITHOUT ROWID;
+
 -- KanjiElement
 
 CREATE TABLE "JMdict_KanjiElement" (
