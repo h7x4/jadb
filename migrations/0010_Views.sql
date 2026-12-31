@@ -48,22 +48,17 @@ SELECT DISTINCT "entryId"
 FROM "JMdict_EntryScore"
 WHERE "JMdict_EntryScore"."common" = 1;
 
--- TODO: Make it possible to match words that contain the
---       kanji as an infix
-
-CREATE VIEW "KANJIDIC_ExampleEntries"("kanji", "entryId")
+CREATE VIEW "KANJIDIC_ExampleEntries"("kanji", "entryId", "reading")
 AS
 SELECT
+  "KANJIDIC_Character"."literal",
   "JMdict_KanjiElement"."entryId",
-  "KANJIDIC_Character"."literal" AS "kanji",
   "JMdict_KanjiElement"."reading"
-FROM
-  "KANJIDIC_Character"
+FROM "KANJIDIC_Character"
 JOIN "JMdict_KanjiElementFTS"
-  ON "JMdict_KanjiElementFTS"."reading" MATCH "KANJIDIC_Character"."literal" || '*'
+  ON "JMdict_KanjiElementFTS"."reading" MATCH '"' || "KANJIDIC_Character"."literal" || '"'
 JOIN "JMdict_KanjiElement"
-  ON "JMdict_KanjiElementFTS"."entryId" = "JMdict_KanjiElement"."entryId"
-    AND "JMdict_KanjiElementFTS"."reading" LIKE '%' || "JMdict_KanjiElement"."reading"
+  ON "JMdict_KanjiElement"."elementId" = "JMdict_KanjiElementFTS"."rowid"
 JOIN "JMdict_EntryScore"
   ON "JMdict_EntryScore"."elementId" = "JMdict_KanjiElement"."elementId"
 WHERE "JMdict_EntryScore"."common" = 1;
