@@ -15,106 +15,137 @@ import 'package:jadb/models/word_search/word_search_xref_entry.dart';
 import 'package:jadb/search/word_search/data_query.dart';
 import 'package:jadb/search/word_search/entry_id_query.dart';
 
+typedef _Rows = List<Map<String, Object?>>;
+
+Map<int, _Rows> _groupBy(_Rows rows, String column) =>
+    rows.groupListsBy((row) => row[column] as int);
+
+/// The rows of a [LinearWordQueryData], grouped by various ids
+class _GroupedWordQueryData {
+  final Set<int> commonEntryIds;
+
+  // By `entryId`
+  final Map<int, _Rows> senses;
+  final Map<int, _Rows> readingElements;
+  final Map<int, _Rows> kanjiElements;
+  final Map<int, _Rows> jlptTags;
+  final Map<int, _Rows> entryInfos;
+  final Map<int, _Rows> entryLanguageSources;
+
+  // By `elementId`
+  final Map<int, _Rows> readingElementInfos;
+  final Map<int, _Rows> readingElementRestrictions;
+  final Map<int, _Rows> kanjiElementInfos;
+
+  // By `senseId`
+  final Map<int, _Rows> senseAntonyms;
+  final Map<int, _Rows> senseDialects;
+  final Map<int, _Rows> senseFields;
+  final Map<int, _Rows> senseGlossaries;
+  final Map<int, _Rows> senseInfos;
+  final Map<int, _Rows> senseMiscs;
+  final Map<int, _Rows> sensePOSs;
+  final Map<int, _Rows> senseRestrictedToKanjis;
+  final Map<int, _Rows> senseRestrictedToReadings;
+  final Map<int, _Rows> senseSeeAlsos;
+  final Map<int, _Rows> senseSynonyms;
+
+  final _GroupedWordQueryData? senseAntonymData;
+  final _GroupedWordQueryData? senseSeeAlsoData;
+  final _GroupedWordQueryData? senseSynonymData;
+
+  _GroupedWordQueryData(LinearWordQueryData data)
+    : commonEntryIds = {
+        for (final entry in data.commonEntries) entry['entryId'] as int,
+      },
+      senses = _groupBy(data.senses, 'entryId'),
+      readingElements = _groupBy(data.readingElements, 'entryId'),
+      kanjiElements = _groupBy(data.kanjiElements, 'entryId'),
+      jlptTags = _groupBy(data.jlptTags, 'entryId'),
+      entryInfos = _groupBy(data.entryInfos, 'entryId'),
+      entryLanguageSources = _groupBy(data.entryLanguageSources, 'entryId'),
+      readingElementInfos = _groupBy(data.readingElementInfos, 'elementId'),
+      readingElementRestrictions = _groupBy(
+        data.readingElementRestrictions,
+        'elementId',
+      ),
+      kanjiElementInfos = _groupBy(data.kanjiElementInfos, 'elementId'),
+      senseAntonyms = _groupBy(data.senseAntonyms, 'senseId'),
+      senseDialects = _groupBy(data.senseDialects, 'senseId'),
+      senseFields = _groupBy(data.senseFields, 'senseId'),
+      senseGlossaries = _groupBy(data.senseGlossaries, 'senseId'),
+      senseInfos = _groupBy(data.senseInfos, 'senseId'),
+      senseMiscs = _groupBy(data.senseMiscs, 'senseId'),
+      sensePOSs = _groupBy(data.sensePOSs, 'senseId'),
+      senseRestrictedToKanjis = _groupBy(
+        data.senseRestrictedToKanjis,
+        'senseId',
+      ),
+      senseRestrictedToReadings = _groupBy(
+        data.senseRestrictedToReadings,
+        'senseId',
+      ),
+      senseSeeAlsos = _groupBy(data.senseSeeAlsos, 'senseId'),
+      senseSynonyms = _groupBy(data.senseSynonyms, 'senseId'),
+      senseAntonymData = _maybeGroup(data.senseAntonymData),
+      senseSeeAlsoData = _maybeGroup(data.senseSeeAlsoData),
+      senseSynonymData = _maybeGroup(data.senseSynonymData);
+
+  static _GroupedWordQueryData? _maybeGroup(LinearWordQueryData? data) =>
+      data == null ? null : _GroupedWordQueryData(data);
+}
+
 List<WordSearchResult> regroupWordSearchResults({
   required List<ScoredEntryId> entryIds,
   required LinearWordQueryData linearWordQueryData,
 }) {
-  final List<WordSearchResult> results = [];
+  final data = _GroupedWordQueryData(linearWordQueryData);
+  return [
+    for (final ScoredEntryId(:entryId, :score) in entryIds)
+      _regroupEntry(entryId, score, data),
+  ];
+}
 
-  final commonEntryIds = linearWordQueryData.commonEntries
-      .map((entry) => entry['entryId'] as int)
-      .toSet();
+WordSearchResult _regroupEntry(
+  int entryId,
+  int score,
+  _GroupedWordQueryData data,
+) {
+  final jlptLevel =
+      data.jlptTags[entryId]
+          ?.map((e) => JlptLevel.fromString(e['jlptLevel'] as String?))
+          .sorted((a, b) => b.compareTo(a))
+          .firstOrNull ??
+      JlptLevel.none;
 
-  for (final scoredEntryId in entryIds) {
-    final List<Map<String, Object?>> entryReadingElements = linearWordQueryData
-        .readingElements
-        .where((element) => element['entryId'] == scoredEntryId.entryId)
-        .toList();
+  final words = _regroupWords(entryId, data);
 
-    final List<Map<String, Object?>> entryKanjiElements = linearWordQueryData
-        .kanjiElements
-        .where((element) => element['entryId'] == scoredEntryId.entryId)
-        .toList();
-
-    final List<Map<String, Object?>> entryJlptTags = linearWordQueryData
-        .jlptTags
-        .where((element) => element['entryId'] == scoredEntryId.entryId)
-        .toList();
-
-    final jlptLevel =
-        entryJlptTags
-            .map((e) => JlptLevel.fromString(e['jlptLevel'] as String?))
-            .sorted((a, b) => b.compareTo(a))
-            .firstOrNull ??
-        JlptLevel.none;
-
-    final isCommon = commonEntryIds.contains(scoredEntryId.entryId);
-
-    final List<Map<String, Object?>> entrySenses = linearWordQueryData.senses
-        .where((element) => element['entryId'] == scoredEntryId.entryId)
-        .toList();
-
-    final GroupedWordResult entryReadingElementsGrouped = _regroupWords(
-      entryId: scoredEntryId.entryId,
-      readingElements: entryReadingElements,
-      kanjiElements: entryKanjiElements,
-      readingElementInfos: linearWordQueryData.readingElementInfos,
-      readingElementRestrictions:
-          linearWordQueryData.readingElementRestrictions,
-      kanjiElementInfos: linearWordQueryData.kanjiElementInfos,
-    );
-
-    final List<WordSearchSense> entrySensesGrouped = _regroupSenses(
-      senses: entrySenses,
-      senseAntonyms: linearWordQueryData.senseAntonyms,
-      senseDialects: linearWordQueryData.senseDialects,
-      senseFields: linearWordQueryData.senseFields,
-      senseGlossaries: linearWordQueryData.senseGlossaries,
-      senseInfos: linearWordQueryData.senseInfos,
-      senseMiscs: linearWordQueryData.senseMiscs,
-      sensePOSs: linearWordQueryData.sensePOSs,
-      senseRestrictedToKanjis: linearWordQueryData.senseRestrictedToKanjis,
-      senseRestrictedToReadings: linearWordQueryData.senseRestrictedToReadings,
-      senseSeeAlsos: linearWordQueryData.senseSeeAlsos,
-      senseSynonyms: linearWordQueryData.senseSynonyms,
-      exampleSentences: linearWordQueryData.exampleSentences,
-      senseSeeAlsosXrefData: linearWordQueryData.senseSeeAlsoData,
-      senseAntonymsXrefData: linearWordQueryData.senseAntonymData,
-      senseSynonymsXrefData: linearWordQueryData.senseSynonymData,
-    );
-
-    results.add(
-      WordSearchResult(
-        score: scoredEntryId.score,
-        entryId: scoredEntryId.entryId,
-        isCommon: isCommon,
-        japanese: entryReadingElementsGrouped.rubys,
-        kanjiInfo: entryReadingElementsGrouped.kanjiInfos,
-        readingInfo: entryReadingElementsGrouped.readingInfos,
-        senses: entrySensesGrouped,
-        languageSource: linearWordQueryData.entryLanguageSources
-            .where((element) => element['entryId'] == scoredEntryId.entryId)
-            .map(
-              (e) => WordSearchLanguageSource(
-                language: e['language'] as String,
-                phrase: e['phrase'] as String?,
-                fullyDescribesSense: e['fullyDescribesSense'] == 1,
-                constructedFromSmallerWords:
-                    e['constructedFromSmallerWords'] == 1,
-              ),
-            )
-            .toList(),
-        info: linearWordQueryData.entryInfos
-            .where((element) => element['entryId'] == scoredEntryId.entryId)
-            .map((e) => e['info'] as String)
-            .toList(),
-        jlptLevel: jlptLevel,
-        sources: const WordSearchSources(jmdict: true, jmnedict: false),
-      ),
-    );
-  }
-
-  return results;
+  return WordSearchResult(
+    score: score,
+    entryId: entryId,
+    isCommon: data.commonEntryIds.contains(entryId),
+    japanese: words.rubys,
+    kanjiInfo: words.kanjiInfos,
+    readingInfo: words.readingInfos,
+    senses: [
+      for (final sense in data.senses[entryId] ?? const [])
+        _regroupSense(sense['senseId'] as int, data),
+    ],
+    languageSource: [
+      for (final e in data.entryLanguageSources[entryId] ?? const [])
+        WordSearchLanguageSource(
+          language: e['language'] as String,
+          phrase: e['phrase'] as String?,
+          fullyDescribesSense: e['fullyDescribesSense'] == 1,
+          constructedFromSmallerWords: e['constructedFromSmallerWords'] == 1,
+        ),
+    ],
+    info: [
+      for (final e in data.entryInfos[entryId] ?? const []) e['info'] as String,
+    ],
+    jlptLevel: jlptLevel,
+    sources: const WordSearchSources(jmdict: true, jmnedict: false),
+  );
 }
 
 class GroupedWordResult {
@@ -129,210 +160,105 @@ class GroupedWordResult {
   });
 }
 
-GroupedWordResult _regroupWords({
-  required int entryId,
-  required List<Map<String, Object?>> kanjiElements,
-  required List<Map<String, Object?>> kanjiElementInfos,
-  required List<Map<String, Object?>> readingElements,
-  required List<Map<String, Object?>> readingElementInfos,
-  required List<Map<String, Object?>> readingElementRestrictions,
-}) {
+GroupedWordResult _regroupWords(int entryId, _GroupedWordQueryData data) {
   final List<WordSearchRuby> rubys = [];
 
-  final kanjiElements_ = kanjiElements
-      .where((element) => element['entryId'] == entryId)
-      .toList();
+  final kanjiElements = data.kanjiElements[entryId] ?? const [];
+  final readingElements = data.readingElements[entryId] ?? const [];
 
-  final readingElements_ = readingElements
-      .where((element) => element['entryId'] == entryId)
-      .toList();
+  for (final readingElement in readingElements) {
+    final reading = readingElement['reading'] as String;
 
-  for (final readingElement in readingElements_) {
     if (readingElement['readingDoesNotMatchKanji'] == 1 ||
-        kanjiElements_.isEmpty) {
-      final ruby = WordSearchRuby(base: readingElement['reading'] as String);
-      rubys.add(ruby);
-
+        kanjiElements.isEmpty) {
+      rubys.add(WordSearchRuby(base: reading));
       continue;
     }
 
-    final restrictions = readingElementRestrictions
-        .where((element) => element['elementId'] == readingElement['elementId'])
-        .toList();
+    final restrictions =
+        data.readingElementRestrictions[readingElement['elementId']];
 
-    for (final kanjiElement in kanjiElements_) {
+    for (final kanjiElement in kanjiElements) {
       final kanji = kanjiElement['reading'] as String;
-      final reading = readingElement['reading'] as String;
 
-      if (restrictions.isNotEmpty &&
+      if (restrictions != null &&
           !restrictions.any((element) => element['restriction'] == kanji)) {
         continue;
       }
 
-      final ruby = WordSearchRuby(base: kanji, furigana: reading);
-      rubys.add(ruby);
+      rubys.add(WordSearchRuby(base: kanji, furigana: reading));
     }
   }
 
   assert(rubys.isNotEmpty, 'No readings found for entryId: $entryId');
 
-  final Map<int, String> readingElementIdsToReading = {
-    for (final element in readingElements_)
-      element['elementId'] as int: element['reading'] as String,
-  };
-
-  final Map<int, String> kanjiElementIdsToReading = {
-    for (final element in kanjiElements_)
-      element['elementId'] as int: element['reading'] as String,
-  };
-
-  final readingElementInfos_ = readingElementInfos
-      .where(
-        (element) =>
-            readingElementIdsToReading.containsKey(element['elementId']),
-      )
-      .toList();
-
-  final kanjiElementInfos_ = kanjiElementInfos
-      .where(
-        (element) => kanjiElementIdsToReading.containsKey(element['elementId']),
-      )
-      .toList();
-
   return GroupedWordResult(
     rubys: rubys,
     readingInfos: {
-      for (final rei in readingElementInfos_)
-        readingElementIdsToReading[rei['elementId'] as int]!:
-            JMdictReadingInfo.fromId(rei['info'] as String),
+      for (final element in readingElements)
+        for (final info
+            in data.readingElementInfos[element['elementId']] ?? const [])
+          element['reading'] as String: JMdictReadingInfo.fromId(
+            info['info'] as String,
+          ),
     },
     kanjiInfos: {
-      for (final kei in kanjiElementInfos_)
-        kanjiElementIdsToReading[kei['elementId'] as int]!:
-            JMdictKanjiInfo.fromId(kei['info'] as String),
+      for (final element in kanjiElements)
+        for (final info
+            in data.kanjiElementInfos[element['elementId']] ?? const [])
+          element['reading'] as String: JMdictKanjiInfo.fromId(
+            info['info'] as String,
+          ),
     },
   );
 }
 
 List<WordSearchXrefEntry> _regroupXrefs(
-  List<Map<String, Object?>> xrefs,
-  LinearWordQueryData? xrefData,
-) {
-  final xrefResults = xrefData != null
-      ? regroupWordSearchResults(
-          entryIds: xrefs
-              .map((e) => ScoredEntryId(e['xrefEntryId'] as int, 0))
-              .toList(),
-          linearWordQueryData: xrefData,
-        )
-      : null;
+  _Rows? xrefs,
+  _GroupedWordQueryData? xrefData,
+) => [
+  for (final xref in xrefs ?? const [])
+    WordSearchXrefEntry(
+      entryId: xref['xrefEntryId'] as int,
+      baseWord: xref['base'] as String,
+      furigana: xref['furigana'] as String?,
+      senseIndex: xref['xrefSense'] as int?,
+      xrefResult: xrefData == null
+          ? null
+          : _regroupEntry(xref['xrefEntryId'] as int, 0, xrefData),
+    ),
+];
 
-  return [
-    for (final (i, xref) in xrefs.indexed)
-      WordSearchXrefEntry(
-        entryId: xref['xrefEntryId'] as int,
-        baseWord: xref['base'] as String,
-        furigana: xref['furigana'] as String?,
-        senseIndex: xref['xrefSense'] as int?,
-        xrefResult: xrefResults?[i],
-      ),
+WordSearchSense _regroupSense(int senseId, _GroupedWordQueryData data) {
+  List<T> values<T>(
+    Map<int, _Rows> rows,
+    String column,
+    T Function(String value) convert,
+  ) => [
+    for (final row in rows[senseId] ?? const []) convert(row[column] as String),
   ];
-}
 
-List<WordSearchSense> _regroupSenses({
-  required List<Map<String, Object?>> senses,
-  required List<Map<String, Object?>> senseAntonyms,
-  required List<Map<String, Object?>> senseDialects,
-  required List<Map<String, Object?>> senseFields,
-  required List<Map<String, Object?>> senseGlossaries,
-  required List<Map<String, Object?>> senseInfos,
-  required List<Map<String, Object?>> senseMiscs,
-  required List<Map<String, Object?>> sensePOSs,
-  required List<Map<String, Object?>> senseRestrictedToKanjis,
-  required List<Map<String, Object?>> senseRestrictedToReadings,
-  required List<Map<String, Object?>> senseSeeAlsos,
-  required List<Map<String, Object?>> senseSynonyms,
-  required List<Map<String, Object?>> exampleSentences,
-  required LinearWordQueryData? senseSeeAlsosXrefData,
-  required LinearWordQueryData? senseAntonymsXrefData,
-  required LinearWordQueryData? senseSynonymsXrefData,
-}) {
-  final groupedSenseAntonyms = senseAntonyms.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseDialects = senseDialects.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseFields = senseFields.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseGlossaries = senseGlossaries.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseInfos = senseInfos.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseMiscs = senseMiscs.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSensePOSs = sensePOSs.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseRestrictedToKanjis = senseRestrictedToKanjis.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseRestrictedToReadings = senseRestrictedToReadings
-      .groupListsBy((element) => element['senseId'] as int);
-  final groupedSenseSeeAlsos = senseSeeAlsos.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
-  final groupedSenseSynonyms = senseSynonyms.groupListsBy(
-    (element) => element['senseId'] as int,
-  );
+  String unchanged(String value) => value;
 
-  final List<WordSearchSense> result = [];
-  for (final sense in senses) {
-    final int senseId = sense['senseId'] as int;
-
-    final antonyms = groupedSenseAntonyms[senseId] ?? [];
-    final dialects = groupedSenseDialects[senseId] ?? [];
-    final fields = groupedSenseFields[senseId] ?? [];
-    final glossaries = groupedSenseGlossaries[senseId] ?? [];
-    final infos = groupedSenseInfos[senseId] ?? [];
-    final miscs = groupedSenseMiscs[senseId] ?? [];
-    final pos = groupedSensePOSs[senseId] ?? [];
-    final restrictedToKanjis = groupedSenseRestrictedToKanjis[senseId] ?? [];
-    final restrictedToReadings =
-        groupedSenseRestrictedToReadings[senseId] ?? [];
-    final seeAlsos = groupedSenseSeeAlsos[senseId] ?? [];
-    final synonyms = groupedSenseSynonyms[senseId] ?? [];
-
-    final resultSense = WordSearchSense(
-      englishDefinitions: glossaries.map((e) => e['phrase'] as String).toList(),
-      partsOfSpeech: pos
-          .map((e) => JMdictPOS.fromId(e['pos'] as String))
-          .toList(),
-      seeAlso: _regroupXrefs(seeAlsos, senseSeeAlsosXrefData),
-      antonyms: _regroupXrefs(antonyms, senseAntonymsXrefData),
-      synonyms: _regroupXrefs(synonyms, senseSynonymsXrefData),
-      restrictedToReading: restrictedToReadings
-          .map((e) => e['reading'] as String)
-          .toList(),
-      restrictedToKanji: restrictedToKanjis
-          .map((e) => e['reading'] as String)
-          .toList(),
-      fields: fields
-          .map((e) => JMdictField.fromId(e['field'] as String))
-          .toList(),
-      dialects: dialects
-          .map((e) => JMdictDialect.fromId(e['dialect'] as String))
-          .toList(),
-      misc: miscs.map((e) => JMdictMisc.fromId(e['misc'] as String)).toList(),
-      info: infos.map((e) => e['info'] as String).toList(),
-    );
-
-    result.add(resultSense);
-  }
-
-  return result;
+  return WordSearchSense(
+    englishDefinitions: values(data.senseGlossaries, 'phrase', unchanged),
+    partsOfSpeech: values(data.sensePOSs, 'pos', JMdictPOS.fromId),
+    seeAlso: _regroupXrefs(data.senseSeeAlsos[senseId], data.senseSeeAlsoData),
+    antonyms: _regroupXrefs(data.senseAntonyms[senseId], data.senseAntonymData),
+    synonyms: _regroupXrefs(data.senseSynonyms[senseId], data.senseSynonymData),
+    restrictedToReading: values(
+      data.senseRestrictedToReadings,
+      'reading',
+      unchanged,
+    ),
+    restrictedToKanji: values(
+      data.senseRestrictedToKanjis,
+      'reading',
+      unchanged,
+    ),
+    fields: values(data.senseFields, 'field', JMdictField.fromId),
+    dialects: values(data.senseDialects, 'dialect', JMdictDialect.fromId),
+    misc: values(data.senseMiscs, 'misc', JMdictMisc.fromId),
+    info: values(data.senseInfos, 'info', unchanged),
+  );
 }
