@@ -23,7 +23,7 @@ SearchMode _determineSearchMode(String word) {
   } else if (word.contains(hiraganaRegex) || word.contains(katakanaRegex)) {
     return SearchMode.kana;
   } else {
-    return SearchMode.mixedKana;
+    return SearchMode.kanji;
   }
 }
 
@@ -275,6 +275,7 @@ Future<List<ScoredEntryId>> fetchEntryIds(
   late final List<ScoredEntryId> entryIds;
   switch (searchMode) {
     case SearchMode.kanji:
+    case SearchMode.mixedKanji: // TODO: handle mixed kanji
       entryIds = await _queryKanji(
         connection,
         word,
@@ -285,6 +286,7 @@ Future<List<ScoredEntryId>> fetchEntryIds(
       break;
 
     case SearchMode.kana:
+    case SearchMode.mixedKana: // TODO: handle mixed kana
       entryIds = await _queryKana(
         connection,
         word,
@@ -298,10 +300,8 @@ Future<List<ScoredEntryId>> fetchEntryIds(
       entryIds = await _queryEnglish(connection, word, pageSize, offset);
       break;
 
-    case SearchMode.mixedKana:
-    case SearchMode.mixedKanji:
-    default:
-      throw UnimplementedError('Search mode $searchMode is not implemented');
+    case SearchMode.auto:
+      throw StateError('Unreachable, search mode should have been determined before this point');
   }
 
   return entryIds;
@@ -323,10 +323,12 @@ Future<int?> fetchEntryIdCount(
 
   switch (searchMode) {
     case SearchMode.kanji:
+    case SearchMode.mixedKanji: // TODO: handle mixed kanji
       entryIdCount = await _queryKanjiCount(connection, word, fuzzyKana);
       break;
 
     case SearchMode.kana:
+    case SearchMode.mixedKana: // TODO: handle mixed kana
       entryIdCount = await _queryKanaCount(connection, word, fuzzyKana);
       break;
 
@@ -334,10 +336,8 @@ Future<int?> fetchEntryIdCount(
       entryIdCount = await _queryEnglishCount(connection, word);
       break;
 
-    case SearchMode.mixedKana:
-    case SearchMode.mixedKanji:
-    default:
-      throw UnimplementedError('Search mode $searchMode is not implemented');
+    case SearchMode.auto:
+      throw StateError('Unreachable, search mode should have been determined before this point');
   }
 
   return entryIdCount;
