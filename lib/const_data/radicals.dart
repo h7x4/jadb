@@ -19,6 +19,11 @@ class RadkfileRadical {
     this.informalVariant,
     required this.strokeCount,
   });
+
+  @override
+  String toString() => informalVariant == null
+      ? formalVariant
+      : '$formalVariant ($informalVariant)';
 }
 
 const Map<int, List<RadkfileRadical>> radicals = {
