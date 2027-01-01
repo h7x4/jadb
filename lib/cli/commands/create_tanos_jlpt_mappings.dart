@@ -73,7 +73,7 @@ Future<void> resolveExisting(
       print(
         '[${(i + 1).toString().padLeft(4, '0')}/${rankedWords.length}] ${word.toString()}',
       );
-      await findEntry(word, db, useOverrides: useOverrides);
+      await findEntries(word, db, useOverrides: useOverrides);
     } catch (e) {
       print(e);
       missingWords.add(word);

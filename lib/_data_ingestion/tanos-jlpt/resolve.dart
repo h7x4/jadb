@@ -39,7 +39,7 @@ Future<List<(int, String)>> _findSenseCandidates(
           .toList(),
     );
 
-Future<int?> findEntry(
+Future<Set<int>> findEntries(
   JLPTRankedWord word,
   Database db, {
   bool useOverrides = true,
@@ -71,12 +71,14 @@ Future<int?> findEntry(
     entryIds = readingCandidates;
   }
 
-  if ((entryIds.isEmpty || entryIds.length > 1) && useOverrides) {
+  final keys = [
+    for (final kanji in word.kanji.isEmpty ? [null] : word.kanji)
+      for (final reading in word.readings) (kanji, reading),
+  ];
+
+  if (entryIds.length != 1 && useOverrides) {
     print('No entry found, trying to fetch from overrides');
-    final overrideKeys = [
-      for (final kanji in word.kanji.isEmpty ? [null] : word.kanji)
-        for (final reading in word.readings) (kanji, reading),
-    ].where(tanosJLPTOverrides.containsKey);
+    final overrideKeys = keys.where(tanosJLPTOverrides.containsKey);
 
     if (overrideKeys.isEmpty) {
       throw Exception(
@@ -84,31 +86,23 @@ Future<int?> findEntry(
       );
     }
 
-    final overrideEntries = overrideKeys
+    entryIds = overrideKeys
         .map((key) => tanosJLPTOverrides[key])
         .whereType<int>()
         .toSet();
 
-    if (overrideEntries.length > 1) {
-      throw Exception(
-        'Multiple override entries found for ${word.toString()}: $entryIds',
-      );
-    }
-
-    print('Found override: ${overrideEntries.firstOrNull}');
-
-    return overrideEntries.firstOrNull;
-  }
-
-  if (entryIds.length > 1) {
-    throw Exception(
-      'Multiple override entries found for ${word.toString()}: $entryIds',
-    );
+    print('Found override: $entryIds');
+  } else if (entryIds.length > 1) {
+    throw Exception('Multiple entries found for ${word.toString()}: $entryIds');
   } else if (entryIds.isEmpty) {
     throw Exception('No entry found for ${word.toString()}');
   }
 
-  return entryIds.first;
+  return {
+    ...entryIds,
+    if (useOverrides)
+      ...keys.map((key) => tanosJLPTAdditionalEntries[key]).whereType<int>(),
+  };
 }
 
 Future<Map<String, Set<int>>> resolveAllEntries(
@@ -125,10 +119,7 @@ Future<Map<String, Set<int>>> resolveAllEntries(
 
   for (final word in words) {
     try {
-      final resolved = await findEntry(word, db, useOverrides: true);
-      if (resolved != null) {
-        result[word.jlptLevel]!.add(resolved);
-      }
+      result[word.jlptLevel]!.addAll(await findEntries(word, db));
     } catch (e) {
       print('ERROR: $e');
     }
