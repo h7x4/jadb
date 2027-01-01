@@ -39,16 +39,8 @@ Future<List<(int, String)>> _findSenseCandidates(
           .toList(),
     );
 
-Future<Set<int>> findEntries(
-  JLPTRankedWord word,
-  Database db, {
-  bool useOverrides = true,
-}) async {
+Future<int> _findMatchingEntry(JLPTRankedWord word, Database db) async {
   final Set<int> readingCandidates = await _findReadingCandidates(word, db);
-  final List<(int, String)> senseCandidates = await _findSenseCandidates(
-    word,
-    db,
-  );
 
   Set<int> entryIds;
 
@@ -59,6 +51,11 @@ Future<Set<int>> findEntries(
 
     if (entryIds.isEmpty) {
       print('No entry found, trying to combine with senses');
+
+      final List<(int, String)> senseCandidates = await _findSenseCandidates(
+        word,
+        db,
+      );
 
       entryIds = readingCandidates
           .where(
@@ -71,37 +68,37 @@ Future<Set<int>> findEntries(
     entryIds = readingCandidates;
   }
 
-  final keys = [
-    for (final kanji in word.kanji.isEmpty ? [null] : word.kanji)
-      for (final reading in word.readings) (kanji, reading),
-  ];
-
-  if (entryIds.length != 1 && useOverrides) {
-    print('No entry found, trying to fetch from overrides');
-    final overrideKeys = keys.where(tanosJLPTOverrides.containsKey);
-
-    if (overrideKeys.isEmpty) {
-      throw Exception(
-        'No override entry found for ${word.toString()}: $entryIds',
-      );
-    }
-
-    entryIds = overrideKeys
-        .map((key) => tanosJLPTOverrides[key])
-        .whereType<int>()
-        .toSet();
-
-    print('Found override: $entryIds');
-  } else if (entryIds.length > 1) {
+  if (entryIds.length > 1) {
     throw Exception('Multiple entries found for ${word.toString()}: $entryIds');
   } else if (entryIds.isEmpty) {
     throw Exception('No entry found for ${word.toString()}');
   }
 
+  return entryIds.first;
+}
+
+Future<Set<int>> findEntries(
+  JLPTRankedWord word,
+  Database db, {
+  bool useOverrides = true,
+}) async {
+  if (!useOverrides) {
+    return {await _findMatchingEntry(word, db)};
+  }
+
+  final keys = [
+    for (final kanji in word.kanji.isEmpty ? [null] : word.kanji)
+      for (final reading in word.readings) (kanji, reading),
+  ];
+
+  final overrideKeys = keys.where(tanosJLPTOverrides.containsKey);
+
   return {
-    ...entryIds,
-    if (useOverrides)
-      ...keys.map((key) => tanosJLPTAdditionalEntries[key]).whereType<int>(),
+    if (overrideKeys.isEmpty)
+      await _findMatchingEntry(word, db)
+    else
+      ...overrideKeys.map((key) => tanosJLPTOverrides[key]).whereType<int>(),
+    ...keys.map((key) => tanosJLPTAdditionalEntries[key]).whereType<int>(),
   };
 }
 
