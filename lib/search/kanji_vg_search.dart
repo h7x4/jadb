@@ -6,20 +6,23 @@ import 'package:jadb/models/kanjivg/kanjivg_radical.dart';
 import 'package:jadb/table_names/kanjivg.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
+/// Find the entry or it's first variant (`<entryKey>-<variant>`).
 Future<List<Map<String, Object?>>> _entryQuery(
   DatabaseExecutor connection,
   String entryKey,
-) => connection.rawQuery(
-  '''
-    SELECT *
-    FROM "${KanjiVGTableNames.entry}"
-    WHERE "character" = ?
-      OR "character" LIKE ?
-    ORDER BY "character" != ?, "character"
-    LIMIT 1
-  ''',
-  [entryKey, '$entryKey-%', entryKey],
-);
+) =>
+    // `.` is right after `-` in the ASCII table, so the range covers all variants.
+    connection.rawQuery(
+      '''
+        SELECT *
+        FROM "${KanjiVGTableNames.entry}"
+        WHERE "character" >= ?1
+          AND "character" < ?1 || '.'
+        ORDER BY "character"
+        LIMIT 1
+      ''',
+      [entryKey],
+    );
 
 Future<List<Map<String, Object?>>> _pathsQuery(
   DatabaseExecutor connection,
