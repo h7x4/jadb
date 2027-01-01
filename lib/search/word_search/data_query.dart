@@ -1,3 +1,4 @@
+import 'package:jadb/table_names/housou_kinshi_yougo.dart';
 import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/table_names/tanos_jlpt.dart';
 import 'package:sqflite_common/sqflite.dart';
@@ -7,6 +8,7 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> readingElements;
   final List<Map<String, Object?>> kanjiElements;
   final List<Map<String, Object?>> jlptTags;
+  final List<Map<String, Object?>> housouKinshiYougo;
   final List<Map<String, Object?>> commonEntries;
   final List<Map<String, Object?>> entryInfos;
   final List<Map<String, Object?>> entryLanguageSources;
@@ -25,6 +27,8 @@ class LinearWordQueryData {
   final List<Map<String, Object?>> readingElementInfos;
   final List<Map<String, Object?>> readingElementRestrictions;
   final List<Map<String, Object?>> kanjiElementInfos;
+  final List<Map<String, Object?>> housouKinshiYougoSenses;
+  final List<Map<String, Object?>> housouKinshiYougoReplacements;
 
   final LinearWordQueryData? senseAntonymData;
   final LinearWordQueryData? senseSeeAlsoData;
@@ -35,6 +39,7 @@ class LinearWordQueryData {
     required this.readingElements,
     required this.kanjiElements,
     required this.jlptTags,
+    required this.housouKinshiYougo,
     required this.commonEntries,
     required this.entryInfos,
     required this.entryLanguageSources,
@@ -53,6 +58,8 @@ class LinearWordQueryData {
     required this.readingElementInfos,
     required this.readingElementRestrictions,
     required this.kanjiElementInfos,
+    required this.housouKinshiYougoSenses,
+    required this.housouKinshiYougoReplacements,
     required this.senseAntonymData,
     required this.senseSeeAlsoData,
     required this.senseSynonymData,
@@ -83,6 +90,13 @@ void _jlpttagsQuery(Batch batch, List<int> entryIds) => batch.query(
   TanosJLPTTableNames.jlptTag,
   where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
   whereArgs: entryIds,
+);
+
+void _housoukinshiyougoQuery(Batch batch, List<int> entryIds) => batch.query(
+  HousouKinshiYougoTableNames.word,
+  where: 'entryId IN (${List.filled(entryIds.length, '?').join(',')})',
+  whereArgs: entryIds,
+  orderBy: 'wordId',
 );
 
 void _commonentriesQuery(Batch batch, List<int> entryIds) => batch.query(
@@ -237,6 +251,24 @@ void _kanjielementinfosQuery(Batch batch, List<int> kanjiIds) => batch.query(
   whereArgs: kanjiIds,
 );
 
+// Housou kinshi yougo queries
+
+void _housoukinshiyougosensesQuery(Batch batch, List<int> wordIds) =>
+    batch.query(
+      HousouKinshiYougoTableNames.wordSense,
+      where: 'wordId IN (${List.filled(wordIds.length, '?').join(',')})',
+      whereArgs: wordIds,
+      orderBy: 'wordId, senseId',
+    );
+
+void _housoukinshiyougoreplacementsQuery(Batch batch, List<int> wordIds) =>
+    batch.query(
+      HousouKinshiYougoTableNames.replacement,
+      where: 'wordId IN (${List.filled(wordIds.length, '?').join(',')})',
+      whereArgs: wordIds,
+      orderBy: 'wordId, orderNum',
+    );
+
 // Xref queries
 
 Future<LinearWordQueryData?> _xrefdataQuery(
@@ -272,6 +304,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     readingElements,
     kanjiElements,
     jlptTags,
+    housouKinshiYougo,
     commonEntries,
     entryInfos,
     entryLanguageSources,
@@ -280,6 +313,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     _readingelementsQuery(batch, entryIds);
     _kanjielementsQuery(batch, entryIds);
     _jlpttagsQuery(batch, entryIds);
+    _housoukinshiyougoQuery(batch, entryIds);
     _commonentriesQuery(batch, entryIds);
     _entryinfosQuery(batch, entryIds);
     _entrylanguagesourcesQuery(batch, entryIds);
@@ -293,6 +327,10 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
 
   final kanjiIds = kanjiElements
       .map((element) => element['elementId'] as int)
+      .toList();
+
+  final housouKinshiYougoWordIds = housouKinshiYougo
+      .map((word) => word['wordId'] as int)
       .toList();
 
   final [
@@ -311,6 +349,8 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     readingElementInfos,
     readingElementRestrictions,
     kanjiElementInfos,
+    housouKinshiYougoSenses,
+    housouKinshiYougoReplacements,
   ] = await _runBatch(connection, (batch) {
     _sensexrefsQuery(
       batch,
@@ -342,6 +382,8 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     _readingelementinfosQuery(batch, readingIds);
     _readingelementrestrictionsQuery(batch, readingIds);
     _kanjielementinfosQuery(batch, kanjiIds);
+    _housoukinshiyougosensesQuery(batch, housouKinshiYougoWordIds);
+    _housoukinshiyougoreplacementsQuery(batch, housouKinshiYougoWordIds);
   });
 
   final [senseAntonymData, senseSeeAlsoData, senseSynonymData] = fetchXrefData
@@ -357,6 +399,7 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     readingElements: readingElements,
     kanjiElements: kanjiElements,
     jlptTags: jlptTags,
+    housouKinshiYougo: housouKinshiYougo,
     commonEntries: commonEntries,
     entryInfos: entryInfos,
     entryLanguageSources: entryLanguageSources,
@@ -375,6 +418,8 @@ Future<LinearWordQueryData> fetchLinearWordQueryData(
     readingElementInfos: readingElementInfos,
     readingElementRestrictions: readingElementRestrictions,
     kanjiElementInfos: kanjiElementInfos,
+    housouKinshiYougoSenses: housouKinshiYougoSenses,
+    housouKinshiYougoReplacements: housouKinshiYougoReplacements,
     senseAntonymData: senseAntonymData,
     senseSeeAlsoData: senseSeeAlsoData,
     senseSynonymData: senseSynonymData,

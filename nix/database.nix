@@ -7,6 +7,7 @@
   radkfile,
   kanjidic2,
   tanos-jlpt,
+  housou-kinshi-yougo,
   kanjivg,
   sqlite,
   wal ? false,
@@ -40,6 +41,11 @@ stdenvNoCC.mkDerivation {
     TANOS_JLPT_VERSION = tanos-jlpt.version;
     TANOS_JLPT_DATE = tanos-jlpt.date;
     TANOS_JLPT_HASH = tanos-jlpt.hash;
+
+    HOUSOU_KINSHI_YOUGO_PATH = "${housou-kinshi-yougo}/housou-kinshi-yougo.xml";
+    HOUSOU_KINSHI_YOUGO_VERSION = housou-kinshi-yougo.version;
+    HOUSOU_KINSHI_YOUGO_DATE = housou-kinshi-yougo.date;
+    HOUSOU_KINSHI_YOUGO_HASH = housou-kinshi-yougo.hash;
 
     KANJIVG_PATH = "${kanjivg}/kanji";
   };

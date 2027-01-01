@@ -7,6 +7,7 @@ import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_pos.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_housou_kinshi_yougo.dart';
 import 'package:jadb/models/word_search/word_search_language_source.dart';
 import 'package:jadb/models/word_search/word_search_match_span.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
@@ -125,6 +126,22 @@ WordSearchResult _buildWordSearchResult({
   ],
   info: ['Derived from 仮名.'],
   jlptLevel: JlptLevel.n5,
+  housouKinshiYougo: const [
+    WordSearchHousouKinshiYougo(
+      word: 'カナ',
+      reading: 'かな',
+      notes: '備考',
+      senseIndices: [0],
+      replacements: [
+        WordSearchHousouKinshiYougoReplacement(
+          word: '仮名文字',
+          reading: 'かなもじ',
+          entryId: 303,
+        ),
+        WordSearchHousouKinshiYougoReplacement(word: '字', reading: 'じ'),
+      ],
+    ),
+  ],
   sources: const WordSearchSources(jmdict: true, jmnedict: true),
   matchSpans: matchSpans,
 );

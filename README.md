@@ -75,6 +75,7 @@ The search functions are extension methods on `DatabaseExecutor` from
 | RADKFILE/KRADFILE   | https://www.edrdg.org/krad/kradinf.html                | EDRDG licence |
 | KanjiVG             | https://kanjivg.tagaini.net/                           | CC BY-SA 3.0  |
 | Tanos JLPT levels   | https://www.tanos.co.uk/jlpt/                          |               |
+| 放送禁止用語一覧       | https://monoroch.net/kinshi/                           |               |
 | Kangxi radicals     | https://ctext.org/kangxi-zidian                        |               |
 
 ## Documentation

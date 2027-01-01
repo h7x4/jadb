@@ -2,6 +2,7 @@ import 'package:jadb/models/common/jlpt_level.dart';
 import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_housou_kinshi_yougo.dart';
 import 'package:jadb/models/word_search/word_search_language_source.dart';
 import 'package:jadb/models/word_search/word_search_match_span.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
@@ -43,6 +44,9 @@ class WordSearchResult {
 
   /// The JLPT level of the word.
   final JlptLevel jlptLevel;
+
+  /// Forms of this word that are avoided in broadcasting.
+  final List<WordSearchHousouKinshiYougo> housouKinshiYougo;
 
   /// A class listing the sources used to make up the data for this word search result.
   final WordSearchSources sources;
@@ -102,6 +106,7 @@ class WordSearchResult {
     required this.languageSource,
     required this.info,
     required this.jlptLevel,
+    this.housouKinshiYougo = const [],
     required this.sources,
     this.matchSpans,
   });
@@ -119,6 +124,7 @@ class WordSearchResult {
     'languageSource': languageSource.map((e) => e.toJson()).toList(),
     'info': info,
     'jlptLevel': jlptLevel.toJson(),
+    'housouKinshiYougo': housouKinshiYougo.map((e) => e.toJson()).toList(),
     'sources': sources.toJson(),
   };
 
@@ -144,6 +150,9 @@ class WordSearchResult {
             .toList(),
         info: List<String>.from(json['info']),
         jlptLevel: JlptLevel.fromJson(json['jlptLevel'] as Object?),
+        housouKinshiYougo: (json['housouKinshiYougo'] as List<dynamic>? ?? [])
+            .map((e) => WordSearchHousouKinshiYougo.fromJson(e))
+            .toList(),
         sources: WordSearchSources.fromJson(json['sources']),
       );
 

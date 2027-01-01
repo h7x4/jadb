@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:jadb/_data_ingestion/housou-kinshi-yougo/resolve.dart';
+import 'package:jadb/_data_ingestion/housou-kinshi-yougo/seed_data.dart';
+import 'package:jadb/_data_ingestion/housou-kinshi-yougo/xml_parser.dart';
 import 'package:jadb/_data_ingestion/jmdict/seed_data.dart';
 import 'package:jadb/_data_ingestion/jmdict/xml_parser.dart';
 import 'package:jadb/_data_ingestion/kanjidic/seed_data.dart';
@@ -19,6 +22,7 @@ Future<void> seedData(Database db) async {
   await parseAndSeedDataFromRADKFILE(db);
   await parseAndSeedDataFromKANJIDIC(db);
   await parseAndSeedDataFromTanosJLPT(db);
+  await parseAndSeedDataFromHousouKinshiYougo(db);
   await parseAndSeedDataFromKanjiVG(db);
 
   print('Performing VACUUM');
@@ -104,6 +108,32 @@ Future<void> parseAndSeedDataFromTanosJLPT(Database db) async {
 
   print('[TANOS-JLPT] Writing to database...');
   await seedTanosJLPTData(resolvedEntries, db);
+}
+
+Future<void> parseAndSeedDataFromHousouKinshiYougo(Database db) async {
+  final housouKinshiYougoPath =
+      Platform.environment['HOUSOU_KINSHI_YOUGO_PATH'] ??
+      'data/housou-kinshi-yougo.xml';
+  if (!File(housouKinshiYougoPath).existsSync()) {
+    throw Exception(
+      'Housou kinshi yougo file not found at $housouKinshiYougoPath',
+    );
+  }
+
+  print('[HOUSOU-KINSHI-YOUGO] Reading file...');
+  final String rawXML = File(housouKinshiYougoPath).readAsStringSync();
+
+  print('[HOUSOU-KINSHI-YOUGO] Parsing XML...');
+  final XmlElement root = XmlDocument.parse(
+    rawXML,
+  ).getElement('housouKinshiYougoList')!;
+  final items = parseHousouKinshiYougoData(root);
+
+  print('[HOUSOU-KINSHI-YOUGO] Resolving words...');
+  final resolvedItems = await resolveHousouKinshiYougoItems(items, db);
+
+  print('[HOUSOU-KINSHI-YOUGO] Writing to database...');
+  await seedHousouKinshiYougoData(resolvedItems, db);
 }
 
 Future<void> parseAndSeedDataFromKanjiVG(Database db) async {

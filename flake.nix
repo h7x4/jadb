@@ -144,7 +144,7 @@
 
       database = pkgs.callPackage ./nix/database.nix {
         sqlite = pkgs.tamerye-sqlite-cli;
-        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
+        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt housou-kinshi-yougo;
         kanjivg = kanjivg-src;
         inherit (self.packages.${system}) database-tool;
         inherit src;
@@ -152,7 +152,7 @@
 
       database-wal = pkgs.callPackage ./nix/database.nix {
         sqlite = pkgs.tamerye-sqlite-cli;
-        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt;
+        inherit (datasources.packages.${system}) jmdict radkfile kanjidic2 tanos-jlpt housou-kinshi-yougo;
         kanjivg = kanjivg-src;
         inherit (self.packages.${system}) database-tool;
         inherit src;

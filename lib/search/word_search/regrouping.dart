@@ -6,6 +6,7 @@ import 'package:jadb/models/jmdict/jmdict_kanji_info.dart';
 import 'package:jadb/models/jmdict/jmdict_misc.dart';
 import 'package:jadb/models/jmdict/jmdict_pos.dart';
 import 'package:jadb/models/jmdict/jmdict_reading_info.dart';
+import 'package:jadb/models/word_search/word_search_housou_kinshi_yougo.dart';
 import 'package:jadb/models/word_search/word_search_language_source.dart';
 import 'package:jadb/models/word_search/word_search_result.dart';
 import 'package:jadb/models/word_search/word_search_ruby.dart';
@@ -29,6 +30,7 @@ class _GroupedWordQueryData {
   final Map<int, _Rows> readingElements;
   final Map<int, _Rows> kanjiElements;
   final Map<int, _Rows> jlptTags;
+  final Map<int, _Rows> housouKinshiYougo;
   final Map<int, _Rows> entryInfos;
   final Map<int, _Rows> entryLanguageSources;
 
@@ -36,6 +38,10 @@ class _GroupedWordQueryData {
   final Map<int, _Rows> readingElementInfos;
   final Map<int, _Rows> readingElementRestrictions;
   final Map<int, _Rows> kanjiElementInfos;
+
+  // By `wordId`
+  final Map<int, _Rows> housouKinshiYougoSenses;
+  final Map<int, _Rows> housouKinshiYougoReplacements;
 
   // By `senseId`
   final Map<int, _Rows> senseAntonyms;
@@ -62,6 +68,7 @@ class _GroupedWordQueryData {
       readingElements = _groupBy(data.readingElements, 'entryId'),
       kanjiElements = _groupBy(data.kanjiElements, 'entryId'),
       jlptTags = _groupBy(data.jlptTags, 'entryId'),
+      housouKinshiYougo = _groupBy(data.housouKinshiYougo, 'entryId'),
       entryInfos = _groupBy(data.entryInfos, 'entryId'),
       entryLanguageSources = _groupBy(data.entryLanguageSources, 'entryId'),
       readingElementInfos = _groupBy(data.readingElementInfos, 'elementId'),
@@ -70,6 +77,14 @@ class _GroupedWordQueryData {
         'elementId',
       ),
       kanjiElementInfos = _groupBy(data.kanjiElementInfos, 'elementId'),
+      housouKinshiYougoSenses = _groupBy(
+        data.housouKinshiYougoSenses,
+        'wordId',
+      ),
+      housouKinshiYougoReplacements = _groupBy(
+        data.housouKinshiYougoReplacements,
+        'wordId',
+      ),
       senseAntonyms = _groupBy(data.senseAntonyms, 'senseId'),
       senseDialects = _groupBy(data.senseDialects, 'senseId'),
       senseFields = _groupBy(data.senseFields, 'senseId'),
@@ -144,6 +159,29 @@ WordSearchResult _regroupEntry(
       for (final e in data.entryInfos[entryId] ?? const []) e['info'] as String,
     ],
     jlptLevel: jlptLevel,
+    housouKinshiYougo: [
+      for (final word in data.housouKinshiYougo[entryId] ?? const [])
+        WordSearchHousouKinshiYougo(
+          word: word['word'] as String,
+          reading: word['reading'] as String,
+          notes: word['notes'] as String?,
+          senseIndices: [
+            for (final sense
+                in data.housouKinshiYougoSenses[word['wordId']] ?? const [])
+              (sense['senseId'] as int) % 100,
+          ],
+          replacements: [
+            for (final replacement
+                in data.housouKinshiYougoReplacements[word['wordId']] ??
+                    const [])
+              WordSearchHousouKinshiYougoReplacement(
+                word: replacement['word'] as String,
+                reading: replacement['reading'] as String,
+                entryId: replacement['entryId'] as int?,
+              ),
+          ],
+        ),
+    ],
     sources: const WordSearchSources(jmdict: true, jmnedict: false),
   );
 }

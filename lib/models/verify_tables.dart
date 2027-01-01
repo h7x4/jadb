@@ -1,3 +1,4 @@
+import 'package:jadb/table_names/housou_kinshi_yougo.dart';
 import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/table_names/kanjidic.dart';
 import 'package:jadb/table_names/kanjivg.dart';
@@ -23,6 +24,7 @@ Future<void> verifyTablesWithDbConnection(DatabaseExecutor db) async {
     ...RADKFILETableNames.allTables,
     ...TanosJLPTTableNames.allTables,
     ...KanjiVGTableNames.allTables,
+    ...HousouKinshiYougoTableNames.allTables,
   };
 
   final missingTables = expectedTables.difference(tables);

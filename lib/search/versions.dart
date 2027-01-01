@@ -1,3 +1,4 @@
+import 'package:jadb/table_names/housou_kinshi_yougo.dart';
 import 'package:jadb/table_names/jmdict.dart';
 import 'package:jadb/table_names/kanjidic.dart';
 import 'package:jadb/table_names/radkfile.dart';
@@ -21,6 +22,10 @@ class DatasourceVersions {
   final DateTime tanosJlptDate;
   final String tanosJlptHash;
 
+  final String housouKinshiYougoVersion;
+  final DateTime housouKinshiYougoDate;
+  final String housouKinshiYougoHash;
+
   const DatasourceVersions({
     required this.jmdictVersion,
     required this.jmdictDate,
@@ -34,6 +39,9 @@ class DatasourceVersions {
     required this.tanosJlptVersion,
     required this.tanosJlptDate,
     required this.tanosJlptHash,
+    required this.housouKinshiYougoVersion,
+    required this.housouKinshiYougoDate,
+    required this.housouKinshiYougoHash,
   });
 }
 
@@ -66,6 +74,9 @@ Future<DatasourceVersions> getDatasourceVersions(
   final tanosJlptVersion = await connection
       .query(TanosJLPTTableNames.version)
       .then((rows) => rows.first);
+  final housouKinshiYougoVersion = await connection
+      .query(HousouKinshiYougoTableNames.version)
+      .then((rows) => rows.first);
 
   return DatasourceVersions(
     jmdictVersion: jmdictVersion['version'] as String,
@@ -80,5 +91,10 @@ Future<DatasourceVersions> getDatasourceVersions(
     tanosJlptVersion: tanosJlptVersion['version'] as String,
     tanosJlptDate: _parseDateTime(tanosJlptVersion['date'].toString()),
     tanosJlptHash: tanosJlptVersion['hash'] as String,
+    housouKinshiYougoVersion: housouKinshiYougoVersion['version'] as String,
+    housouKinshiYougoDate: _parseDateTime(
+      housouKinshiYougoVersion['date'].toString(),
+    ),
+    housouKinshiYougoHash: housouKinshiYougoVersion['hash'] as String,
   );
 }
