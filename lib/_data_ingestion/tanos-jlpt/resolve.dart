@@ -3,7 +3,7 @@ import 'package:jadb/_data_ingestion/tanos-jlpt/overrides.dart';
 import 'package:jadb/table_names/jmdict.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
-Future<List<int>> _findReadingCandidates(JLPTRankedWord word, Database db) => db
+Future<Set<int>> _findReadingCandidates(JLPTRankedWord word, Database db) => db
     .query(
       JMdictTableNames.readingElement,
       columns: ['entryId'],
@@ -11,16 +11,16 @@ Future<List<int>> _findReadingCandidates(JLPTRankedWord word, Database db) => db
           '"reading" IN (${List.filled(word.readings.length, '?').join(',')})',
       whereArgs: [...word.readings],
     )
-    .then((rows) => rows.map((row) => row['entryId'] as int).toList());
+    .then((rows) => rows.map((row) => row['entryId'] as int).toSet());
 
-Future<List<int>> _findKanjiCandidates(JLPTRankedWord word, Database db) => db
+Future<Set<int>> _findKanjiCandidates(JLPTRankedWord word, Database db) => db
     .query(
       JMdictTableNames.kanjiElement,
       columns: ['entryId'],
       where: 'reading = ?',
       whereArgs: [word.kanji],
     )
-    .then((rows) => rows.map((row) => row['entryId'] as int).toList());
+    .then((rows) => rows.map((row) => row['entryId'] as int).toSet());
 
 Future<List<(int, String)>> _findSenseCandidates(
   JLPTRankedWord word,
@@ -44,20 +44,18 @@ Future<int?> findEntry(
   Database db, {
   bool useOverrides = true,
 }) async {
-  final List<int> readingCandidates = await _findReadingCandidates(word, db);
+  final Set<int> readingCandidates = await _findReadingCandidates(word, db);
   final List<(int, String)> senseCandidates = await _findSenseCandidates(
     word,
     db,
   );
 
-  List<int> entryIds;
+  Set<int> entryIds;
 
   if (word.kanji != null) {
-    final List<int> kanjiCandidates = await _findKanjiCandidates(word, db);
+    final Set<int> kanjiCandidates = await _findKanjiCandidates(word, db);
 
-    entryIds = readingCandidates
-        .where((readingId) => kanjiCandidates.contains(readingId))
-        .toList();
+    entryIds = readingCandidates.intersection(kanjiCandidates);
 
     if (entryIds.isEmpty) {
       print('No entry found, trying to combine with senses');
@@ -67,7 +65,7 @@ Future<int?> findEntry(
             (readingId) =>
                 senseCandidates.any((sense) => sense.$1 == readingId),
           )
-          .toList();
+          .toSet();
     }
   } else {
     entryIds = readingCandidates;
