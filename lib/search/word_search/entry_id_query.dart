@@ -68,20 +68,22 @@ String _filterFTSSensitiveCharacters(String word) {
 
   final args = [_filterFTSSensitiveCharacters(word), ?pageSize, ?offset];
 
-  final matches =
-      '''
-        FROM "$tableName"
-        LEFT JOIN "${JMdictTableNames.entryScore}" USING ("elementId", "entryId")
-        WHERE "elementId" IN (
-          SELECT "rowid"
-          FROM "$ftsTableName"
-          WHERE "reading" MATCH '"' || split_chars(normalize_jp(?1)) || '"'
-        )
-        ${fuzzyKana ? '' : '''AND "reading" LIKE '%' || ?1 || '%' '''}
-      ''';
-
   if (countOnly) {
-    return ('SELECT COUNT(DISTINCT "entryId") AS "count" $matches', args);
+    return (
+      '''
+        SELECT COUNT(DISTINCT "rowid" / 100) AS "count"
+        FROM "$ftsTableName"
+        WHERE "reading" MATCH '"' || split_chars(normalize_jp(?1)) || '"'
+        ${fuzzyKana ? '' : '''
+          AND (
+            SELECT "reading"
+            FROM "$tableName"
+            WHERE "elementId" = "$ftsTableName"."rowid"
+          ) LIKE '%' || ?1 || '%'
+        '''}
+      ''',
+      args,
+    );
   }
 
   return (
@@ -99,7 +101,14 @@ String _filterFTSSensitiveCharacters(String word) {
           + ("orderNum" = 0) * 20
           + COALESCE("score", 0)
         ) AS "score"
-      $matches
+      FROM "$tableName"
+      LEFT JOIN "${JMdictTableNames.entryScore}" USING ("elementId", "entryId")
+      WHERE "elementId" IN (
+        SELECT "rowid"
+        FROM "$ftsTableName"
+        WHERE "reading" MATCH '"' || split_chars(normalize_jp(?1)) || '"'
+      )
+      ${fuzzyKana ? '' : '''AND "reading" LIKE '%' || ?1 || '%' '''}
       GROUP BY "entryId"
       ORDER BY "score" DESC, "entryId" ASC
       ${pageSize != null ? 'LIMIT ?' : ''}
