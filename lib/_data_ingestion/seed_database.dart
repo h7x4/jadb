@@ -14,6 +14,7 @@ import 'package:jadb/_data_ingestion/radkfile/seed_data.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/csv_parser.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/resolve.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/seed_data.dart';
+import 'package:jadb/table_names/jmdict.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:xml/xml.dart';
 
@@ -24,6 +25,15 @@ Future<void> seedData(Database db) async {
   await parseAndSeedDataFromTanosJLPT(db);
   await parseAndSeedDataFromHousouKinshiYougo(db);
   await parseAndSeedDataFromKanjiVG(db);
+
+  print('Optimizing FTS indices');
+  for (final table in [
+    JMdictTableNames.kanjiElementFTS,
+    JMdictTableNames.readingElementFTS,
+    JMdictTableNames.senseGlossaryFTS,
+  ]) {
+    await db.execute('INSERT INTO "$table"("$table") VALUES (\'optimize\')');
+  }
 
   print('Performing VACUUM');
   await db.execute('VACUUM');
