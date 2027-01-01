@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:csv/csv.dart';
+import 'package:jadb/_data_ingestion/tanos-jlpt/corrections.dart';
 import 'package:jadb/_data_ingestion/tanos-jlpt/objects.dart';
 
 Future<List<JLPTRankedWord>> parseJLPTRankedWords(
@@ -37,8 +38,11 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
         })
         .map((row) => row.map((e) => e as String).toList())
         .map((row) {
-          final kanji = parseKanjiCell(row[0]);
-          final readings = parseReadingCell(row[1]);
+          final (kanjiCell, readingCell) =
+              tanosJLPTCorrections[(row[0], row[1])] ?? (row[0], row[1]);
+
+          final kanji = parseKanjiCell(kanjiCell);
+          final readings = parseReadingCell(readingCell);
 
           final meanings = row[2].split(',').expand(cleanMeaning).toList();
 
