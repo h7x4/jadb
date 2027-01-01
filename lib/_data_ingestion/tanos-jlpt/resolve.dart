@@ -113,13 +113,21 @@ Future<Map<String, Set<int>>> resolveAllEntries(
     'N2': {},
     'N1': {},
   };
+  final List<String> errors = [];
 
   for (final word in words) {
     try {
       result[word.jlptLevel]!.addAll(await findEntries(word, db));
     } catch (e) {
-      print('ERROR: $e');
+      errors.add('$e');
     }
+  }
+
+  if (errors.isNotEmpty) {
+    throw Exception(
+      'Could not resolve ${errors.length} words:\n'
+      '${errors.map((e) => '  - $e').join('\n')}',
+    );
   }
 
   return result;
