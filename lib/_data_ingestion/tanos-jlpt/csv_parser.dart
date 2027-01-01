@@ -37,16 +37,8 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
         })
         .map((row) => row.map((e) => e as String).toList())
         .map((row) {
-          final kanji = row[0].isEmpty
-              ? null
-              : row[0]
-                    .replaceFirst(RegExp('^お・'), '')
-                    .replaceAll(RegExp(r'（.*）'), '');
-
-          final readings = row[1]
-              .split(RegExp('[・/、(:?s+)]'))
-              .map((e) => e.trim())
-              .toList();
+          final kanji = parseKanjiCell(row[0]);
+          final readings = parseReadingCell(row[1]);
 
           final meanings = row[2].split(',').expand(cleanMeaning).toList();
 
@@ -63,6 +55,25 @@ Future<List<JLPTRankedWord>> parseJLPTRankedWords(
   }
 
   return result;
+}
+
+List<String> _splitAlternatives(String cell) => cell
+    .split(RegExp(r'[・/、]|\s{2,}'))
+    .map((e) => e.trim())
+    .where((e) => e.isNotEmpty)
+    .toList();
+
+List<String> parseKanjiCell(String cell) => _splitAlternatives(
+  cell.replaceFirst(RegExp('^お・'), '').replaceAll(RegExp(r'（.*?）'), ''),
+);
+
+List<String> parseReadingCell(String cell) {
+  final readings = _splitAlternatives(cell);
+
+  // `けんか・する` marks a suru verb, it's not an alternative reading.
+  return readings.length > 1
+      ? readings.where((e) => e != 'する').toList()
+      : readings;
 }
 
 List<String> cleanMeaning(String meaning) {

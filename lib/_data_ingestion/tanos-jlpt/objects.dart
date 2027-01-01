@@ -1,17 +1,17 @@
 class JLPTRankedWord {
   final List<String> readings;
-  final String? kanji;
+  final List<String> kanji;
   final String jlptLevel;
   final List<String> meanings;
 
   const JLPTRankedWord({
     required this.readings,
-    this.kanji,
+    this.kanji = const [],
     required this.jlptLevel,
     required this.meanings,
   });
 
   @override
   String toString() =>
-      '($jlptLevel,$kanji,"${readings.join(",")}","${meanings.join(",")})';
+      '($jlptLevel,"${kanji.join(",")}","${readings.join(",")}","${meanings.join(",")})';
 }

@@ -17,8 +17,8 @@ Future<Set<int>> _findKanjiCandidates(JLPTRankedWord word, Database db) => db
     .query(
       JMdictTableNames.kanjiElement,
       columns: ['entryId'],
-      where: 'reading = ?',
-      whereArgs: [word.kanji],
+      where: '"reading" IN (${List.filled(word.kanji.length, '?').join(',')})',
+      whereArgs: [...word.kanji],
     )
     .then((rows) => rows.map((row) => row['entryId'] as int).toSet());
 
@@ -52,7 +52,7 @@ Future<int?> findEntry(
 
   Set<int> entryIds;
 
-  if (word.kanji != null) {
+  if (word.kanji.isNotEmpty) {
     final Set<int> kanjiCandidates = await _findKanjiCandidates(word, db);
 
     entryIds = readingCandidates.intersection(kanjiCandidates);
@@ -73,21 +73,25 @@ Future<int?> findEntry(
 
   if ((entryIds.isEmpty || entryIds.length > 1) && useOverrides) {
     print('No entry found, trying to fetch from overrides');
-    final overrideEntries = word.readings
-        .map((reading) => tanosJLPTOverrides[(word.kanji, reading)])
+    final overrideKeys = [
+      for (final kanji in word.kanji.isEmpty ? [null] : word.kanji)
+        for (final reading in word.readings) (kanji, reading),
+    ].where(tanosJLPTOverrides.containsKey);
+
+    if (overrideKeys.isEmpty) {
+      throw Exception(
+        'No override entry found for ${word.toString()}: $entryIds',
+      );
+    }
+
+    final overrideEntries = overrideKeys
+        .map((key) => tanosJLPTOverrides[key])
         .whereType<int>()
         .toSet();
 
     if (overrideEntries.length > 1) {
       throw Exception(
         'Multiple override entries found for ${word.toString()}: $entryIds',
-      );
-    } else if (overrideEntries.isEmpty &&
-        !word.readings.any(
-          (reading) => tanosJLPTOverrides.containsKey((word.kanji, reading)),
-        )) {
-      throw Exception(
-        'No override entry found for ${word.toString()}: $entryIds',
       );
     }
 
