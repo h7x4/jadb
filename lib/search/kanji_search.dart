@@ -5,10 +5,7 @@ import 'package:jadb/table_names/kanjidic.dart';
 import 'package:jadb/table_names/radkfile.dart';
 import 'package:sqflite_common/sqflite.dart';
 
-Future<List<Map<String, Object?>>> _charactersQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.rawQuery(
+void _charactersQuery(Batch batch, String kanji) => batch.rawQuery(
   '''
     SELECT
       "${KANJIDICTableNames.character}"."literal",
@@ -25,76 +22,52 @@ Future<List<Map<String, Object?>>> _charactersQuery(
   [kanji],
 );
 
-Future<List<Map<String, Object?>>> _codepointsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _codepointsQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.codepoint,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _kunyomisQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _kunyomisQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.kunyomi,
   where: 'kanji = ?',
   whereArgs: [kanji],
   orderBy: 'orderNum',
 );
 
-Future<List<Map<String, Object?>>> _onyomisQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _onyomisQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.onyomi,
   where: 'kanji = ?',
   whereArgs: [kanji],
   orderBy: 'orderNum',
 );
 
-Future<List<Map<String, Object?>>> _meaningsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _meaningsQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.meaning,
   where: 'kanji = ? AND language = ?',
   whereArgs: [kanji, 'eng'],
   orderBy: 'orderNum',
 );
 
-Future<List<Map<String, Object?>>> _nanorisQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _nanorisQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.nanori,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _dictionaryReferencesQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _dictionaryReferencesQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.dictionaryReference,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _queryCodesQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _queryCodesQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.queryCode,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _radicalsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.rawQuery(
+void _radicalsQuery(Batch batch, String kanji) => batch.rawQuery(
   '''
     SELECT DISTINCT
       "XREF__KANJIDIC_Radical__RADKFILE"."radicalSymbol" AS "symbol",
@@ -111,28 +84,19 @@ Future<List<Map<String, Object?>>> _radicalsQuery(
   [kanji],
 );
 
-Future<List<Map<String, Object?>>> _partsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _partsQuery(Batch batch, String kanji) => batch.query(
   RADKFILETableNames.radkfile,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _readingsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _readingsQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.reading,
   where: 'kanji = ?',
   whereArgs: [kanji],
 );
 
-Future<List<Map<String, Object?>>> _strokeMiscountsQuery(
-  DatabaseExecutor connection,
-  String kanji,
-) => connection.query(
+void _strokeMiscountsQuery(Batch batch, String kanji) => batch.query(
   KANJIDICTableNames.strokeMiscount,
   where: 'kanji = ?',
   whereArgs: [kanji],
@@ -147,57 +111,51 @@ Future<List<Map<String, Object?>>> _strokeMiscountsQuery(
 //   whereArgs: [kanji],
 // );
 
-/// Searches for a kanji character and returns its details, or null if the kanji is not found in the database.
-Future<KanjiSearchResult?> searchKanjiWithDbConnection(
-  DatabaseExecutor connection,
-  String kanji,
-) async {
-  late final List<Map<String, Object?>> characters;
-  late final List<Map<String, Object?>> codepoints;
-  late final List<Map<String, Object?>> kunyomis;
-  late final List<Map<String, Object?>> onyomis;
-  late final List<Map<String, Object?>> meanings;
-  late final List<Map<String, Object?>> nanoris;
-  late final List<Map<String, Object?>> dictionaryReferences;
-  late final List<Map<String, Object?>> queryCodes;
-  late final List<Map<String, Object?>> radicals;
-  late final List<Map<String, Object?>> parts;
-  late final List<Map<String, Object?>> readings;
-  late final List<Map<String, Object?>> strokeMiscounts;
+const _queriesPerKanji = 12;
+
+void _addKanjiQueries(Batch batch, String kanji) {
+  _charactersQuery(batch, kanji);
+  _codepointsQuery(batch, kanji);
+  _kunyomisQuery(batch, kanji);
+  _onyomisQuery(batch, kanji);
+  _meaningsQuery(batch, kanji);
+  _nanorisQuery(batch, kanji);
+  _dictionaryReferencesQuery(batch, kanji);
+  _queryCodesQuery(batch, kanji);
+  _radicalsQuery(batch, kanji);
+  _partsQuery(batch, kanji);
+  _readingsQuery(batch, kanji);
+  _strokeMiscountsQuery(batch, kanji);
+}
+
+KanjiSearchResult? _regroupKanji(
+  List<List<Map<String, Object?>>> queryResults,
+) {
   // TODO: add variant data to result
-  // late final List<Map<String, Object?>> variants;
 
   // TODO: Search for kunyomi and onyomi usage of the characters
   //       from JMDict. We'll need to fuzzy aquery JMDict_KanjiElement for matches,
   //       filter JMdict_ReadingElement for kunyomi/onyomi, and then sort the main entry
   //       by JLPT, news frequency, etc.
 
-  await _charactersQuery(connection, kanji).then((value) => characters = value);
+  final [
+    characters,
+    codepoints,
+    kunyomis,
+    onyomis,
+    meanings,
+    nanoris,
+    dictionaryReferences,
+    queryCodes,
+    radicals,
+    parts,
+    readings,
+    strokeMiscounts,
+  ] = queryResults;
 
   if (characters.isEmpty) {
     return null;
   }
-
-  await Future.wait({
-    _codepointsQuery(connection, kanji).then((value) => codepoints = value),
-    _kunyomisQuery(connection, kanji).then((value) => kunyomis = value),
-    _onyomisQuery(connection, kanji).then((value) => onyomis = value),
-    _meaningsQuery(connection, kanji).then((value) => meanings = value),
-    _nanorisQuery(connection, kanji).then((value) => nanoris = value),
-    _dictionaryReferencesQuery(
-      connection,
-      kanji,
-    ).then((value) => dictionaryReferences = value),
-    _queryCodesQuery(connection, kanji).then((value) => queryCodes = value),
-    _radicalsQuery(connection, kanji).then((value) => radicals = value),
-    _partsQuery(connection, kanji).then((value) => parts = value),
-    _readingsQuery(connection, kanji).then((value) => readings = value),
-    _strokeMiscountsQuery(
-      connection,
-      kanji,
-    ).then((value) => strokeMiscounts = value),
-    // variants_query.then((value) => variants = value),
-  });
 
   final entry = characters.first;
 
@@ -269,7 +227,12 @@ Future<KanjiSearchResult?> searchKanjiWithDbConnection(
   );
 }
 
-// TODO: Use fewer queries with `IN` clauses to reduce the number of queries
+/// Searches for a kanji character and returns its details.
+/// Returns null if the kanji is not found.
+Future<KanjiSearchResult?> searchKanjiWithDbConnection(
+  DatabaseExecutor connection,
+  String kanji,
+) async => (await searchManyKanjiWithDbConnection(connection, [kanji]))[kanji];
 
 /// Searches for multiple kanji at once, returning a map of kanji to their search results.
 Future<Map<String, KanjiSearchResult>> searchManyKanjiWithDbConnection(
@@ -280,14 +243,15 @@ Future<Map<String, KanjiSearchResult>> searchManyKanjiWithDbConnection(
     return {};
   }
 
-  final results = <String, KanjiSearchResult>{};
+  final uniqueKanji = kanji.toSet();
 
-  for (final k in kanji) {
-    final result = await searchKanjiWithDbConnection(connection, k);
-    if (result != null) {
-      results[k] = result;
-    }
+  final batch = connection.batch();
+  for (final k in uniqueKanji) {
+    _addKanjiQueries(batch, k);
   }
+  final queryResults = (await batch.apply()).cast<List<Map<String, Object?>>>();
 
-  return results;
+  final results = queryResults.slices(_queriesPerKanji).map(_regroupKanji);
+
+  return {for (final result in results.nonNulls) result.kanji: result};
 }
